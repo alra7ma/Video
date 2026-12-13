@@ -1,0 +1,217 @@
+name: Build Videohatak APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Compute monotonic Android versionCode
+        shell: bash
+        run: |
+          # Strictly monotonic versionCode (minutes since 2023-11-14) so every new APK
+          # always has a higher versionCode than previous builds and installs over old versions.
+          MONO_BUILD_NUMBER=$(( ( $(date +%s) - 1700000000 ) / 60 ))
+          echo "BUILD_NUMBER=${MONO_BUILD_NUMBER}" >> "$GITHUB_ENV"
+          echo "Computed versionCode / BUILD_NUMBER=${MONO_BUILD_NUMBER}"
+
+      - name: Run Unit and Robolectric Tests
+        shell: bash
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Videohatak-Test-Reports-${{ github.run_number }}
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+          retention-days: 30
+
+      - name: Determine signing mode
+        id: signing_mode
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            echo "use_cache=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_cache=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::KEYSTORE_BASE64 secret is not configured. Using cached CI upload keystore for in-place upgrades; add KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets for permanent key durability beyond GitHub's 7-day cache retention."
+          fi
+
+      - name: Restore persistent upload keystore (for zero-config in-place updates)
+        id: restore_keystore
+        if: steps.signing_mode.outputs.use_cache == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ci-signing/
+          key: videohatak-upload-keystore-v2
+          restore-keys: |
+            videohatak-upload-keystore-
+
+      - name: Prepare consistent Release signing keystore
+        id: prepare_release_keystore
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p ci-signing
+          chmod 700 ci-signing
+          KEYSTORE_FILE="${GITHUB_WORKSPACE}/ci-signing/my-upload-key.jks"
+          PASS_FILE="${GITHUB_WORKSPACE}/ci-signing/.keystore.pass"
+          GENERATED_NEW="false"
+
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            if [[ -z "$SECRET_STORE_PASSWORD" || -z "$SECRET_KEY_PASSWORD" ]]; then
+              echo "::error::KEYSTORE_BASE64 is set, so STORE_PASSWORD and KEY_PASSWORD secrets must also be set."
+              exit 1
+            fi
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_FILE"
+            if [[ ! -s "$KEYSTORE_FILE" ]]; then
+              echo "::error::Decoded KEYSTORE_BASE64 is empty or invalid."
+              exit 1
+            fi
+            keytool -list -keystore "$KEYSTORE_FILE" -storepass "$SECRET_STORE_PASSWORD" -alias upload >/dev/null
+            {
+              echo "KEYSTORE_PATH=$KEYSTORE_FILE"
+              echo "STORE_PASSWORD=$SECRET_STORE_PASSWORD"
+              echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+          else
+            if [[ -s "$KEYSTORE_FILE" && -s "$PASS_FILE" ]]; then
+              CI_PASS="$(cat "$PASS_FILE")"
+              echo "Reusing existing cached CI upload keystore for seamless in-place upgrade."
+            else
+              rm -f "$KEYSTORE_FILE" "$PASS_FILE"
+              CI_PASS="$(openssl rand -hex 24)"
+              printf '%s' "$CI_PASS" > "$PASS_FILE"
+              chmod 600 "$PASS_FILE"
+              keytool -genkeypair -noprompt \
+                -keystore "$KEYSTORE_FILE" \
+                -alias upload \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass "$CI_PASS" \
+                -keypass "$CI_PASS" \
+                -dname "CN=Vidiohatak, OU=Mobile, O=Vidiohatak, L=Cairo, C=EG"
+              GENERATED_NEW="true"
+              echo "Generated new CI upload keystore (will be cached for subsequent in-place updates)."
+            fi
+            echo "::add-mask::$CI_PASS"
+            {
+              echo "KEYSTORE_PATH=$KEYSTORE_FILE"
+              echo "STORE_PASSWORD=$CI_PASS"
+              echo "KEY_PASSWORD=$CI_PASS"
+            } >> "$GITHUB_ENV"
+          fi
+          echo "generated_new=${GENERATED_NEW}" >> "$GITHUB_OUTPUT"
+
+      - name: Save upload keystore immediately to cache
+        if: steps.signing_mode.outputs.use_cache == 'true' && (steps.restore_keystore.outputs.cache-hit != 'true' || steps.prepare_release_keystore.outputs.generated_new == 'true')
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ci-signing/
+          key: videohatak-upload-keystore-v2
+
+      - name: Prepare debug keystore
+        shell: bash
+        run: |
+          if [[ ! -s "${GITHUB_WORKSPACE}/debug.keystore" ]]; then
+            if [[ -s "${GITHUB_WORKSPACE}/debug.keystore.base64" ]]; then
+              tr -d '[:space:]' < "${GITHUB_WORKSPACE}/debug.keystore.base64" | base64 --decode > "${GITHUB_WORKSPACE}/debug.keystore"
+            else
+              keytool -genkeypair -noprompt \
+                -keystore "${GITHUB_WORKSPACE}/debug.keystore" \
+                -alias androiddebugkey \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass android \
+                -keypass android \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+          keytool -list -keystore "${GITHUB_WORKSPACE}/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+
+      - name: Build Signed Release and Debug APKs
+        shell: bash
+        run: gradle :app:assembleRelease :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Upload Build Error Logs on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Videohatak-Build-Failure-Reports-${{ github.run_number }}
+          path: |
+            app/build/reports/
+          retention-days: 14
+
+      - name: Package and Verify APK outputs
+        shell: bash
+        run: |
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          if [[ ! -s "$RELEASE_APK" ]]; then
+            echo "::error::Release APK was not generated at $RELEASE_APK"
+            exit 1
+          fi
+          if [[ ! -s "$DEBUG_APK" ]]; then
+            echo "::error::Debug APK was not generated at $DEBUG_APK"
+            exit 1
+          fi
+          mkdir -p release-apk
+          cp "$RELEASE_APK" "release-apk/Videohatak-v1.0.${{ github.run_number }}-release.apk"
+          cp "$DEBUG_APK" "release-apk/Videohatak-v1.0.${{ github.run_number }}-debug.apk"
+          sha256sum release-apk/*.apk > release-apk/checksums.sha256
+
+          {
+            echo "## Videohatak Build #${{ github.run_number }} (versionCode: ${BUILD_NUMBER})"
+            echo "- Recommended APK for in-place updates: \`Videohatak-v1.0.${{ github.run_number }}-release.apk\`"
+            echo "- Always update Release -> Release (do not mix Debug and Release APKs on the same device)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug and Release APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Videohatak-APKs-v1.0.${{ github.run_number }}
+          path: |
+            release-apk/Videohatak-v1.0.${{ github.run_number }}-release.apk
+            release-apk/Videohatak-v1.0.${{ github.run_number }}-debug.apk
+            release-apk/checksums.sha256
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: v1.0.${{ github.run_number }}.${{ github.run_attempt }}
+          name: Videohatak ULTRA MAX v1.0.${{ github.run_number }}
+          files: |
+            release-apk/Videohatak-v1.0.${{ github.run_number }}-release.apk
+            release-apk/Videohatak-v1.0.${{ github.run_number }}-debug.apk
+            release-apk/checksums.sha256
+          generate_release_notes: true

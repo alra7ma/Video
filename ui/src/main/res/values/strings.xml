@@ -1,0 +1,57 @@
+<resources>
+    <string name="ui_app_title">فيديوهاتك</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_downloads">التنزيلات</string>
+    <string name="nav_library">مكتبتي</string>
+    <string name="nav_studio">الاستوديو</string>
+    <string name="cd_voice_assistant">الأوامر الصوتية والمساعد</string>
+    <string name="cd_smart_inbox">صندوق الروابط الذكي</string>
+    <string name="cd_projects">المشروعات</string>
+    <string name="cd_notifications">الإشعارات</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="msg_no_videos_in_library">لا توجد فيديوهات في المكتبة حالياً</string>
+    <string name="msg_voiceover_inserted">تم إدراج التسجيل الصوتي في مسار التعليق باستوديو الفيديو</string>
+    <string name="label_audio_studio_recording">تسجيل استوديو الصوت</string>
+
+    <string name="btn_open_app_settings">فتح إعدادات الصلاحيات</string>
+    <string name="msg_mic_permission_denied">إذن الميكروفون مرفوض؛ يمكنك منحه من إعدادات التطبيق لاستخدام التسجيل الصوتي.</string>
+    <string name="msg_camera_permission_denied">إذن الكاميرا مرفوض؛ يمكنك منحه من إعدادات التطبيق للتصوير بالملقن.</string>
+    <string name="msg_notifications_permission_denied">إذن الإشعارات مرفوض من النظام؛ افتح إعدادات التطبيق لتفعيله.</string>
+
+    <string name="pro_camera_title">استوديو الكاميرا والتصوير الاحترافي</string>
+    <string name="pro_camera_back_cd">رجوع</string>
+    <string name="pro_camera_processing">جاري المعالجة...</string>
+    <string name="pro_camera_cancel">إلغاء</string>
+
+    <string name="intel_title">التفريغ والترجمة والدبلجة والبحث الذكي</string>
+    <string name="intel_back_cd">رجوع</string>
+    <string name="intel_disclosure_cd">النماذج واللغات والتكاليف والقيود</string>
+    <string name="intel_active_video_card">الفيديو النشط وموافقة المعالجة السحابية</string>
+    <string name="intel_no_video_selected">لم يتم اختيار فيديو بعد</string>
+    <string name="intel_pick_video">اختيار فيديو</string>
+    <string name="intel_cloud_consent_text">أوافق على إرسال الصوت المضغوط / إطارات مختارة عبر Firebase AI Logic للمعالجة عند الضغط فقط.</string>
+    <string name="intel_play_exported">تشغيل أحدث ملف تم تصديره الآن</string>
+
+    <string name="pro_rec_panel_title">مسجل الصوت الاحترافي (حفظ تلقائي)</string>
+    <string name="pro_rec_take_name_label">اسم المقطع المسجل</string>
+    <string name="pro_rec_quality_title">جودة التسجيل</string>
+    <string name="pro_rec_status_idle">جاهز للتسجيل</string>
+    <string name="pro_rec_status_recording">جارٍ التسجيل...</string>
+    <string name="pro_rec_status_paused">متوقف مؤقتاً</string>
+    <string name="pro_rec_start">بدء التسجيل</string>
+    <string name="pro_rec_pause">إيقاف مؤقت</string>
+    <string name="pro_rec_resume">استئناف</string>
+    <string name="pro_rec_stop_save">إيقاف وحفظ</string>
+    <string name="pro_rec_default_title">تسجيل صوتي</string>
+
+    <string name="notifications_title">الإشعارات</string>
+    <string name="notifications_enable_title">تفعيل إشعارات النظام</string>
+    <string name="notifications_enable_desc">اسمح بالإشعارات لتنبيهك فور اكتمال التنزيلات أو معالجة الاستوديو.</string>
+    <string name="notifications_enable_button">السماح بالإشعارات</string>
+    <string name="notifications_mark_read">تحديد الكل كمقروء</string>
+    <string name="notifications_clear">مسح السجل</string>
+    <string name="notifications_empty_title">لا توجد إشعارات</string>
+    <string name="notifications_empty_desc">ستظهر هنا تنبيهات التنزيل والمعالجة والأتمتة.</string>
+
+    <string name="chip_converted_link">رابط محوّل</string>
+</resources>
