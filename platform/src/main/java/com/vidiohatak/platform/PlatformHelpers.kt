@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Environment
 import android.os.StatFs
 import android.provider.MediaStore
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.MediaItem
 import com.vidiohatak.domain.MediaType
@@ -118,7 +119,11 @@ object ShareIntentParser {
     }
 
     fun extractUrlsFromRawText(text: String?): List<String> {
-        return Formatters.extractAllUrls(text)
+        return Formatters.extractAllUrls(text).filter { url ->
+            val parsed = runCatching { java.net.URI(url) }.getOrNull() ?: return@filter false
+            val scheme = parsed.scheme?.lowercase()
+            (scheme == "http" || scheme == "https") && !parsed.host.isNullOrBlank()
+        }
     }
 }
 
@@ -275,7 +280,7 @@ class MediaStoreScanner(private val context: Context) {
             }
         }.toTypedArray()
 
-        runCatching {
+        try {
             context.contentResolver.query(
                 uri,
                 projection,
@@ -321,6 +326,8 @@ class MediaStoreScanner(private val context: Context) {
                     count++
                 }
             }
+        } catch (t: Throwable) {
+            AppLogger.e("MediaStoreScanner", "Failed querying MediaStore collection $uri", t)
         }
     }
 

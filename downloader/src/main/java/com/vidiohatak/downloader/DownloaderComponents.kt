@@ -86,24 +86,32 @@ class DownloadWorker(
                         DownloaderDependencies.downloadRepository.getDownloadById(taskId)
                     }.getOrNull()
                     if (completedTask != null) {
-                        runCatching {
+                        try {
                             DownloaderDependencies.mediaStorePublisher?.publishFile(
                                 sourceFile = outcome.destFile,
                                 mediaType = completedTask.mediaType,
                                 mimeType = completedTask.mimeType,
                                 subFolderName = "Vidiohatak"
                             )
+                        } catch (t: Throwable) {
+                            com.vidiohatak.core.AppLogger.w("DownloadWorker", "Failed to publish completed download to MediaStore", t)
                         }
                     }
-                    runCatching {
+                    try {
                         DownloaderDependencies.notificationManager.postNotification(
                             title = "اكتمل التنزيل بنجاح",
                             message = "تم حفظ ${outcome.destFile.name} في Movies/Vidiohatak والتحقق من سلامته.",
                             channelId = AppNotificationManager.CHANNEL_DOWNLOADS,
                             category = "التنزيلات"
                         )
+                    } catch (t: Throwable) {
+                        com.vidiohatak.core.AppLogger.w("DownloadWorker", "Failed to post completion notification", t)
                     }
-                    runCatching { DownloaderDependencies.downloadController.dispatchNextQueuedTasks() }
+                    try {
+                        DownloaderDependencies.downloadController.dispatchNextQueuedTasks()
+                    } catch (t: Throwable) {
+                        com.vidiohatak.core.AppLogger.w("DownloadWorker", "Failed to dispatch next queued download", t)
+                    }
                     Result.success()
                 }
                 is TransferOutcome.RetryScheduled -> {
@@ -486,12 +494,14 @@ class DownloadController(
             builder.setInitialDelay(delaySeconds, TimeUnit.SECONDS)
         }
 
-        runCatching {
+        try {
             workManager.enqueueUniqueWork(
                 uniqueWorkName(taskId),
                 ExistingWorkPolicy.REPLACE,
                 builder.build()
             )
+        } catch (t: Throwable) {
+            com.vidiohatak.core.AppLogger.e("DownloadController", "Failed to enqueue WorkManager download job for $taskId", t)
         }
     }
 

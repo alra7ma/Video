@@ -123,14 +123,32 @@ class KeystoreCryptoManager(
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
         val iv = cipher.iv
         encryptedOutputFile.parentFile?.mkdirs()
-        FileOutputStream(encryptedOutputFile).use { fos ->
-            val header = ByteBuffer.allocate(4 + iv.size).putInt(iv.size).put(iv).array()
-            fos.write(header)
-            CipherOutputStream(fos, cipher).use { cos ->
-                FileInputStream(sourceFile).use { fis ->
-                    fis.copyTo(cos, bufferSize = 32 * 1024)
+        val stagingTempFile = File(
+            encryptedOutputFile.parentFile,
+            ".${encryptedOutputFile.name}.${System.nanoTime()}.encrypt.tmp"
+        )
+        try {
+            FileOutputStream(stagingTempFile).use { fos ->
+                val header = ByteBuffer.allocate(4 + iv.size).putInt(iv.size).put(iv).array()
+                fos.write(header)
+                CipherOutputStream(fos, cipher).use { cos ->
+                    FileInputStream(sourceFile).use { fis ->
+                        fis.copyTo(cos, bufferSize = 32 * 1024)
+                    }
                 }
+                fos.flush()
             }
+            if (encryptedOutputFile.exists()) {
+                encryptedOutputFile.delete()
+            }
+            val renamed = stagingTempFile.renameTo(encryptedOutputFile)
+            if (!renamed) {
+                stagingTempFile.copyTo(encryptedOutputFile, overwrite = true)
+                stagingTempFile.delete()
+            }
+        } catch (t: Throwable) {
+            runCatching { stagingTempFile.delete() }
+            throw t
         }
     }
 

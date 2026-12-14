@@ -27,6 +27,7 @@ import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.AppResult
 import com.vidiohatak.domain.CameraLensOption
 import com.vidiohatak.domain.CameraResolutionPreset
@@ -185,15 +186,17 @@ class ProCameraSessionController(
 
     fun applyRuntimeControls(settings: ProCameraSettings) {
         val cam = camera ?: return
-        runCatching {
+        try {
             val zState = cam.cameraInfo.zoomState.value
             if (zState != null) {
                 cam.cameraControl.setZoomRatio(
                     settings.zoomRatio.coerceIn(zState.minZoomRatio, zState.maxZoomRatio)
                 )
             }
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to apply camera zoom ratio", t)
         }
-        runCatching {
+        try {
             val exp = cam.cameraInfo.exposureState
             if (exp.isExposureCompensationSupported) {
                 val range = exp.exposureCompensationRange
@@ -201,11 +204,15 @@ class ProCameraSessionController(
                     settings.exposureIndex.coerceIn(range.lower, range.upper)
                 )
             }
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to apply exposure compensation", t)
         }
-        runCatching {
+        try {
             if (cam.cameraInfo.hasFlashUnit()) {
                 cam.cameraControl.enableTorch(settings.torchEnabled)
             }
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to toggle camera torch", t)
         }
     }
 
@@ -215,7 +222,11 @@ class ProCameraSessionController(
         val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
             .setAutoCancelDuration(3, TimeUnit.SECONDS)
             .build()
-        runCatching { cam.cameraControl.startFocusAndMetering(action) }
+        try {
+            cam.cameraControl.startFocusAndMetering(action)
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to start focus and metering", t)
+        }
     }
 
     fun capturePhoto(
@@ -307,8 +318,12 @@ class ProCameraSessionController(
 
     fun unbindPreviewIfIdle() {
         if (activeRecording != null) return
-        runCatching { previewUseCase?.surfaceProvider = null }
-        runCatching { cameraProvider?.unbindAll() }
+        try {
+            previewUseCase?.surfaceProvider = null
+            cameraProvider?.unbindAll()
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to unbind idle camera preview", t)
+        }
         previewUseCase = null
         imageCaptureUseCase = null
         videoCaptureUseCase = null
@@ -316,10 +331,18 @@ class ProCameraSessionController(
     }
 
     fun release() {
-        runCatching { activeRecording?.stop() }
+        try {
+            activeRecording?.stop()
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to stop active recording on release", t)
+        }
         activeRecording = null
-        runCatching { previewUseCase?.surfaceProvider = null }
-        runCatching { cameraProvider?.unbindAll() }
+        try {
+            previewUseCase?.surfaceProvider = null
+            cameraProvider?.unbindAll()
+        } catch (t: Throwable) {
+            AppLogger.w("ProCameraSessionController", "Failed to unbind camera use cases on release", t)
+        }
         previewUseCase = null
         imageCaptureUseCase = null
         videoCaptureUseCase = null

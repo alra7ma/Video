@@ -349,7 +349,7 @@ fun VidiohatakAppRoot(
         if (route == SubRoute.None) {
             subRouteStack = emptyList()
         } else if (subRouteStack.lastOrNull() != route) {
-            subRouteStack = subRouteStack + route
+            subRouteStack = subRouteStack.filterNot { it == route } + route
         }
     }
 

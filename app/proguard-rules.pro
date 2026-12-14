@@ -1,11 +1,12 @@
 # Preserve Kotlin metadata and runtime annotations required by Moshi KotlinJsonAdapterFactory & reflection
 -keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,Signature,InnerClasses,EnclosingMethod
 -keep class kotlin.Metadata { *; }
+-keep class kotlin.reflect.jvm.internal.** { *; }
 
 # Moshi reflection DTOs & JsonClass models (Vault, Backup, Automation Recipes, Project Workspace)
 -keep,allowobfuscation @interface com.squareup.moshi.JsonClass
 -keepclassmembers @com.squareup.moshi.JsonClass class * {
-    <init>(...);
+    *;
 }
 -keepclassmembers class com.vidiohatak.security.VaultStoredMetadata { *; }
 -keepclassmembers class com.vidiohatak.security.VaultEntryDto { *; }
@@ -30,10 +31,12 @@
     public <init>();
 }
 
-# Keep WorkManager worker constructor invoked via reflection
--keepclassmembers class com.vidiohatak.downloader.DownloadWorker {
+# Keep all WorkManager workers invoked via reflection (including DownloadWorker & AutoCleanupWorker)
+-keepclassmembers class * extends androidx.work.ListenableWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
+-keep class com.vidiohatak.downloader.DownloadWorker
+-keep class com.vidiohatak.automation.AutoCleanupWorker
 
 # Suppress harmless optional platform warnings from OkHttp/Conscrypt/BouncyCastle
 -dontwarn okhttp3.**

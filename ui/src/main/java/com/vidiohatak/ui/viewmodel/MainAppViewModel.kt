@@ -91,6 +91,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import kotlin.coroutines.CoroutineContext
@@ -346,13 +347,13 @@ class MainAppViewModel(
     }
 
     fun checkClipboardExplicitly(analyzeImmediately: Boolean = false, downloadIfDirect: Boolean = false) {
-        val clip = clipboardHelper.readClipboard()
-        _clipboardState.value = clip
-        if (clip.detectedUrls.isEmpty()) {
-            emitMessage(if (clip.hasText) "النص في الحافظة لا يحتوي على روابط صالحة." else "الحافظة فارغة حالياً.")
-            return
-        }
         launchSafely {
+            val clip = withContext(Dispatchers.IO) { clipboardHelper.readClipboard() }
+            _clipboardState.value = clip
+            if (clip.detectedUrls.isEmpty()) {
+                emitMessage(if (clip.hasText) "النص في الحافظة لا يحتوي على روابط صالحة." else "الحافظة فارغة حالياً.")
+                return@launchSafely
+            }
             val prepared = smartLinkImportParser.parseTextOrJson(clip.detectedUrls.joinToString("\n"), LinkSource.CLIPBOARD)
             smartLinkInboxRepository.upsertAll(prepared)
             val primary = clip.detectedUrls.first()

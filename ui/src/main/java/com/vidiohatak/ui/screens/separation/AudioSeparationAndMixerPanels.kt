@@ -85,7 +85,7 @@ fun AudioSeparationAndMixerPanel(
 
     val activeModel = installedModels.firstOrNull { it.spec.id == selectedModelId } ?: installedModels.firstOrNull()
     val canExternal = useExternal && externalConfig.enabled &&
-        (externalConfig.endpointUrl.trim().startsWith("https://") || externalConfig.endpointUrl.trim().startsWith("http://"))
+        externalConfig.endpointUrl.trim().startsWith("https://", ignoreCase = true)
     val isSeparationExecutable = (!useExternal && activeModel?.isVerifiedOnnx == true) || canExternal
 
     // Honest Model Gate: Never show a fake separation button when no verified model is available

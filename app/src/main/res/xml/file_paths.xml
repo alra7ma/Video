@@ -10,5 +10,6 @@
     <external-files-path name="external_subtitles" path="subtitles/" />
     <external-files-path name="external_backups" path="backups/" />
     <external-files-path name="external_projects" path="projects_work/" />
-    <cache-path name="app_cache" path="." />
+    <cache-path name="temp_cache" path="vidiohatak_temp/" />
+    <cache-path name="shared_cache" path="shared_cache/" />
 </paths>

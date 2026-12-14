@@ -60,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +72,7 @@ import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.InboxAnalysisStatus
 import com.vidiohatak.domain.LinkPlatform
 import com.vidiohatak.domain.LinkSource
+import com.vidiohatak.ui.R
 import com.vidiohatak.ui.components.CapabilitySummaryBox
 import com.vidiohatak.ui.components.StatusTagChip
 import com.vidiohatak.ui.components.EmptyStatePanel
@@ -95,6 +97,7 @@ fun SmartLinkInboxScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var showCapabilitiesDialog by remember { mutableStateOf(false) }
     var manualBatchText by remember { mutableStateOf("") }
+    var isScanningQr by remember { mutableStateOf(false) }
 
     val filteredItems = remember(items, searchQuery, selectedPlatform, selectedStatusFilter) {
         items.filter { item ->
@@ -200,12 +203,12 @@ fun SmartLinkInboxScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { SubScreenHeader(title = "صندوق الروابط الذكي", onBack = onBack) }
+        item { SubScreenHeader(title = stringResource(R.string.inbox_title), onBack = onBack) }
 
         item {
             SectionCard(
-                title = "استيراد وفحص وتصدير الروابط",
-                subtitle = "يدعم الحافظة، المشاركة، TXT، JSON، Google Takeout، ورمز QR",
+                title = stringResource(R.string.inbox_import_title),
+                subtitle = stringResource(R.string.inbox_import_subtitle),
                 icon = Icons.Default.Inbox,
                 headerAction = {
                     TextButton(
@@ -228,7 +231,7 @@ fun SmartLinkInboxScreen(
                     ) {
                         Icon(Icons.Default.AddLink, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("إضافة روابط")
+                        Text(stringResource(R.string.inbox_add_links_button))
                     }
                     FilledTonalButton(
                         onClick = { viewModel.checkClipboardExplicitly(analyzeImmediately = false) },
@@ -236,10 +239,13 @@ fun SmartLinkInboxScreen(
                     ) {
                         Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("من الحافظة")
+                        Text(stringResource(R.string.inbox_clipboard_button))
                     }
                     FilledTonalButton(
+                        enabled = !isScanningQr,
                         onClick = {
+                            if (isScanningQr) return@FilledTonalButton
+                            isScanningQr = true
                             runCatching {
                                 val options = GmsBarcodeScannerOptions.Builder()
                                     .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
@@ -247,25 +253,38 @@ fun SmartLinkInboxScreen(
                                 val scanner = GmsBarcodeScanning.getClient(context, options)
                                 scanner.startScan()
                                     .addOnSuccessListener { barcode ->
+                                        isScanningQr = false
                                         val raw = barcode.rawValue
                                         if (!raw.isNullOrBlank()) {
                                             viewModel.addQrResultToInbox(raw)
                                         } else {
-                                            onShowMessage("لم يتم العثور على نص داخل رمز QR.")
+                                            onShowMessage(context.getString(R.string.inbox_qr_empty_result))
                                         }
                                     }
                                     .addOnFailureListener {
-                                        onShowMessage("خدمة ماسح QR غير متوفرة أو تم الإلغاء.")
+                                        isScanningQr = false
+                                        onShowMessage(context.getString(R.string.inbox_qr_cancelled_or_unavailable))
+                                    }
+                                    .addOnCanceledListener {
+                                        isScanningQr = false
                                     }
                             }.onFailure {
-                                onShowMessage("ماسح رمز QR غير متاح على هذا الجهاز.")
+                                isScanningQr = false
+                                onShowMessage(context.getString(R.string.inbox_qr_unavailable))
                             }
                         },
                         modifier = Modifier.testTag("inbox_qr_button")
                     ) {
-                        Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                        if (isScanningQr) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
                         Spacer(Modifier.width(6.dp))
-                        Text("مسح QR")
+                        Text(
+                            if (isScanningQr) stringResource(R.string.inbox_qr_scanning_button)
+                            else stringResource(R.string.inbox_qr_scan_button)
+                        )
                     }
                     OutlinedButton(
                         onClick = { importTxtLauncher.launch(arrayOf("text/plain", "text/*")) },
@@ -396,8 +415,8 @@ fun SmartLinkInboxScreen(
             item {
                 EmptyStatePanel(
                     icon = Icons.Default.Inbox,
-                    title = "لا توجد روابط مطابقة",
-                    message = "أضف روابط من الحافظة أو المشاركة أو ملفات TXT / JSON / Google Takeout أو عبر مسح QR."
+                    title = stringResource(R.string.inbox_empty_title),
+                    message = stringResource(R.string.inbox_empty_message)
                 )
             }
         } else {

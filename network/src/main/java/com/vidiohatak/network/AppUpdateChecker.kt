@@ -47,7 +47,7 @@ class AppUpdateChecker(
 
     companion object {
         const val DEFAULT_GITHUB_RELEASES_API =
-            "https://api.github.com/repos/alra7ma/Vid/releases/latest"
+            "https://api.github.com/repos/alra7ma/Video/releases/latest"
 
         fun currentReleaseNotes(versionCode: Int, versionName: String): AppReleaseNotes {
             return AppReleaseNotes(

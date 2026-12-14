@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,12 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.CapabilityAvailabilityStatus
 import com.vidiohatak.domain.ExtensionPackSpec
+import com.vidiohatak.ui.R
 import com.vidiohatak.ui.components.SectionCard
 import com.vidiohatak.ui.screens.SubScreenHeader
 import com.vidiohatak.ui.viewmodel.ManagementEcosystemViewModel
@@ -68,6 +71,7 @@ fun SmartSharingAndLanScreen(
     BackHandler(onBack = onBack)
     val lanState by viewModel.lanState.collectAsStateWithLifecycle()
     val qrBitmap by viewModel.lanQrBitmap.collectAsStateWithLifecycle()
+    val isStartingLan by viewModel.isStartingLan.collectAsStateWithLifecycle()
     val usbItems by viewModel.usbScannedItems.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
 
@@ -119,8 +123,15 @@ fun SmartSharingAndLanScreen(
                 icon = Icons.Default.WifiTethering
             ) {
                 Text("اسم الجهاز: ${lanState.deviceName}")
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.lan_local_http_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 val activeUrl = lanState.serverUrl
                 if (lanState.isRunning && activeUrl != null) {
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         "رابط الجلسة: ${Formatters.wrapLtr(activeUrl)}",
                         fontWeight = FontWeight.Bold,
@@ -138,15 +149,24 @@ fun SmartSharingAndLanScreen(
                         Spacer(Modifier.height(8.dp))
                     }
                 }
+                Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!lanState.isRunning) {
                         Button(
                             onClick = viewModel::startLanSession,
+                            enabled = !isStartingLan,
                             modifier = Modifier.testTag("start_lan_session_button")
                         ) {
-                            Icon(Icons.Default.QrCode2, contentDescription = null)
+                            if (isStartingLan) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Default.QrCode2, contentDescription = null)
+                            }
                             Spacer(Modifier.width(6.dp))
-                            Text("إنشاء جلسة نقل")
+                            Text(
+                                if (isStartingLan) stringResource(R.string.lan_starting_session)
+                                else "إنشاء جلسة نقل"
+                            )
                         }
                     } else {
                         Button(

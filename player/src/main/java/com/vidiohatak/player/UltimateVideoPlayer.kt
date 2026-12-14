@@ -88,6 +88,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -95,6 +96,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -107,6 +111,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.MediaBookmark
 import com.vidiohatak.domain.PlayerAspectMode
@@ -132,6 +137,7 @@ fun UltimateVideoPlayer(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val activity = remember(context) { context.findActivity() }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -139,7 +145,8 @@ fun UltimateVideoPlayer(
     var currentIndex by remember(playlist, initialIndex) {
         mutableIntStateOf(initialIndex.coerceIn(0, (playlist.size - 1).coerceAtLeast(0)))
     }
-    val currentTrack = playlist.getOrNull(currentIndex) ?: PlaylistTrackItem(uri = "", title = "فيديو")
+    val defaultVideoTitle = stringResource(R.string.player_default_video_title)
+    val currentTrack = playlist.getOrNull(currentIndex) ?: PlaylistTrackItem(uri = "", title = defaultVideoTitle)
 
     var isPlaying by remember { mutableStateOf(false) }
     var durationMs by remember { mutableLongStateOf(0L) }
@@ -181,7 +188,7 @@ fun UltimateVideoPlayer(
         if (uri != null) {
             externalSubtitleUri = uri.toString()
             subtitlesEnabled = true
-            onMessage("تم تحميل ملف الترجمة الخارجي")
+            onMessage(context.getString(R.string.player_subtitle_loaded))
         }
     }
 
@@ -199,8 +206,29 @@ fun UltimateVideoPlayer(
                     setSeekParameters(SeekParameters.CLOSEST_SYNC)
                 }
         }.onFailure { err ->
-            playerError = "تعذر تهيئة مشغل الفيديو على هذا الجهاز: ${err.localizedMessage ?: err.javaClass.simpleName}"
+            AppLogger.e("UltimateVideoPlayer", "Failed to initialize ExoPlayer", err)
+            playerError = context.getString(
+                R.string.player_video_init_error,
+                err.localizedMessage ?: err.javaClass.simpleName
+            )
         }.getOrNull()
+    }
+
+    DisposableEffect(exoPlayer, lifecycleOwner, activity) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                    (activity?.isInPictureInPictureMode == true)
+                if (!inPip) {
+                    runCatching { exoPlayer?.pause() }
+                        .onFailure { AppLogger.w("UltimateVideoPlayer", "Failed to pause on ON_STOP", it) }
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
     }
 
     // Load active track cleanly with optional external SRT/VTT & resume position
@@ -209,6 +237,7 @@ fun UltimateVideoPlayer(
         if (currentTrack.uri.isBlank()) return@LaunchedEffect
         playerError = null
         initialSeekAppliedForUri = null
+        detectedFps = 30f
         onCurrentTrackChanged(currentTrack)
 
         runCatching {
@@ -235,7 +264,11 @@ fun UltimateVideoPlayer(
             player.prepare()
             player.playWhenReady = true
         }.onFailure { err ->
-            val msg = "تعذر تحميل الفيديو: ${err.localizedMessage ?: err.javaClass.simpleName}"
+            AppLogger.w("UltimateVideoPlayer", "Failed to load video track: ${currentTrack.uri}", err)
+            val msg = context.getString(
+                R.string.player_video_load_error,
+                err.localizedMessage ?: err.javaClass.simpleName
+            )
             playerError = msg
             onMessage(msg)
         }
@@ -312,10 +345,10 @@ fun UltimateVideoPlayer(
                             if (group.type == C.TRACK_TYPE_VIDEO && fmt.frameRate > 0f) {
                                 detectedFps = fmt.frameRate
                             } else if (group.type == C.TRACK_TYPE_AUDIO) {
-                                val label = fmt.label ?: fmt.language ?: "مسار صوتي ${aud.size + 1}"
+                                val label = fmt.label ?: fmt.language ?: context.getString(R.string.player_audio_track_default, aud.size + 1)
                                 aud.add(aud.size to label)
                             } else if (group.type == C.TRACK_TYPE_TEXT) {
-                                val label = fmt.label ?: fmt.language ?: "ترجمة ${txt.size + 1}"
+                                val label = fmt.label ?: fmt.language ?: context.getString(R.string.player_text_track_default, txt.size + 1)
                                 txt.add(txt.size to label)
                             }
                         }
@@ -325,7 +358,10 @@ fun UltimateVideoPlayer(
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    val msg = "تعذر تشغيل الفيديو: ${error.localizedMessage ?: error.errorCodeName}"
+                    val msg = context.getString(
+                        R.string.player_video_play_error,
+                        error.localizedMessage ?: error.errorCodeName
+                    )
                     playerError = msg
                     onMessage(msg)
                 }
@@ -414,7 +450,10 @@ fun UltimateVideoPlayer(
             bookmarks = currentBookmarks,
             currentPositionMs = positionMs,
             onAdd = { label ->
-                onAddBookmark(currentTrack.uri, label.ifBlank { "علامة ${Formatters.formatDurationMs(positionMs)}" }, positionMs)
+                val resolved = label.ifBlank {
+                    context.getString(R.string.player_bookmark_default, Formatters.formatDurationMs(positionMs))
+                }
+                onAddBookmark(currentTrack.uri, resolved, positionMs)
             },
             onJump = { bm ->
                 exoPlayer?.seekTo(bm.positionMs)
@@ -429,12 +468,12 @@ fun UltimateVideoPlayer(
     if (showTracksDialog) {
         AlertDialog(
             onDismissRequest = { showTracksDialog = false },
-            title = { Text("مسارات الصوت والترجمة") },
+            title = { Text(stringResource(R.string.player_tracks_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("المسارات الصوتية:", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.player_audio_tracks_header), fontWeight = FontWeight.Bold)
                     if (audioTracks.isEmpty()) {
-                        Text("المسار الصوتي الافتراضي فقط", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.player_audio_tracks_default_only), style = MaterialTheme.typography.bodySmall)
                     } else {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             audioTracks.forEach { (idx, label) ->
@@ -450,7 +489,7 @@ fun UltimateVideoPlayer(
                         }
                     }
                     HorizontalDivider()
-                    Text("الترجمة:", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.player_subtitles_header), fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !subtitlesEnabled,
@@ -463,10 +502,10 @@ fun UltimateVideoPlayer(
                                         .build()
                                 }
                             },
-                            label = { Text("إيقاف الترجمة") }
+                            label = { Text(stringResource(R.string.player_subtitles_disable)) }
                         )
                         FilledTonalButton(onClick = { subtitlePicker.launch(arrayOf("application/x-subrip", "text/vtt", "text/plain", "*/*")) }) {
-                            Text("تحميل SRT / VTT")
+                            Text(stringResource(R.string.player_subtitles_load))
                         }
                     }
                     if (textTracks.isNotEmpty()) {
@@ -492,14 +531,14 @@ fun UltimateVideoPlayer(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showTracksDialog = false }) { Text("إغلاق") } }
+            confirmButton = { TextButton(onClick = { showTracksDialog = false }) { Text(stringResource(R.string.player_close)) } }
         )
     }
 
     if (showSpeedDialog) {
         AlertDialog(
             onDismissRequest = { showSpeedDialog = false },
-            title = { Text("سرعة التشغيل") },
+            title = { Text(stringResource(R.string.player_speed_title)) },
             text = {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PlayerSpeedPresets.ALL.forEach { rate ->
@@ -515,14 +554,14 @@ fun UltimateVideoPlayer(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showSpeedDialog = false }) { Text("إغلاق") } }
+            confirmButton = { TextButton(onClick = { showSpeedDialog = false }) { Text(stringResource(R.string.player_close)) } }
         )
     }
 
     if (showQueueDialog) {
         AlertDialog(
             onDismissRequest = { showQueueDialog = false },
-            title = { Text("قائمة التشغيل الحالية (${playlist.size})") },
+            title = { Text(stringResource(R.string.player_queue_title, playlist.size)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     playlist.forEachIndexed { idx, item ->
@@ -544,8 +583,8 @@ fun UltimateVideoPlayer(
             },
             confirmButton = {
                 Row {
-                    TextButton(onClick = { onAddToLocalPlaylist(currentTrack.uri) }) { Text("حفظ في قائمة") }
-                    TextButton(onClick = { showQueueDialog = false }) { Text("إغلاق") }
+                    TextButton(onClick = { onAddToLocalPlaylist(currentTrack.uri) }) { Text(stringResource(R.string.player_save_to_playlist)) }
+                    TextButton(onClick = { showQueueDialog = false }) { Text(stringResource(R.string.player_close)) }
                 }
             }
         )
@@ -581,12 +620,12 @@ fun UltimateVideoPlayer(
                                 lp.screenBrightness = brightnessLevel
                                 w.attributes = lp
                             }
-                            gestureHudText = "السطوع: ${(brightnessLevel * 100).toInt()}%"
+                            gestureHudText = context.getString(R.string.player_brightness_hud, (brightnessLevel * 100).toInt())
                         } else {
                             volumeLevel = (volumeLevel + delta).coerceIn(0f, 1f)
                             isMuted = volumeLevel <= 0.01f
                             exoPlayer?.volume = volumeLevel
-                            gestureHudText = "الصوت: ${(volumeLevel * 100).toInt()}%"
+                            gestureHudText = context.getString(R.string.player_volume_hud, (volumeLevel * 100).toInt())
                         }
                     }
                 },
@@ -612,7 +651,7 @@ fun UltimateVideoPlayer(
                 )
             } else {
                 Text(
-                    text = playerError ?: "المشغل غير متاح حالياً",
+                    text = playerError ?: stringResource(R.string.player_unavailable),
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(16.dp)
@@ -659,7 +698,7 @@ fun UltimateVideoPlayer(
             TextButton(onClick = { showJumpDialog = true }, modifier = Modifier.testTag("player_jump_time_button")) {
                 Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("تحديد التوقيت")
+                Text(stringResource(R.string.player_jump_time))
             }
             Text(Formatters.formatDurationMs(durationMs), style = MaterialTheme.typography.labelMedium)
         }
@@ -675,13 +714,13 @@ fun UltimateVideoPlayer(
                 enabled = currentIndex > 0,
                 modifier = Modifier.testTag("player_previous")
             ) {
-                Icon(Icons.Default.SkipPrevious, contentDescription = "الفيديو السابق")
+                Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.player_prev_video))
             }
             IconButton(
                 onClick = { exoPlayer?.let { it.seekTo((it.currentPosition - 10_000L).coerceAtLeast(0L)) } },
                 modifier = Modifier.testTag("player_rewind_10")
             ) {
-                Icon(Icons.Default.Replay10, contentDescription = "ترجيع 10 ثوان")
+                Icon(Icons.Default.Replay10, contentDescription = stringResource(R.string.player_rewind_10))
             }
             FilledTonalIconButton(
                 onClick = { exoPlayer?.let { if (it.isPlaying) it.pause() else it.play() } },
@@ -689,21 +728,21 @@ fun UltimateVideoPlayer(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل"
+                    contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play)
                 )
             }
             IconButton(
                 onClick = { exoPlayer?.let { it.seekTo(it.currentPosition + 10_000L) } },
                 modifier = Modifier.testTag("player_forward_10")
             ) {
-                Icon(Icons.Default.Forward10, contentDescription = "تقديم 10 ثوان")
+                Icon(Icons.Default.Forward10, contentDescription = stringResource(R.string.player_forward_10))
             }
             IconButton(
                 onClick = { if (currentIndex < playlist.lastIndex) currentIndex++ },
                 enabled = currentIndex < playlist.lastIndex,
                 modifier = Modifier.testTag("player_next")
             ) {
-                Icon(Icons.Default.SkipNext, contentDescription = "الفيديو التالي")
+                Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.player_next_video))
             }
         }
 
@@ -730,7 +769,7 @@ fun UltimateVideoPlayer(
             AssistChip(
                 onClick = { showTracksDialog = true },
                 leadingIcon = { Icon(Icons.Default.Subtitles, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("الصوت والترجمة") },
+                label = { Text(stringResource(R.string.player_tracks_chip)) },
                 modifier = Modifier.testTag("player_tracks_chip")
             )
             AssistChip(
@@ -742,7 +781,12 @@ fun UltimateVideoPlayer(
                     }
                 },
                 leadingIcon = { Icon(Icons.Default.ScreenRotation, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text(if (isLandscape) "عمودي" else "أفقي") }
+                label = {
+                    Text(
+                        if (isLandscape) stringResource(R.string.player_orientation_portrait)
+                        else stringResource(R.string.player_orientation_landscape)
+                    )
+                }
             )
             AssistChip(
                 onClick = { isFullscreen = !isFullscreen },
@@ -753,7 +797,12 @@ fun UltimateVideoPlayer(
                         modifier = Modifier.size(16.dp)
                     )
                 },
-                label = { Text(if (isFullscreen) "إنهاء ملء الشاشة" else "ملء الشاشة") }
+                label = {
+                    Text(
+                        if (isFullscreen) stringResource(R.string.player_fullscreen_exit)
+                        else stringResource(R.string.player_fullscreen_enter)
+                    )
+                }
             )
             AssistChip(
                 onClick = {
@@ -763,27 +812,28 @@ fun UltimateVideoPlayer(
                                 .setAspectRatio(Rational(16, 9))
                                 .build()
                             activity.enterPictureInPictureMode(params)
-                        }.onFailure {
-                            onMessage("وضع صورة داخل صورة غير متاح حالياً على هذا الجهاز.")
+                        }.onFailure { err ->
+                            AppLogger.w("UltimateVideoPlayer", "PiP failed", err)
+                            onMessage(context.getString(R.string.player_pip_unavailable))
                         }
                     } else {
-                        onMessage("يتطلب وضع PiP نظام Android 8.0 فأحدث.")
+                        onMessage(context.getString(R.string.player_pip_min_android))
                     }
                 },
                 leadingIcon = { Icon(Icons.Default.PictureInPictureAlt, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("PiP") },
+                label = { Text(stringResource(R.string.player_pip_label)) },
                 modifier = Modifier.testTag("player_pip_chip")
             )
             AssistChip(
                 onClick = { showBookmarksDialog = true },
                 leadingIcon = { Icon(Icons.Default.Bookmarks, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("علامات (${bookmarksForUri(currentTrack.uri).size})") },
+                label = { Text(stringResource(R.string.player_bookmarks_chip, bookmarksForUri(currentTrack.uri).size)) },
                 modifier = Modifier.testTag("player_bookmarks_chip")
             )
             AssistChip(
                 onClick = { showQueueDialog = true },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("القائمة (${playlist.size})") }
+                label = { Text(stringResource(R.string.player_queue_chip, playlist.size)) }
             )
         }
 
@@ -797,7 +847,7 @@ fun UltimateVideoPlayer(
                 val frameStepMs = remember(detectedFps) {
                     (1000f / detectedFps.coerceIn(15f, 120f)).toLong().coerceIn(8L, 67L)
                 }
-                Text("التحكم الدقيق بالإطارات وحلقة A-B", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.player_frame_ab_title), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = {
                         exoPlayer?.let { player ->
@@ -807,7 +857,7 @@ fun UltimateVideoPlayer(
                             player.seekTo(target)
                             positionMs = target
                         }
-                    }) { Text("إطار -1") }
+                    }) { Text(stringResource(R.string.player_frame_prev)) }
                     OutlinedButton(onClick = {
                         exoPlayer?.let { player ->
                             player.pause()
@@ -816,18 +866,18 @@ fun UltimateVideoPlayer(
                             player.seekTo(target)
                             positionMs = target
                         }
-                    }) { Text("إطار +1") }
+                    }) { Text(stringResource(R.string.player_frame_next)) }
                     FilledTonalButton(onClick = {
                         abLoop = abLoop.copy(pointAMs = positionMs)
                     }) {
-                        Text(abLoop.pointAMs?.let { "A: ${Formatters.formatDurationMs(it)}" } ?: "تحديد A")
+                        Text(abLoop.pointAMs?.let { "A: ${Formatters.formatDurationMs(it)}" } ?: stringResource(R.string.player_point_a_set))
                     }
                     FilledTonalButton(onClick = {
                         val a = abLoop.pointAMs ?: 0L
                         val b = positionMs.coerceAtLeast(a + 500L)
                         abLoop = abLoop.copy(pointAMs = a, pointBMs = b, enabled = true)
                     }) {
-                        Text(abLoop.pointBMs?.let { "B: ${Formatters.formatDurationMs(it)}" } ?: "تحديد B")
+                        Text(abLoop.pointBMs?.let { "B: ${Formatters.formatDurationMs(it)}" } ?: stringResource(R.string.player_point_b_set))
                     }
                     FilterChip(
                         selected = abLoop.enabled,
@@ -835,14 +885,19 @@ fun UltimateVideoPlayer(
                             if (abLoop.pointAMs != null && abLoop.pointBMs != null) {
                                 abLoop = abLoop.copy(enabled = !abLoop.enabled)
                             } else {
-                                onMessage("حدد النقطة A والنقطة B أولاً.")
+                                onMessage(context.getString(R.string.player_ab_need_points))
                             }
                         },
                         leadingIcon = { Icon(Icons.Default.Loop, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                        label = { Text(if (abLoop.enabled) "تكرار A-B نشط" else "تفعيل A-B") }
+                        label = {
+                            Text(
+                                if (abLoop.enabled) stringResource(R.string.player_ab_active)
+                                else stringResource(R.string.player_ab_enable)
+                            )
+                        }
                     )
                     if (abLoop.pointAMs != null || abLoop.pointBMs != null) {
-                        TextButton(onClick = { abLoop = AbLoopState() }) { Text("مسح A-B") }
+                        TextButton(onClick = { abLoop = AbLoopState() }) { Text(stringResource(R.string.player_ab_clear)) }
                     }
                 }
 
@@ -854,7 +909,7 @@ fun UltimateVideoPlayer(
                     }) {
                         Icon(
                             if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                            contentDescription = "الصوت"
+                            contentDescription = stringResource(R.string.player_volume_cd)
                         )
                     }
                     Slider(
@@ -867,7 +922,7 @@ fun UltimateVideoPlayer(
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.BrightnessHigh, contentDescription = "السطوع", modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.BrightnessHigh, contentDescription = stringResource(R.string.player_brightness_cd), modifier = Modifier.size(20.dp))
                     Slider(
                         value = brightnessLevel.takeIf { it.isFinite() }?.coerceIn(0.05f, 1f) ?: 0.7f,
                         onValueChange = {
@@ -913,19 +968,26 @@ private fun TimestampJumpDialog(
     onDismiss: () -> Unit,
     onJump: (Long) -> Unit
 ) {
+    val context = LocalContext.current
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("الانتقال إلى توقيت محدد") },
+        title = { Text(stringResource(R.string.player_jump_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("الوقت الحالي: ${Formatters.formatDurationMs(currentPosMs)} من ${Formatters.formatDurationMs(durationMs)}")
+                Text(
+                    stringResource(
+                        R.string.player_jump_current_of,
+                        Formatters.formatDurationMs(currentPosMs),
+                        Formatters.formatDurationMs(durationMs)
+                    )
+                )
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it; error = null },
-                    label = { Text("مثال: 02:30 أو 01:15:00 أو 90") },
+                    label = { Text(stringResource(R.string.player_jump_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -936,14 +998,14 @@ private fun TimestampJumpDialog(
             Button(onClick = {
                 val parsed = PlayerTimestampParser.parseToMs(input)
                 if (parsed == null) {
-                    error = "صيغة غير صالحة. أدخل mm:ss أو عدد الثواني."
+                    error = context.getString(R.string.player_jump_invalid)
                 } else {
                     val clamped = if (durationMs > 0L) parsed.coerceIn(0L, durationMs) else parsed
                     onJump(clamped)
                 }
-            }) { Text("انتقال") }
+            }) { Text(stringResource(R.string.player_jump_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_cancel)) } }
     )
 }
 
@@ -959,14 +1021,14 @@ private fun BookmarksDialog(
     var label by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("الإشارات المرجعية (Bookmarks)") },
+        title = { Text(stringResource(R.string.player_bookmarks_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = label,
                         onValueChange = { label = it },
-                        label = { Text("عنوان العلامة عند ${Formatters.formatDurationMs(currentPositionMs)}") },
+                        label = { Text(stringResource(R.string.player_bookmark_label_hint, Formatters.formatDurationMs(currentPositionMs))) },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -974,12 +1036,12 @@ private fun BookmarksDialog(
                         onAdd(label)
                         label = ""
                     }) {
-                        Icon(Icons.Default.BookmarkAdd, contentDescription = "إضافة علامة")
+                        Icon(Icons.Default.BookmarkAdd, contentDescription = stringResource(R.string.player_bookmark_add_cd))
                     }
                 }
                 HorizontalDivider()
                 if (bookmarks.isEmpty()) {
-                    Text("لا توجد علامات محفوظة لهذا الفيديو.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.player_bookmarks_empty), style = MaterialTheme.typography.bodySmall)
                 } else {
                     bookmarks.forEach { bm ->
                         Surface(
@@ -992,7 +1054,7 @@ private fun BookmarksDialog(
                                 Spacer(Modifier.width(8.dp))
                                 Text(bm.label, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 IconButton(onClick = { onDelete(bm.id) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "حذف العلامة")
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.player_bookmark_delete_cd))
                                 }
                             }
                         }
@@ -1000,6 +1062,6 @@ private fun BookmarksDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_close)) } }
     )
 }

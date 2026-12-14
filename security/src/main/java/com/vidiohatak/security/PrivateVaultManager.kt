@@ -20,6 +20,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.security.MessageDigest
@@ -78,12 +80,20 @@ class PrivateVaultManager(
     private val metaFile: File
         get() = File(vaultDir, "vault_index.vhmeta")
 
+    private val metaMutex = Mutex()
     private var unlocked: Boolean = false
     private var lastUnlockAtMs: Long? = null
     private var backgroundEnteredAtMs: Long? = null
     private var suppressAutoLockUntilMs: Long = 0L
     private var pausedDuringSuppressedFlow: Boolean = false
+    @Volatile
     private var metadataCorrupted: Boolean = false
+    @Volatile
+    private var cachedPinConfigured: Boolean = true
+    @Volatile
+    private var cachedAutoLockMinutes: Int = 2
+    @Volatile
+    private var cachedHideDetailsInNotifications: Boolean = true
 
     private val _status = MutableStateFlow(loadStatusSnapshot(unlocked = false))
     val status: StateFlow<VaultStatus> = _status.asStateFlow()
@@ -117,26 +127,28 @@ class PrivateVaultManager(
         if (trimmed.length < 4) {
             return@withContext AppResult.Error("يجب أن يتكون رمز PIN من 4 أرقام أو رموز على الأقل.")
         }
-        val current = runCatching { readStoredMetadataStrict() }.getOrElse {
-            return@withContext AppResult.Error("تعذر قراءة بيانات الخزنة الحالية بأمان؛ أصلح حالة التشفير قبل تغيير الرمز.")
+        metaMutex.withLock {
+            val current = runCatching { readStoredMetadataStrict() }.getOrElse {
+                return@withContext AppResult.Error("تعذر قراءة بيانات الخزنة الحالية بأمان؛ أصلح حالة التشفير قبل تغيير الرمز.")
+            }
+            if (current.pinHashBase64 != null && !unlocked) {
+                return@withContext AppResult.Error("يجب فتح الخزنة الحالية قبل تعيين رمز PIN جديد.")
+            }
+            val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+            val hash = hashPin(trimmed, salt, STRONG_PBKDF2_ITERATIONS)
+            val updated = current.copy(
+                pinHashBase64 = Base64.encodeToString(hash, Base64.NO_WRAP),
+                pinSaltBase64 = Base64.encodeToString(salt, Base64.NO_WRAP),
+                pinIterations = STRONG_PBKDF2_ITERATIONS,
+                failedPinAttempts = 0,
+                lockoutUntilMs = 0L
+            )
+            writeStoredMetadata(updated)
+            unlocked = true
+            lastUnlockAtMs = System.currentTimeMillis()
+            emitState(updated)
+            AppResult.Success(Unit)
         }
-        if (current.pinHashBase64 != null && !unlocked) {
-            return@withContext AppResult.Error("يجب فتح الخزنة الحالية قبل تعيين رمز PIN جديد.")
-        }
-        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
-        val hash = hashPin(trimmed, salt, STRONG_PBKDF2_ITERATIONS)
-        val updated = current.copy(
-            pinHashBase64 = Base64.encodeToString(hash, Base64.NO_WRAP),
-            pinSaltBase64 = Base64.encodeToString(salt, Base64.NO_WRAP),
-            pinIterations = STRONG_PBKDF2_ITERATIONS,
-            failedPinAttempts = 0,
-            lockoutUntilMs = 0L
-        )
-        writeStoredMetadata(updated)
-        unlocked = true
-        lastUnlockAtMs = System.currentTimeMillis()
-        emitState(updated)
-        AppResult.Success(Unit)
     }
 
     suspend fun verifyAndUnlockWithPin(pin: String): Boolean {
@@ -144,51 +156,53 @@ class PrivateVaultManager(
     }
 
     suspend fun verifyAndUnlockDetailed(pin: String): VaultUnlockOutcome = withContext(Dispatchers.IO) {
-        val stored = runCatching { readStoredMetadataStrict() }.getOrElse {
-            return@withContext VaultUnlockOutcome.Corrupted("تعذر فك تشفير بيانات الخزنة الخاصة.")
-        }
-        val now = System.currentTimeMillis()
-        if (stored.lockoutUntilMs > now) {
-            val remainingSec = ((stored.lockoutUntilMs - now + 999L) / 1000L).coerceAtLeast(1L)
-            return@withContext VaultUnlockOutcome.LockedOut(remainingSec)
-        }
-        val saltB64 = stored.pinSaltBase64 ?: return@withContext VaultUnlockOutcome.InvalidPin(0)
-        val expectedHashB64 = stored.pinHashBase64 ?: return@withContext VaultUnlockOutcome.InvalidPin(0)
-        val salt = Base64.decode(saltB64, Base64.NO_WRAP)
-        val expectedHash = Base64.decode(expectedHashB64, Base64.NO_WRAP)
-        val iterations = stored.pinIterations.coerceAtLeast(12_000)
-        val candidateHash = hashPin(pin.trim(), salt, iterations)
-        val matches = MessageDigest.isEqual(expectedHash, candidateHash)
-        if (matches) {
-            val resetAttempts = stored.copy(failedPinAttempts = 0, lockoutUntilMs = 0L)
-            if (stored.failedPinAttempts > 0 || stored.lockoutUntilMs > 0L) {
-                runCatching { writeStoredMetadata(resetAttempts) }
+        metaMutex.withLock {
+            val stored = runCatching { readStoredMetadataStrict() }.getOrElse {
+                return@withContext VaultUnlockOutcome.Corrupted("تعذر فك تشفير بيانات الخزنة الخاصة.")
             }
-            unlocked = true
-            lastUnlockAtMs = now
-            backgroundEnteredAtMs = null
-            emitState(resetAttempts)
-            VaultUnlockOutcome.Unlocked
-        } else {
-            val nextFailed = stored.failedPinAttempts + 1
-            val lockoutDurationMs = when {
-                nextFailed >= 10 -> 5 * 60_000L
-                nextFailed >= 5 -> 30_000L
-                else -> 0L
+            val now = System.currentTimeMillis()
+            if (stored.lockoutUntilMs > now) {
+                val remainingSec = ((stored.lockoutUntilMs - now + 999L) / 1000L).coerceAtLeast(1L)
+                return@withContext VaultUnlockOutcome.LockedOut(remainingSec)
             }
-            val nextLockoutUntil = if (lockoutDurationMs > 0L) now + lockoutDurationMs else 0L
-            runCatching {
-                writeStoredMetadata(
-                    stored.copy(
-                        failedPinAttempts = nextFailed,
-                        lockoutUntilMs = nextLockoutUntil
-                    )
-                )
-            }
-            if (lockoutDurationMs > 0L) {
-                VaultUnlockOutcome.LockedOut((lockoutDurationMs / 1000L).coerceAtLeast(1L))
+            val saltB64 = stored.pinSaltBase64 ?: return@withContext VaultUnlockOutcome.InvalidPin(0)
+            val expectedHashB64 = stored.pinHashBase64 ?: return@withContext VaultUnlockOutcome.InvalidPin(0)
+            val salt = Base64.decode(saltB64, Base64.NO_WRAP)
+            val expectedHash = Base64.decode(expectedHashB64, Base64.NO_WRAP)
+            val iterations = stored.pinIterations.coerceAtLeast(12_000)
+            val candidateHash = hashPin(pin.trim(), salt, iterations)
+            val matches = MessageDigest.isEqual(expectedHash, candidateHash)
+            if (matches) {
+                val resetAttempts = stored.copy(failedPinAttempts = 0, lockoutUntilMs = 0L)
+                if (stored.failedPinAttempts > 0 || stored.lockoutUntilMs > 0L) {
+                    runCatching { writeStoredMetadata(resetAttempts) }
+                }
+                unlocked = true
+                lastUnlockAtMs = now
+                backgroundEnteredAtMs = null
+                emitState(resetAttempts)
+                VaultUnlockOutcome.Unlocked
             } else {
-                VaultUnlockOutcome.InvalidPin((5 - nextFailed).coerceAtLeast(0))
+                val nextFailed = stored.failedPinAttempts + 1
+                val lockoutDurationMs = when {
+                    nextFailed >= 10 -> 5 * 60_000L
+                    nextFailed >= 5 -> 30_000L
+                    else -> 0L
+                }
+                val nextLockoutUntil = if (lockoutDurationMs > 0L) now + lockoutDurationMs else 0L
+                runCatching {
+                    writeStoredMetadata(
+                        stored.copy(
+                            failedPinAttempts = nextFailed,
+                            lockoutUntilMs = nextLockoutUntil
+                        )
+                    )
+                }
+                if (lockoutDurationMs > 0L) {
+                    VaultUnlockOutcome.LockedOut((lockoutDurationMs / 1000L).coerceAtLeast(1L))
+                } else {
+                    VaultUnlockOutcome.InvalidPin((5 - nextFailed).coerceAtLeast(0))
+                }
             }
         }
     }
@@ -244,24 +258,30 @@ class PrivateVaultManager(
     }
 
     suspend fun setBiometricEnabled(enabled: Boolean) = withContext(Dispatchers.IO) {
-        val current = runCatching { readStoredMetadataStrict() }.getOrNull() ?: return@withContext
-        val updated = current.copy(biometricEnabled = enabled)
-        writeStoredMetadata(updated)
-        emitState(updated)
+        metaMutex.withLock {
+            val current = runCatching { readStoredMetadataStrict() }.getOrNull() ?: return@withContext
+            val updated = current.copy(biometricEnabled = enabled)
+            writeStoredMetadata(updated)
+            emitState(updated)
+        }
     }
 
     suspend fun setAutoLockMinutes(minutes: Int) = withContext(Dispatchers.IO) {
-        val current = runCatching { readStoredMetadataStrict() }.getOrNull() ?: return@withContext
-        val updated = current.copy(autoLockMinutes = minutes.coerceIn(0, 60))
-        writeStoredMetadata(updated)
-        emitState(updated)
+        metaMutex.withLock {
+            val current = runCatching { readStoredMetadataStrict() }.getOrNull() ?: return@withContext
+            val updated = current.copy(autoLockMinutes = minutes.coerceIn(0, 60))
+            writeStoredMetadata(updated)
+            emitState(updated)
+        }
     }
 
     suspend fun setHideDetailsInNotifications(hide: Boolean) = withContext(Dispatchers.IO) {
-        val current = runCatching { readStoredMetadataStrict() }.getOrNull() ?: return@withContext
-        val updated = current.copy(hideDetailsInNotifications = hide)
-        writeStoredMetadata(updated)
-        emitState(updated)
+        metaMutex.withLock {
+            val current = runCatching { readStoredMetadataStrict() }.getOrNull() ?: return@withContext
+            val updated = current.copy(hideDetailsInNotifications = hide)
+            writeStoredMetadata(updated)
+            emitState(updated)
+        }
     }
 
     fun lockNow() {
@@ -295,12 +315,12 @@ class PrivateVaultManager(
         pausedDuringSuppressedFlow = false
         suppressAutoLockUntilMs = 0L
 
-        val stored = runCatching { readStoredMetadataStrict() }.getOrNull() ?: run {
+        if (metadataCorrupted) {
             lockNow()
             return
         }
-        if (stored.pinHashBase64 == null) return
-        val timeoutMs = stored.autoLockMinutes.toLong() * 60_000L
+        if (!cachedPinConfigured) return
+        val timeoutMs = cachedAutoLockMinutes.toLong() * 60_000L
         val pausedAt = backgroundEnteredAtMs
         if (unlocked && pausedAt != null) {
             val elapsed = now - pausedAt
@@ -317,140 +337,152 @@ class PrivateVaultManager(
         mimeType: String,
         deleteWorkspaceOriginalAfterEncrypt: Boolean = false
     ): AppResult<VaultEntry> = withContext(Dispatchers.IO) {
-        val current = runCatching { readStoredMetadataStrict() }.getOrElse {
-            return@withContext AppResult.Error("الخزنة في حالة إقفال آمن؛ تعذر قراءة الفهرس المشفر.")
-        }
-        if (!unlocked && current.pinHashBase64 != null) {
-            return@withContext AppResult.Error("الخزنة مقفلة؛ يرجى فتحها أولاً قبل إضافة ملفات.")
-        }
-        if (!sourceFile.exists() || sourceFile.length() <= 0L) {
-            return@withContext AppResult.Error("الملف المحدد غير موجود أو فارغ.")
-        }
-        try {
-            val id = UUID.randomUUID().toString()
-            val encName = "$id.vhvault"
-            val encFile = File(vaultDir, encName)
-            cryptoManager.encryptFile(sourceFile, encFile)
-
-            val entry = VaultEntry(
-                id = id,
-                originalName = sourceFile.name,
-                originalMediaType = mediaType,
-                mimeType = mimeType,
-                encryptedFileName = encName,
-                originalSizeBytes = sourceFile.length(),
-                encryptedSizeBytes = encFile.length(),
-                originalSourceUri = Uri.fromFile(sourceFile).toString()
-            )
-            val updated = current.copy(entries = current.entries + entry.toDto())
-            writeStoredMetadata(updated)
-
-            if (deleteWorkspaceOriginalAfterEncrypt) {
-                runCatching { sourceFile.delete() }
-            }
-            emitState(updated)
-            AppResult.Success(entry)
-        } catch (t: Throwable) {
-            AppResult.Error("فشل تشفير الملف إلى الخزنة: ${t.localizedMessage}", t)
-        }
-    }
-
-    suspend fun importUriToVault(sourceUri: Uri, fallbackExt: String = "mp4"): AppResult<VaultEntry> =
-        withContext(Dispatchers.IO) {
+        metaMutex.withLock {
             val current = runCatching { readStoredMetadataStrict() }.getOrElse {
                 return@withContext AppResult.Error("الخزنة في حالة إقفال آمن؛ تعذر قراءة الفهرس المشفر.")
             }
             if (!unlocked && current.pinHashBase64 != null) {
                 return@withContext AppResult.Error("الخزنة مقفلة؛ يرجى فتحها أولاً قبل إضافة ملفات.")
             }
-            val displayName = resolveName(sourceUri) ?: "vault_item_${System.currentTimeMillis()}.$fallbackExt"
-            val mime = context.contentResolver.getType(sourceUri) ?: "application/octet-stream"
-            val mediaType = when {
-                mime.startsWith("video/") -> MediaType.VIDEO
-                mime.startsWith("audio/") -> MediaType.AUDIO
-                mime.startsWith("image/") -> MediaType.IMAGE
-                else -> MediaType.VIDEO
+            if (!sourceFile.exists() || sourceFile.length() <= 0L) {
+                return@withContext AppResult.Error("الملف المحدد غير موجود أو فارغ.")
             }
-            val tempPlain = File(vaultDir, "tmp_import_${System.currentTimeMillis()}")
+            var createdEncFile: File? = null
             try {
-                val copied = context.contentResolver.openInputStream(sourceUri)?.use { input ->
-                    tempPlain.outputStream().use { out -> input.copyTo(out) }
-                    true
-                } ?: false
-                if (!copied || !tempPlain.exists() || tempPlain.length() == 0L) {
-                    tempPlain.delete()
-                    return@withContext AppResult.Error("تعذر قراءة الملف المحدد لاستيراده إلى الخزنة.")
-                }
-
                 val id = UUID.randomUUID().toString()
                 val encName = "$id.vhvault"
                 val encFile = File(vaultDir, encName)
-                cryptoManager.encryptFile(tempPlain, encFile)
-                val origLen = tempPlain.length()
-                tempPlain.delete()
+                createdEncFile = encFile
+                cryptoManager.encryptFile(sourceFile, encFile)
 
                 val entry = VaultEntry(
                     id = id,
-                    originalName = displayName,
+                    originalName = sourceFile.name,
                     originalMediaType = mediaType,
-                    mimeType = mime,
+                    mimeType = mimeType,
                     encryptedFileName = encName,
-                    originalSizeBytes = origLen,
+                    originalSizeBytes = sourceFile.length(),
                     encryptedSizeBytes = encFile.length(),
-                    originalSourceUri = sourceUri.toString()
+                    originalSourceUri = Uri.fromFile(sourceFile).toString()
                 )
                 val updated = current.copy(entries = current.entries + entry.toDto())
                 writeStoredMetadata(updated)
+
+                if (deleteWorkspaceOriginalAfterEncrypt) {
+                    runCatching { sourceFile.delete() }
+                }
                 emitState(updated)
                 AppResult.Success(entry)
             } catch (t: Throwable) {
-                tempPlain.delete()
+                runCatching { createdEncFile?.delete() }
                 AppResult.Error("فشل تشفير الملف إلى الخزنة: ${t.localizedMessage}", t)
+            }
+        }
+    }
+
+    suspend fun importUriToVault(sourceUri: Uri, fallbackExt: String = "mp4"): AppResult<VaultEntry> =
+        withContext(Dispatchers.IO) {
+            metaMutex.withLock {
+                val current = runCatching { readStoredMetadataStrict() }.getOrElse {
+                    return@withContext AppResult.Error("الخزنة في حالة إقفال آمن؛ تعذر قراءة الفهرس المشفر.")
+                }
+                if (!unlocked && current.pinHashBase64 != null) {
+                    return@withContext AppResult.Error("الخزنة مقفلة؛ يرجى فتحها أولاً قبل إضافة ملفات.")
+                }
+                val displayName = resolveName(sourceUri) ?: "vault_item_${System.currentTimeMillis()}.$fallbackExt"
+                val mime = context.contentResolver.getType(sourceUri) ?: "application/octet-stream"
+                val mediaType = when {
+                    mime.startsWith("video/") -> MediaType.VIDEO
+                    mime.startsWith("audio/") -> MediaType.AUDIO
+                    mime.startsWith("image/") -> MediaType.IMAGE
+                    else -> MediaType.VIDEO
+                }
+                val tempPlain = File(vaultDir, "tmp_import_${System.currentTimeMillis()}")
+                var createdEncFile: File? = null
+                try {
+                    val copied = context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                        tempPlain.outputStream().use { out -> input.copyTo(out) }
+                        true
+                    } ?: false
+                    if (!copied || !tempPlain.exists() || tempPlain.length() == 0L) {
+                        tempPlain.delete()
+                        return@withContext AppResult.Error("تعذر قراءة الملف المحدد لاستيراده إلى الخزنة.")
+                    }
+
+                    val id = UUID.randomUUID().toString()
+                    val encName = "$id.vhvault"
+                    val encFile = File(vaultDir, encName)
+                    createdEncFile = encFile
+                    cryptoManager.encryptFile(tempPlain, encFile)
+                    val origLen = tempPlain.length()
+                    tempPlain.delete()
+
+                    val entry = VaultEntry(
+                        id = id,
+                        originalName = displayName,
+                        originalMediaType = mediaType,
+                        mimeType = mime,
+                        encryptedFileName = encName,
+                        originalSizeBytes = origLen,
+                        encryptedSizeBytes = encFile.length(),
+                        originalSourceUri = sourceUri.toString()
+                    )
+                    val updated = current.copy(entries = current.entries + entry.toDto())
+                    writeStoredMetadata(updated)
+                    emitState(updated)
+                    AppResult.Success(entry)
+                } catch (t: Throwable) {
+                    runCatching { tempPlain.delete() }
+                    runCatching { createdEncFile?.delete() }
+                    AppResult.Error("فشل تشفير الملف إلى الخزنة: ${t.localizedMessage}", t)
+                }
             }
         }
 
     suspend fun exportEntryToFile(entryId: String, destinationFile: File): AppResult<File> =
         withContext(Dispatchers.IO) {
-            val stored = runCatching { readStoredMetadataStrict() }.getOrElse {
-                return@withContext AppResult.Error("تعذر فك تشفير بيانات الخزنة الخاصة.")
-            }
-            if (stored.pinHashBase64 != null && !unlocked) {
-                return@withContext AppResult.Error("يجب فتح قفل الخزنة والتحقق من هويتك قبل إخراج أي ملف.")
-            }
-            val dto = stored.entries.firstOrNull { it.id == entryId }
-                ?: return@withContext AppResult.Error("الملف غير موجود داخل الخزنة.")
-            val encFile = File(vaultDir, dto.encryptedFileName)
-            if (!encFile.exists()) {
-                return@withContext AppResult.Error("الملف المشفر مفقود من مجلد الخزنة.")
-            }
-            return@withContext try {
-                cryptoManager.decryptFile(encFile, destinationFile)
-                AppResult.Success(destinationFile)
-            } catch (t: Throwable) {
-                runCatching { destinationFile.delete() }
-                AppResult.Error("فشل فك التشفير: ${t.localizedMessage}", t)
+            metaMutex.withLock {
+                val stored = runCatching { readStoredMetadataStrict() }.getOrElse {
+                    return@withContext AppResult.Error("تعذر فك تشفير بيانات الخزنة الخاصة.")
+                }
+                if (stored.pinHashBase64 != null && !unlocked) {
+                    return@withContext AppResult.Error("يجب فتح قفل الخزنة والتحقق من هويتك قبل إخراج أي ملف.")
+                }
+                val dto = stored.entries.firstOrNull { it.id == entryId }
+                    ?: return@withContext AppResult.Error("الملف غير موجود داخل الخزنة.")
+                val encFile = File(vaultDir, dto.encryptedFileName)
+                if (!encFile.exists()) {
+                    return@withContext AppResult.Error("الملف المشفر مفقود من مجلد الخزنة.")
+                }
+                return@withContext try {
+                    cryptoManager.decryptFile(encFile, destinationFile)
+                    AppResult.Success(destinationFile)
+                } catch (t: Throwable) {
+                    runCatching { destinationFile.delete() }
+                    AppResult.Error("فشل فك التشفير: ${t.localizedMessage}", t)
+                }
             }
         }
 
     suspend fun deleteVaultEntry(entryId: String): AppResult<Unit> = withContext(Dispatchers.IO) {
-        val stored = runCatching { readStoredMetadataStrict() }.getOrElse {
-            return@withContext AppResult.Error("تعذر قراءة بيانات الخزنة الخاصة.")
+        metaMutex.withLock {
+            val stored = runCatching { readStoredMetadataStrict() }.getOrElse {
+                return@withContext AppResult.Error("تعذر قراءة بيانات الخزنة الخاصة.")
+            }
+            if (stored.pinHashBase64 != null && !unlocked) {
+                return@withContext AppResult.Error("يجب فتح قفل الخزنة قبل الحذف.")
+            }
+            val dto = stored.entries.firstOrNull { it.id == entryId }
+                ?: return@withContext AppResult.Error("الملف غير موجود داخل الخزنة.")
+            File(vaultDir, dto.encryptedFileName).delete()
+            val updated = stored.copy(entries = stored.entries.filterNot { it.id == entryId })
+            writeStoredMetadata(updated)
+            emitState(updated)
+            AppResult.Success(Unit)
         }
-        if (stored.pinHashBase64 != null && !unlocked) {
-            return@withContext AppResult.Error("يجب فتح قفل الخزنة قبل الحذف.")
-        }
-        val dto = stored.entries.firstOrNull { it.id == entryId }
-            ?: return@withContext AppResult.Error("الملف غير موجود داخل الخزنة.")
-        File(vaultDir, dto.encryptedFileName).delete()
-        val updated = stored.copy(entries = stored.entries.filterNot { it.id == entryId })
-        writeStoredMetadata(updated)
-        emitState(updated)
-        AppResult.Success(Unit)
     }
 
-    fun shouldHideNotificationDetails(): Boolean {
-        return runCatching { readStoredMetadataStrict().hideDetailsInNotifications }.getOrDefault(true)
-    }
+    fun shouldHideNotificationDetails(): Boolean = cachedHideDetailsInNotifications
 
     private fun refreshMetadataOnly() {
         val stored = readStoredMetadataOrNull()
@@ -459,6 +491,9 @@ class PrivateVaultManager(
         } else {
             // Fail closed: keep locked and pretend PIN configured so vault cannot be wiped or bypassed.
             unlocked = false
+            cachedPinConfigured = true
+            cachedAutoLockMinutes = 0
+            cachedHideDetailsInNotifications = true
             _entries.value = emptyList()
             _status.value = VaultStatus(
                 isPinConfigured = true,
@@ -475,6 +510,9 @@ class PrivateVaultManager(
     }
 
     private fun emitState(stored: VaultStoredMetadata) {
+        cachedPinConfigured = metadataCorrupted || stored.pinHashBase64 != null
+        cachedAutoLockMinutes = stored.autoLockMinutes
+        cachedHideDetailsInNotifications = stored.hideDetailsInNotifications
         val mapped = if (!metadataCorrupted && (unlocked || stored.pinHashBase64 == null)) {
             stored.entries.map { it.toDomain() }.sortedByDescending { it.addedAtMs }
         } else {
@@ -482,7 +520,7 @@ class PrivateVaultManager(
         }
         _entries.value = mapped
         _status.value = VaultStatus(
-            isPinConfigured = metadataCorrupted || stored.pinHashBase64 != null,
+            isPinConfigured = cachedPinConfigured,
             isBiometricEnabled = stored.biometricEnabled && !metadataCorrupted,
             isBiometricAvailableOnDevice = isBiometricAvailable(),
             isUnlocked = unlocked && !metadataCorrupted,
@@ -550,8 +588,21 @@ class PrivateVaultManager(
     private fun writeStoredMetadata(meta: VaultStoredMetadata) {
         val json = metaAdapter.toJson(meta)
         val encrypted = "$META_PREFIX${cryptoManager.encryptToBase64(json)}"
-        metaFile.writeText(encrypted, Charsets.UTF_8)
-        metadataCorrupted = false
+        val stagingFile = File(vaultDir, ".vault_index.${System.nanoTime()}.vhmeta.tmp")
+        try {
+            stagingFile.writeText(encrypted, Charsets.UTF_8)
+            if (metaFile.exists()) {
+                metaFile.delete()
+            }
+            if (!stagingFile.renameTo(metaFile)) {
+                stagingFile.copyTo(metaFile, overwrite = true)
+                stagingFile.delete()
+            }
+            metadataCorrupted = false
+        } catch (t: Throwable) {
+            runCatching { stagingFile.delete() }
+            throw t
+        }
     }
 
     private fun hashPin(pin: String, salt: ByteArray, iterations: Int): ByteArray {

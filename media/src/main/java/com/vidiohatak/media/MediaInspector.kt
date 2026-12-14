@@ -7,6 +7,7 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.AppResult
 import com.vidiohatak.domain.MediaInspectionReport
 import kotlinx.coroutines.CancellationException
@@ -35,7 +36,7 @@ class MediaInspector(private val context: Context) {
             var audioMime: String? = null
             var frameRate: Float? = null
 
-            runCatching {
+            try {
                 extractor.setDataSource(context, uri, null)
                 for (i in 0 until extractor.trackCount) {
                     val format = extractor.getTrackFormat(i)
@@ -53,6 +54,10 @@ class MediaInspector(private val context: Context) {
                         audioMime = mime
                     }
                 }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                AppLogger.w("MediaInspector", "MediaExtractor track inspection failed for $uri", t)
             }
 
             val codecs = inspectHardwareCodecs()
@@ -80,7 +85,7 @@ class MediaInspector(private val context: Context) {
     }
 
     fun inspectHardwareCodecs(): Pair<List<String>, List<String>> {
-        return runCatching {
+        return try {
             val codecList = MediaCodecList(MediaCodecList.REGULAR_CODECS)
             val decoders = mutableListOf<String>()
             val encoders = mutableListOf<String>()
@@ -96,6 +101,9 @@ class MediaInspector(private val context: Context) {
                 if (info.isEncoder) encoders.add(info.name) else decoders.add(info.name)
             }
             decoders.distinct().take(6) to encoders.distinct().take(6)
-        }.getOrDefault(emptyList<String>() to emptyList())
+        } catch (t: Throwable) {
+            AppLogger.w("MediaInspector", "Hardware codec inspection failed", t)
+            emptyList<String>() to emptyList()
+        }
     }
 }

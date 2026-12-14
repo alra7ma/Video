@@ -55,12 +55,16 @@ jobs:
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          ALLOW_EPHEMERAL_CI_KEYSTORE: ${{ vars.ALLOW_EPHEMERAL_CI_KEYSTORE }}
         run: |
           if [[ -n "$KEYSTORE_BASE64" ]]; then
             echo "use_cache=false" >> "$GITHUB_OUTPUT"
-          else
+          elif [[ "$ALLOW_EPHEMERAL_CI_KEYSTORE" == "true" ]]; then
             echo "use_cache=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::KEYSTORE_BASE64 secret is not configured. Using cached CI upload keystore for in-place upgrades; add KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets for permanent key durability beyond GitHub's 7-day cache retention."
+            echo "::warning::KEYSTORE_BASE64 is unset; using ephemeral CI keystore because ALLOW_EPHEMERAL_CI_KEYSTORE=true."
+          else
+            echo "::error::Missing KEYSTORE_BASE64 secret for Release APK signing. Configure KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD repository secrets (or set variable ALLOW_EPHEMERAL_CI_KEYSTORE=true for non-production test builds)."
+            exit 1
           fi
 
       - name: Restore persistent upload keystore (for zero-config in-place updates)

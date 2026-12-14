@@ -1,6 +1,7 @@
 package com.vidiohatak.network
 
 import android.os.Build
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.domain.LanIncomingApprovalRequest
 import com.vidiohatak.domain.LanTransferFileEntry
 import com.vidiohatak.domain.LanTransferSessionState
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -27,6 +29,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.UUID
 
 /**
@@ -40,9 +43,15 @@ class LanTransferServerManager(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var serverSocket: ServerSocket? = null
     private var acceptJob: Job? = null
+    private val clientSemaphore = Semaphore(MAX_CONCURRENT_CLIENTS)
+    private val approvalLock = Any()
+    private val pendingApprovalQueue = ArrayDeque<LanIncomingApprovalRequest>()
 
     @Volatile
     private var sessionToken: String = ""
+
+    @Volatile
+    private var cookieSessionToken: String = ""
 
     private val _sessionState = MutableStateFlow(
         LanTransferSessionState(
@@ -81,8 +90,11 @@ class LanTransferServerManager(
             serverSocket = socket
             val port = socket.localPort
             val ip = findLocalIpv4Address() ?: "127.0.0.1"
-            val token = UUID.randomUUID().toString().replace("-", "").take(16)
+            val token = generateRandomHexToken()
+            val cookieToken = generateRandomHexToken()
             sessionToken = token
+            cookieSessionToken = cookieToken
+            synchronized(approvalLock) { pendingApprovalQueue.clear() }
             val url = "http://$ip:$port/?token=$token"
 
             _sessionState.value = _sessionState.value.copy(
@@ -91,18 +103,54 @@ class LanTransferServerManager(
                 port = port,
                 serverUrl = url,
                 pendingApproval = null,
-                statusLog = (listOf("تم تشغيل جلسة النقل على $ip:$port (محمية برمز جلسة وموافقة يدوية)") + _sessionState.value.statusLog).take(20)
+                statusLog = (listOf(
+                    "تم تشغيل جلسة النقل على $ip:$port (محمية برمز جلسة وموافقة يدوية)",
+                    "تنبيه أمني: بوابة النقل المحلي تستخدم HTTP على شبكة Wi-Fi الحالية فقط؛ استخدمها حصراً في الشبكات الخاصة الموثوقة."
+                ) + _sessionState.value.statusLog).take(20)
             )
 
             acceptJob = scope.launch {
                 while (isActive && !socket.isClosed) {
-                    val client = runCatching { socket.accept() }.getOrNull() ?: break
-                    launch { handleClient(client) }
+                    val client = try {
+                        socket.accept()
+                    } catch (t: Throwable) {
+                        if (!socket.isClosed) {
+                            AppLogger.w("LanTransferServerManager", "Socket accept terminated", t)
+                        }
+                        break
+                    }
+                    if (!clientSemaphore.tryAcquire()) {
+                        launch {
+                            try {
+                                client.use { overloaded ->
+                                    overloaded.soTimeout = 3_000
+                                    sendHtml(
+                                        overloaded.getOutputStream(),
+                                        429,
+                                        "<html dir='rtl'><body style='font-family:sans-serif;padding:24px'><h2>تم تجاوز الحد المسموح للاتصالات المتزامنة</h2></body></html>"
+                                    )
+                                }
+                            } catch (t: Throwable) {
+                                AppLogger.w("LanTransferServerManager", "Failed sending 429 response", t)
+                            }
+                        }
+                        continue
+                    }
+                    launch {
+                        try {
+                            handleClient(client)
+                        } finally {
+                            clientSemaphore.release()
+                        }
+                    }
                 }
             }
             true
         } catch (t: Throwable) {
+            AppLogger.e("LanTransferServerManager", "Failed to start LAN transfer session", t)
             sessionToken = ""
+            cookieSessionToken = ""
+            synchronized(approvalLock) { pendingApprovalQueue.clear() }
             _sessionState.value = _sessionState.value.copy(
                 isRunning = false,
                 statusLog = (listOf("تعذر بدء جلسة النقل المحلي: ${t.localizedMessage}") + _sessionState.value.statusLog).take(20)
@@ -112,19 +160,27 @@ class LanTransferServerManager(
     }
 
     fun approveClient(remoteAddress: String) {
+        val nextPending = synchronized(approvalLock) {
+            pendingApprovalQueue.removeAll { it.remoteAddress == remoteAddress }
+            pendingApprovalQueue.firstOrNull()
+        }
         val current = _sessionState.value
         _sessionState.value = current.copy(
             approvedClients = current.approvedClients + remoteAddress,
-            pendingApproval = if (current.pendingApproval?.remoteAddress == remoteAddress) null else current.pendingApproval,
+            pendingApproval = nextPending,
             statusLog = (listOf("تم قبول الجهاز: $remoteAddress") + current.statusLog).take(20)
         )
     }
 
     fun rejectClient(remoteAddress: String) {
+        val nextPending = synchronized(approvalLock) {
+            pendingApprovalQueue.removeAll { it.remoteAddress == remoteAddress }
+            pendingApprovalQueue.firstOrNull()
+        }
         val current = _sessionState.value
         _sessionState.value = current.copy(
             approvedClients = current.approvedClients - remoteAddress,
-            pendingApproval = if (current.pendingApproval?.remoteAddress == remoteAddress) null else current.pendingApproval,
+            pendingApproval = nextPending,
             statusLog = (listOf("تم رفض اتصال الجهاز: $remoteAddress") + current.statusLog).take(20)
         )
     }
@@ -135,6 +191,8 @@ class LanTransferServerManager(
         acceptJob = null
         serverSocket = null
         sessionToken = ""
+        cookieSessionToken = ""
+        synchronized(approvalLock) { pendingApprovalQueue.clear() }
         val current = _sessionState.value
         _sessionState.value = current.copy(
             isRunning = false,
@@ -153,11 +211,14 @@ class LanTransferServerManager(
 
     private fun handleClient(socket: Socket) {
         socket.use { client ->
-            runCatching {
+            var headersSent = false
+            var outputStream: OutputStream? = null
+            try {
                 client.soTimeout = 15_000
                 val remoteIp = client.inetAddress?.hostAddress ?: "unknown"
                 val input = BufferedInputStream(client.getInputStream())
                 val output = client.getOutputStream()
+                outputStream = output
 
                 val headerBlock = readHeadersBlock(input) ?: return
                 val lines = headerBlock.split("\r\n")
@@ -167,21 +228,26 @@ class LanTransferServerManager(
                 val rawTarget = parts.getOrNull(1) ?: "/"
                 val rawPath = rawTarget.substringBefore('?')
                 val queryParams = parseQueryParams(rawTarget.substringAfter('?', ""))
-                val headers = lines.drop(1).associate { line ->
+                val headers = lines.drop(1).mapNotNull { line ->
                     val idx = line.indexOf(':')
                     if (idx > 0) {
                         line.substring(0, idx).trim().lowercase() to line.substring(idx + 1).trim()
-                    } else "" to ""
-                }
+                    } else null
+                }.toMap()
 
                 val expectedToken = sessionToken
-                val suppliedToken = headers["x-vidiohatak-token"] ?: queryParams["token"].orEmpty()
-                if (expectedToken.isBlank() ||
-                    !MessageDigest.isEqual(
-                        expectedToken.toByteArray(Charsets.UTF_8),
-                        suppliedToken.toByteArray(Charsets.UTF_8)
-                    )
-                ) {
+                val expectedCookie = cookieSessionToken
+                val headerToken = headers["x-vidiohatak-token"].orEmpty()
+                val cookieValue = parseCookies(headers["cookie"].orEmpty())[AUTH_COOKIE_NAME].orEmpty()
+                val queryToken = if (method == "GET" && rawPath == "/") queryParams["token"].orEmpty() else ""
+
+                val tokenValid = (expectedToken.isNotBlank() && (
+                    constantTimeEquals(expectedToken, headerToken) ||
+                        constantTimeEquals(expectedToken, queryToken)
+                    )) || (expectedCookie.isNotBlank() && constantTimeEquals(expectedCookie, cookieValue))
+
+                if (!tokenValid) {
+                    headersSent = true
                     sendHtml(
                         output,
                         401,
@@ -193,30 +259,42 @@ class LanTransferServerManager(
                 val isApproved = remoteIp in _sessionState.value.approvedClients
                 if (!isApproved) {
                     val userAgent = headers["user-agent"] ?: "جهاز على الشبكة"
-                    val current = _sessionState.value
-                    _sessionState.value = current.copy(
-                        pendingApproval = LanIncomingApprovalRequest(
+                    val queued = enqueuePendingApproval(
+                        LanIncomingApprovalRequest(
                             requestId = UUID.randomUUID().toString(),
                             remoteAddress = remoteIp,
                             userAgent = userAgent.take(64),
                             requestedAction = "$method $rawPath"
                         )
                     )
-                    sendHtml(
-                        output,
-                        403,
-                        "<html dir='rtl'><body style='font-family:sans-serif;padding:24px'><h2>بانتظار موافقة صاحب الهاتف</h2><p>عنوان جهازك ($remoteIp) ينتظر التأكيد داخل تطبيق فيديوهاتك، ثم أعد تحديث الصفحة.</p></body></html>"
-                    )
+                    headersSent = true
+                    if (!queued) {
+                        sendHtml(
+                            output,
+                            429,
+                            "<html dir='rtl'><body style='font-family:sans-serif;padding:24px'><h2>طابور طلبات الموافقة ممتلئ مؤقتاً</h2></body></html>"
+                        )
+                    } else {
+                        sendHtml(
+                            output,
+                            403,
+                            "<html dir='rtl'><body style='font-family:sans-serif;padding:24px'><h2>بانتظار موافقة صاحب الهاتف</h2><p>عنوان جهازك ($remoteIp) ينتظر التأكيد داخل تطبيق فيديوهاتك، ثم أعد تحديث الصفحة.</p></body></html>"
+                        )
+                    }
                     return
                 }
 
                 when {
                     method == "GET" && rawPath == "/" -> {
-                        sendHtml(output, 200, buildPortalHtml(expectedToken))
+                        headersSent = true
+                        val authCookieHeader =
+                            "Set-Cookie: $AUTH_COOKIE_NAME=$expectedCookie; HttpOnly; SameSite=Strict; Path=/\r\n"
+                        sendHtml(output, 200, buildPortalHtml(), extraHeaders = authCookieHeader)
                     }
                     method == "GET" && rawPath.startsWith("/file/") -> {
                         val fileId = rawPath.removePrefix("/file/").substringBefore('?')
                         val entry = _sessionState.value.sharedFiles.firstOrNull { it.id == fileId }
+                        headersSent = true
                         if (entry == null) {
                             sendHtml(output, 404, "<h3>File not found</h3>")
                         } else {
@@ -226,10 +304,12 @@ class LanTransferServerManager(
                     method == "POST" && rawPath.startsWith("/upload") -> {
                         val len = headers["content-length"]?.toLongOrNull() ?: -1L
                         if (len <= 0L) {
+                            headersSent = true
                             sendHtml(output, 400, "<h3>Invalid or empty Content-Length</h3>")
                             return
                         }
                         if (len > MAX_UPLOAD_BYTES) {
+                            headersSent = true
                             sendHtml(output, 413, "<h3>File too large (max 512 MB)</h3>")
                             return
                         }
@@ -258,6 +338,7 @@ class LanTransferServerManager(
                             }
                             if (bytesWritten != len) {
                                 destFile.delete()
+                                headersSent = true
                                 sendHtml(output, 400, "<h3>Incomplete upload</h3>")
                                 return
                             }
@@ -278,12 +359,63 @@ class LanTransferServerManager(
                             receivedFiles = cur.receivedFiles + receivedEntry,
                             statusLog = (listOf("تم استلام ملف عبر الشبكة المحلية: ${destFile.name}") + cur.statusLog).take(20)
                         )
+                        headersSent = true
                         sendHtml(output, 200, "OK:${destFile.name}")
                     }
-                    else -> sendHtml(output, 404, "<h3>Unsupported endpoint</h3>")
+                    else -> {
+                        headersSent = true
+                        sendHtml(output, 404, "<h3>Unsupported endpoint</h3>")
+                    }
+                }
+            } catch (t: Throwable) {
+                AppLogger.e("LanTransferServerManager", "Error handling LAN client request", t)
+                if (!headersSent && outputStream != null) {
+                    runCatching {
+                        sendHtml(outputStream, 500, "<h3>Internal server error</h3>")
+                    }
                 }
             }
         }
+    }
+
+    private fun enqueuePendingApproval(req: LanIncomingApprovalRequest): Boolean {
+        val head: LanIncomingApprovalRequest
+        synchronized(approvalLock) {
+            val existing = pendingApprovalQueue.firstOrNull { it.remoteAddress == req.remoteAddress }
+            if (existing == null) {
+                if (pendingApprovalQueue.size >= MAX_PENDING_APPROVALS) {
+                    return false
+                }
+                pendingApprovalQueue.addLast(req)
+            }
+            head = pendingApprovalQueue.first()
+        }
+        val current = _sessionState.value
+        _sessionState.value = current.copy(pendingApproval = head)
+        return true
+    }
+
+    private fun constantTimeEquals(expected: String, supplied: String): Boolean {
+        if (supplied.isEmpty()) return false
+        return MessageDigest.isEqual(
+            expected.toByteArray(Charsets.UTF_8),
+            supplied.toByteArray(Charsets.UTF_8)
+        )
+    }
+
+    private fun parseCookies(rawCookieHeader: String): Map<String, String> {
+        if (rawCookieHeader.isBlank()) return emptyMap()
+        return rawCookieHeader.split(';').mapNotNull { part ->
+            val idx = part.indexOf('=')
+            if (idx <= 0) null
+            else part.substring(0, idx).trim() to part.substring(idx + 1).trim()
+        }.toMap()
+    }
+
+    private fun generateRandomHexToken(): String {
+        val bytes = ByteArray(16)
+        SecureRandom().nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     private fun parseQueryParams(rawQuery: String): Map<String, String> {
@@ -355,13 +487,25 @@ class LanTransferServerManager(
         403 -> "Forbidden"
         404 -> "Not Found"
         413 -> "Payload Too Large"
+        429 -> "Too Many Requests"
+        500 -> "Internal Server Error"
         else -> "Error"
     }
 
-    private fun sendHtml(output: OutputStream, status: Int, html: String) {
+    private fun sendHtml(
+        output: OutputStream,
+        status: Int,
+        html: String,
+        extraHeaders: String = ""
+    ) {
         val bytes = html.toByteArray(Charsets.UTF_8)
         val reason = statusReason(status)
-        val hdr = "HTTP/1.1 $status $reason\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
+        val hdr = "HTTP/1.1 $status $reason\r\n" +
+            "Content-Type: text/html; charset=utf-8\r\n" +
+            "Cache-Control: no-store\r\n" +
+            extraHeaders +
+            "Content-Length: ${bytes.size}\r\n" +
+            "Connection: close\r\n\r\n"
         output.write(hdr.toByteArray(Charsets.US_ASCII))
         output.write(bytes)
         output.flush()
@@ -393,14 +537,13 @@ class LanTransferServerManager(
         }
     }
 
-    private fun buildPortalHtml(token: String): String {
-        val safeToken = escapeHtml(token)
+    private fun buildPortalHtml(): String {
         val listHtml = if (_sessionState.value.sharedFiles.isEmpty()) {
             "<p>لا توجد ملفات معروضة للمشاركة حالياً.</p>"
         } else {
             _sessionState.value.sharedFiles.joinToString("") { item ->
                 val escapedName = escapeHtml(item.name)
-                "<li style='margin:8px 0'><a href='/file/${escapeHtml(item.id)}?token=$safeToken'>$escapedName</a> (${item.sizeBytes / 1024} KB)</li>"
+                "<li style='margin:8px 0'><a href='/file/${escapeHtml(item.id)}'>$escapedName</a> (${item.sizeBytes / 1024} KB)</li>"
             }
         }
         return """
@@ -416,14 +559,13 @@ class LanTransferServerManager(
               <input id="f" type="file" /><button onclick="up()">إرسال</button>
               <p id="st"></p>
               <script>
-              const TOK='$safeToken';
               async function up(){
                 const file=document.getElementById('f').files[0];
                 if(!file)return;
                 document.getElementById('st').innerText='جاري الإرسال...';
-                const r=await fetch('/upload?name='+encodeURIComponent(file.name)+'&token='+encodeURIComponent(TOK),{
+                const r=await fetch('/upload?name='+encodeURIComponent(file.name),{
                   method:'POST',
-                  headers:{'X-Vidiohatak-Token':TOK},
+                  credentials:'same-origin',
                   body:file
                 });
                 document.getElementById('st').innerText=r.ok?'تم الإرسال بنجاح':'فشل الإرسال ('+r.status+')';
@@ -445,5 +587,8 @@ class LanTransferServerManager(
 
     companion object {
         private const val MAX_UPLOAD_BYTES = 512L * 1024L * 1024L
+        private const val MAX_CONCURRENT_CLIENTS = 8
+        private const val MAX_PENDING_APPROVALS = 16
+        private const val AUTH_COOKIE_NAME = "vh_lan"
     }
 }

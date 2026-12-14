@@ -54,4 +54,20 @@
     <string name="notifications_empty_desc">ستظهر هنا تنبيهات التنزيل والمعالجة والأتمتة.</string>
 
     <string name="chip_converted_link">رابط محوّل</string>
+
+    <string name="inbox_title">صندوق الروابط الذكي</string>
+    <string name="inbox_import_title">استيراد وفحص وتصدير الروابط</string>
+    <string name="inbox_import_subtitle">يدعم الحافظة، المشاركة، TXT، JSON، Google Takeout، ورمز QR</string>
+    <string name="inbox_qr_scan_button">مسح QR</string>
+    <string name="inbox_qr_scanning_button">جارٍ المسح...</string>
+    <string name="inbox_qr_empty_result">لم يتم العثور على نص داخل رمز QR.</string>
+    <string name="inbox_qr_cancelled_or_unavailable">خدمة ماسح QR غير متوفرة أو تم الإلغاء.</string>
+    <string name="inbox_qr_unavailable">ماسح رمز QR غير متاح على هذا الجهاز.</string>
+    <string name="inbox_add_links_button">إضافة روابط</string>
+    <string name="inbox_clipboard_button">من الحافظة</string>
+    <string name="inbox_empty_title">لا توجد روابط مطابقة</string>
+    <string name="inbox_empty_message">أضف روابط من الحافظة أو المشاركة أو ملفات TXT / JSON / Google Takeout أو عبر مسح QR.</string>
+
+    <string name="lan_local_http_notice">تنبيه أمان: بوابة النقل تعمل عبر HTTP محلياً على شبكة Wi-Fi المنزلية فقط؛ استخدمها في شبكة موثوقة ولا تشارك رابط الجلسة علناً.</string>
+    <string name="lan_starting_session">جارٍ التشغيل...</string>
 </resources>

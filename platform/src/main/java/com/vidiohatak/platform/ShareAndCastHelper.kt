@@ -53,9 +53,14 @@ class ShareAndCastHelper(private val context: Context) {
     }
 
     fun buildSharePlaylistIntent(playlist: LocalPlaylist, exportDir: File): Intent {
-        if (!exportDir.exists()) exportDir.mkdirs()
+        val targetDir = if (runCatching { exportDir.canonicalFile == context.cacheDir.canonicalFile }.getOrDefault(false)) {
+            File(exportDir, "shared_cache")
+        } else {
+            exportDir
+        }
+        if (!targetDir.exists()) targetDir.mkdirs()
         val safeName = playlist.name.replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_").ifBlank { "list" }
-        val m3uFile = File(exportDir, "playlist_${safeName}.m3u8")
+        val m3uFile = File(targetDir, "playlist_${safeName}.m3u8")
         val content = buildString {
             appendLine("#EXTM3U")
             appendLine("#PLAYLIST:${playlist.name}")

@@ -13,6 +13,7 @@ import com.vidiohatak.downloader.DownloadTransferExecutor
 import com.vidiohatak.downloader.TransferOutcome
 import com.vidiohatak.linkresolver.LinkSecurityValidator
 import com.vidiohatak.network.LanTransferServerManager
+import com.vidiohatak.platform.ShareIntentParser
 import com.vidiohatak.security.KeystoreCryptoManager
 import com.vidiohatak.security.PrivateVaultManager
 import com.vidiohatak.security.VaultUnlockOutcome
@@ -132,16 +133,32 @@ class SecurityAndReleaseHardeningTest {
                 assertEquals(403, resp.code)
             }
 
-            // 3. Approve loopback client -> 200 OK
+            // 3. Approve loopback client -> 200 OK with HttpOnly session cookie and no token in HTML links
             manager.approveClient("127.0.0.1")
             client.newCall(Request.Builder().url("http://127.0.0.1:$port/?token=$token").build()).execute().use { resp ->
                 assertEquals(200, resp.code)
+                val setCookie = resp.header("Set-Cookie").orEmpty()
+                assertTrue(setCookie.contains("vh_lan="))
+                assertTrue(setCookie.contains("HttpOnly"))
+                assertTrue(setCookie.contains("SameSite=Strict"))
+                val html = resp.body?.string().orEmpty()
+                assertFalse("Portal HTML must not embed ?token= query links", html.contains("?token="))
             }
 
-            // 4. Path traversal upload name is sanitized strictly inside tmpDir
+            // 4. Query-only token on /upload must be rejected with 401
             val payload = "safe_payload".toByteArray().toRequestBody("application/octet-stream".toMediaType())
+            val rejectedUploadReq = Request.Builder()
+                .url("http://127.0.0.1:$port/upload?token=$token&name=rejected.txt")
+                .post(payload)
+                .build()
+            client.newCall(rejectedUploadReq).execute().use { resp ->
+                assertEquals(401, resp.code)
+            }
+
+            // 5. Header token /upload works and path traversal upload name is sanitized strictly inside tmpDir
             val uploadReq = Request.Builder()
-                .url("http://127.0.0.1:$port/upload?token=$token&name=..%2F..%2Fevil.txt")
+                .url("http://127.0.0.1:$port/upload?name=..%2F..%2Fevil.txt")
+                .header("X-Vidiohatak-Token", token)
                 .post(payload)
                 .build()
             client.newCall(uploadReq).execute().use { resp ->
@@ -154,6 +171,36 @@ class SecurityAndReleaseHardeningTest {
         } finally {
             manager.release()
             tmpDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun shareIntentParser_filtersNonHttpSchemes() {
+        val extracted = ShareIntentParser.extractUrlsFromRawText(
+            "file:///etc/passwd javascript:alert(1) https://example.com/watch?v=1 http://media.example.org/clip.mp4"
+        )
+        assertEquals(
+            listOf("https://example.com/watch?v=1", "http://media.example.org/clip.mp4"),
+            extracted
+        )
+    }
+
+    @Test
+    fun privateVault_cachesHideNotificationDetails_withoutSyncFileIo(): Unit = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        val crypto = KeystoreCryptoManager(app)
+        val vault = PrivateVaultManager(app, crypto)
+        vault.vaultDir.deleteRecursively()
+        val freshVault = PrivateVaultManager(app, crypto)
+        try {
+            assertTrue(freshVault.setPin("2580") is AppResult.Success)
+            assertTrue(freshVault.shouldHideNotificationDetails())
+            freshVault.setHideDetailsInNotifications(false)
+            assertFalse(freshVault.shouldHideNotificationDetails())
+            val reloaded = PrivateVaultManager(app, crypto)
+            assertFalse(reloaded.shouldHideNotificationDetails())
+        } finally {
+            freshVault.vaultDir.deleteRecursively()
         }
     }
 

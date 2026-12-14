@@ -171,6 +171,9 @@ class ManagementEcosystemViewModel(
     private val _lanQrBitmap = MutableStateFlow<Bitmap?>(null)
     val lanQrBitmap: StateFlow<Bitmap?> = _lanQrBitmap.asStateFlow()
 
+    private val _isStartingLan = MutableStateFlow(false)
+    val isStartingLan: StateFlow<Boolean> = _isStartingLan.asStateFlow()
+
     private val _usbScannedItems = MutableStateFlow<List<UsbImportedItem>>(emptyList())
     val usbScannedItems: StateFlow<List<UsbImportedItem>> = _usbScannedItems.asStateFlow()
 
@@ -798,19 +801,32 @@ class ManagementEcosystemViewModel(
     // ==================== 6. Sharing, LAN Transfer, Cast & USB ====================
 
     fun startLanSession() {
-        val started = lanServerManager.startSession()
-        val url = lanServerManager.sessionState.value.serverUrl
-        _lanQrBitmap.value = url?.let { QrMatrixEncoder.encodeToBitmap(it, 520) }
-        if (started) {
-            _events.tryEmit("بدأت جلسة النقل المحلي: $url")
-        } else {
-            _events.tryEmit("تعذر تشغيل جلسة الشبكة المحلية")
+        if (_isStartingLan.value) return
+        _isStartingLan.value = true
+        viewModelScope.launch {
+            try {
+                val started = withContext(Dispatchers.IO) { lanServerManager.startSession() }
+                val url = lanServerManager.sessionState.value.serverUrl
+                _lanQrBitmap.value = if (started && url != null) {
+                    withContext(Dispatchers.Default) { QrMatrixEncoder.encodeToBitmap(url, 520) }
+                } else {
+                    null
+                }
+                if (started) {
+                    _events.tryEmit("بدأت جلسة النقل المحلي: $url")
+                } else {
+                    _events.tryEmit("تعذر تشغيل جلسة الشبكة المحلية")
+                }
+            } finally {
+                _isStartingLan.value = false
+            }
         }
     }
 
     fun stopLanSession() {
         lanServerManager.stopSession()
         _lanQrBitmap.value = null
+        _isStartingLan.value = false
         _events.tryEmit("تم إغلاق جلسة الشبكة المحلية")
     }
 

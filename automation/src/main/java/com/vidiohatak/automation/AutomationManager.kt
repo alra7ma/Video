@@ -159,7 +159,7 @@ class AutomationManager(
     suspend fun setRuleEnabled(ruleId: String, enabled: Boolean) {
         repository.toggleRule(ruleId, enabled)
         if (ruleId == "rule_temp_cleanup") {
-            runCatching {
+            try {
                 if (enabled) {
                     val request = PeriodicWorkRequestBuilder<AutoCleanupWorker>(24, TimeUnit.HOURS).build()
                     workManager.enqueueUniquePeriodicWork(
@@ -170,6 +170,8 @@ class AutomationManager(
                 } else {
                     workManager.cancelUniqueWork("vidiohatak_auto_cleanup")
                 }
+            } catch (t: Throwable) {
+                AppLogger.e("AutomationManager", "Failed to update periodic cleanup WorkManager schedule", t)
             }
         }
     }

@@ -353,8 +353,8 @@ class AudioSeparationViewModel(
         if (_useExternalExecution.value) {
             val cfg = _externalConfig.value
             val url = cfg.endpointUrl.trim()
-            if (!cfg.enabled || (!url.startsWith("https://") && !url.startsWith("http://"))) {
-                _events.tryEmit("الخدمة الخارجية غير مهيأة؛ أدخل عنوان الخادم وفعّلها من تبويب النماذج والخادم.")
+            if (!cfg.enabled || !url.startsWith("https://", ignoreCase = true)) {
+                _events.tryEmit("الخدمة الخارجية تتطلب رابط HTTPS آمن وتفعيلها من تبويب النماذج والخادم.")
                 return
             }
             _pendingUploadConsent.value = PendingExternalUploadConsent(

@@ -65,9 +65,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -75,6 +79,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.AudioEqPreset
 import com.vidiohatak.domain.RepeatModeOption
@@ -94,10 +99,12 @@ fun UltimateAudioPlayer(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var currentIndex by remember(playlist, initialIndex) {
         mutableIntStateOf(initialIndex.coerceIn(0, (playlist.size - 1).coerceAtLeast(0)))
     }
-    val currentTrack = playlist.getOrNull(currentIndex) ?: PlaylistTrackItem(uri = "", title = "ملف صوتي")
+    val defaultAudioTitle = stringResource(R.string.player_default_audio_title)
+    val currentTrack = playlist.getOrNull(currentIndex) ?: PlaylistTrackItem(uri = "", title = defaultAudioTitle)
 
     var isPlaying by remember { mutableStateOf(false) }
     var durationMs by remember { mutableLongStateOf(0L) }
@@ -130,9 +137,26 @@ fun UltimateAudioPlayer(
                 .build()
         }
             .onFailure { err ->
-                playerError = "تعذر تهيئة مشغل الصوت: ${err.localizedMessage ?: err.javaClass.simpleName}"
+                AppLogger.e("UltimateAudioPlayer", "Failed to initialize ExoPlayer", err)
+                playerError = context.getString(
+                    R.string.player_audio_init_error,
+                    err.localizedMessage ?: err.javaClass.simpleName
+                )
             }
             .getOrNull()
+    }
+
+    DisposableEffect(exoPlayer, lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                runCatching { exoPlayer?.pause() }
+                    .onFailure { AppLogger.w("UltimateAudioPlayer", "Failed to pause on ON_STOP", it) }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
     }
 
     val coverBitmap = remember(metadata.embeddedArt) {
@@ -166,7 +190,11 @@ fun UltimateAudioPlayer(
             player.prepare()
             player.playWhenReady = true
         }.onFailure { err ->
-            val msg = "تعذر تحميل الملف الصوتي: ${err.localizedMessage ?: err.javaClass.simpleName}"
+            AppLogger.w("UltimateAudioPlayer", "Failed to load audio track: ${currentTrack.uri}", err)
+            val msg = context.getString(
+                R.string.player_audio_load_error,
+                err.localizedMessage ?: err.javaClass.simpleName
+            )
             playerError = msg
             onMessage(msg)
         }
@@ -195,6 +223,8 @@ fun UltimateAudioPlayer(
                     eq.setBandLevel(b.toShort(), level)
                 }
             }
+        }.onFailure { err ->
+            AppLogger.w("UltimateAudioPlayer", "Failed to apply hardware equalizer on session $sessionId", err)
         }
     }
 
@@ -252,7 +282,10 @@ fun UltimateAudioPlayer(
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
-                    val msg = "تعذر تشغيل الملف الصوتي: ${error.localizedMessage ?: error.errorCodeName}"
+                    val msg = context.getString(
+                        R.string.player_audio_play_error,
+                        error.localizedMessage ?: error.errorCodeName
+                    )
                     playerError = msg
                     onMessage(msg)
                 }
@@ -292,7 +325,7 @@ fun UltimateAudioPlayer(
                 sleepTimerRemainingSec--
                 if (sleepTimerRemainingSec == 0L) {
                     player.pause()
-                    onMessage("انتهى مؤقت الإيقاف؛ تم إيقاف التشغيل الصوتي.")
+                    onMessage(context.getString(R.string.player_sleep_timer_ended))
                 }
             }
             delay(500L)
@@ -302,7 +335,7 @@ fun UltimateAudioPlayer(
     if (showEqDialog) {
         AlertDialog(
             onDismissRequest = { showEqDialog = false },
-            title = { Text("معادل الصوت (Equalizer)") },
+            title = { Text(stringResource(R.string.player_eq_dialog_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -323,7 +356,7 @@ fun UltimateAudioPlayer(
                     bandRatios.forEachIndexed { idx, value ->
                         Column {
                             Text(
-                                text = "${eqBandFreqs.getOrElse(idx) { "نطاق ${idx + 1}" }} • ${((value - 0.5f) * 24).toInt()} dB",
+                                text = "${eqBandFreqs.getOrElse(idx) { stringResource(R.string.player_eq_band_default, idx + 1) }} • ${((value - 0.5f) * 24).toInt()} dB",
                                 style = MaterialTheme.typography.labelMedium
                             )
                             Slider(
@@ -338,37 +371,47 @@ fun UltimateAudioPlayer(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showEqDialog = false }) { Text("تطبيق") } }
+            confirmButton = { TextButton(onClick = { showEqDialog = false }) { Text(stringResource(R.string.player_apply)) } }
         )
     }
 
     if (showSleepDialog) {
         AlertDialog(
             onDismissRequest = { showSleepDialog = false },
-            title = { Text("مؤقت الإيقاف التلقائي") },
+            title = { Text(stringResource(R.string.player_sleep_dialog_title)) },
             text = {
+                val sleepOptions = listOf(
+                    0 to stringResource(R.string.player_sleep_off),
+                    5 to stringResource(R.string.player_sleep_5m),
+                    15 to stringResource(R.string.player_sleep_15m),
+                    30 to stringResource(R.string.player_sleep_30m),
+                    60 to stringResource(R.string.player_sleep_60m)
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to "إيقاف المؤقت", 5 to "5 دقائق", 15 to "15 دقيقة", 30 to "30 دقيقة", 60 to "60 دقيقة").forEach { (mins, label) ->
+                    sleepOptions.forEach { (mins, label) ->
                         FilterChip(
                             selected = (mins == 0 && sleepTimerRemainingSec == 0L) || (mins > 0 && sleepTimerRemainingSec in 1..(mins * 60L)),
                             onClick = {
                                 sleepTimerRemainingSec = mins * 60L
                                 showSleepDialog = false
-                                onMessage(if (mins == 0) "تم إلغاء مؤقت الإيقاف." else "سيتم إيقاف الصوت بعد $label.")
+                                onMessage(
+                                    if (mins == 0) context.getString(R.string.player_sleep_cancelled)
+                                    else context.getString(R.string.player_sleep_scheduled, label)
+                                )
                             },
                             label = { Text(label) }
                         )
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showSleepDialog = false }) { Text("إغلاق") } }
+            confirmButton = { TextButton(onClick = { showSleepDialog = false }) { Text(stringResource(R.string.player_close)) } }
         )
     }
 
     if (showQueueDialog) {
         AlertDialog(
             onDismissRequest = { showQueueDialog = false },
-            title = { Text("قائمة الصوتيات (${playlist.size})") },
+            title = { Text(stringResource(R.string.player_audio_queue_title, playlist.size)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                     playlist.forEachIndexed { idx, item ->
@@ -390,8 +433,8 @@ fun UltimateAudioPlayer(
             },
             confirmButton = {
                 Row {
-                    TextButton(onClick = { onAddToLocalPlaylist(currentTrack.uri) }) { Text("حفظ في قائمة") }
-                    TextButton(onClick = { showQueueDialog = false }) { Text("إغلاق") }
+                    TextButton(onClick = { onAddToLocalPlaylist(currentTrack.uri) }) { Text(stringResource(R.string.player_save_to_playlist)) }
+                    TextButton(onClick = { showQueueDialog = false }) { Text(stringResource(R.string.player_close)) }
                 }
             }
         )
@@ -423,7 +466,7 @@ fun UltimateAudioPlayer(
                     if (coverBitmap != null) {
                         Image(
                             bitmap = coverBitmap,
-                            contentDescription = "غلاف الألبوم",
+                            contentDescription = stringResource(R.string.player_album_art_cd),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))
                         )
@@ -431,7 +474,7 @@ fun UltimateAudioPlayer(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 Icons.Default.MusicNote,
-                                contentDescription = "أيقونة صوتية",
+                                contentDescription = stringResource(R.string.player_audio_icon_cd),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(64.dp)
                             )
@@ -485,7 +528,7 @@ fun UltimateAudioPlayer(
             Text(Formatters.formatDurationMs(positionMs), style = MaterialTheme.typography.labelMedium)
             if (sleepTimerRemainingSec > 0L) {
                 Text(
-                    "مؤقت الإيقاف: ${Formatters.formatDurationMs(sleepTimerRemainingSec * 1000L)}",
+                    stringResource(R.string.player_sleep_remaining, Formatters.formatDurationMs(sleepTimerRemainingSec * 1000L)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -504,7 +547,7 @@ fun UltimateAudioPlayer(
             ) {
                 Icon(
                     Icons.Default.Shuffle,
-                    contentDescription = "ترتيب عشوائي",
+                    contentDescription = stringResource(R.string.player_shuffle_cd),
                     tint = if (shuffleEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -514,13 +557,13 @@ fun UltimateAudioPlayer(
                 },
                 modifier = Modifier.testTag("player_previous")
             ) {
-                Icon(Icons.Default.SkipPrevious, contentDescription = "المقطع السابق")
+                Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.player_prev_audio))
             }
             IconButton(
                 onClick = { exoPlayer?.let { it.seekTo((it.currentPosition - 10_000L).coerceAtLeast(0L)) } },
                 modifier = Modifier.testTag("player_rewind_10")
             ) {
-                Icon(Icons.Default.Replay10, contentDescription = "ترجيع 10 ثوان")
+                Icon(Icons.Default.Replay10, contentDescription = stringResource(R.string.player_rewind_10))
             }
             FilledTonalIconButton(
                 onClick = { exoPlayer?.let { if (it.isPlaying) it.pause() else it.play() } },
@@ -528,14 +571,14 @@ fun UltimateAudioPlayer(
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل"
+                    contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play)
                 )
             }
             IconButton(
                 onClick = { exoPlayer?.let { it.seekTo(it.currentPosition + 10_000L) } },
                 modifier = Modifier.testTag("player_forward_10")
             ) {
-                Icon(Icons.Default.Forward10, contentDescription = "تقديم 10 ثوان")
+                Icon(Icons.Default.Forward10, contentDescription = stringResource(R.string.player_forward_10))
             }
             IconButton(
                 onClick = {
@@ -544,7 +587,7 @@ fun UltimateAudioPlayer(
                 enabled = playlist.isNotEmpty(),
                 modifier = Modifier.testTag("player_next")
             ) {
-                Icon(Icons.Default.SkipNext, contentDescription = "المقطع التالي")
+                Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.player_next_audio))
             }
             IconButton(
                 onClick = {
@@ -565,19 +608,24 @@ fun UltimateAudioPlayer(
             AssistChip(
                 onClick = { showEqDialog = true },
                 leadingIcon = { Icon(Icons.Default.Equalizer, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("Equalizer (${selectedEqPreset.labelAr})") },
+                label = { Text(stringResource(R.string.player_eq_chip, selectedEqPreset.labelAr)) },
                 modifier = Modifier.testTag("audio_equalizer_chip")
             )
             AssistChip(
                 onClick = { showSleepDialog = true },
                 leadingIcon = { Icon(Icons.Default.Bedtime, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text(if (sleepTimerRemainingSec > 0) "مؤقت نشط" else "مؤقت الإيقاف") },
+                label = {
+                    Text(
+                        if (sleepTimerRemainingSec > 0) stringResource(R.string.player_sleep_chip_active)
+                        else stringResource(R.string.player_sleep_chip_idle)
+                    )
+                },
                 modifier = Modifier.testTag("audio_sleep_timer_chip")
             )
             AssistChip(
                 onClick = { showQueueDialog = true },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                label = { Text("قائمة الصوت (${playlist.size})") }
+                label = { Text(stringResource(R.string.player_audio_queue_chip, playlist.size)) }
             )
         }
 
@@ -588,7 +636,7 @@ fun UltimateAudioPlayer(
             }) {
                 Icon(
                     if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = "الصوت"
+                    contentDescription = stringResource(R.string.player_volume_cd)
                 )
             }
             Slider(

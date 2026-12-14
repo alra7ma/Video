@@ -26,6 +26,7 @@ import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
+import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.AppResult
 import com.vidiohatak.domain.ScreenRecordAudioSource
 import com.vidiohatak.domain.ScreenRecordResolution
@@ -98,17 +99,23 @@ class ScreenRecorderManager(
 
     fun probeSupportedFps(): List<Int> {
         val candidates = listOf(24, 30, 60)
-        val encoders = runCatching {
+        val encoders = try {
             MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
                 .filter { it.isEncoder && it.supportedTypes.any { t -> t.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } }
-        }.getOrDefault(emptyList())
+        } catch (t: Throwable) {
+            AppLogger.w("ScreenRecorderManager", "Failed to enumerate AVC encoders", t)
+            emptyList()
+        }
         if (encoders.isEmpty()) return listOf(24, 30)
         return candidates.filter { fps ->
             fps <= 30 || encoders.any { info ->
-                runCatching {
+                try {
                     info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
                         .videoCapabilities?.areSizeAndRateSupported(1280, 720, fps.toDouble()) == true
-                }.getOrDefault(false)
+                } catch (t: Throwable) {
+                    AppLogger.w("ScreenRecorderManager", "Failed querying encoder FPS capability for ${info.name}", t)
+                    false
+                }
             }
         }.ifEmpty { listOf(24, 30) }
     }
@@ -312,6 +319,12 @@ class ScreenRecorderManager(
             .setAudioPlaybackCaptureConfig(playbackConfig)
             .build()
 
+        if (sysRec.state != AudioRecord.STATE_INITIALIZED) {
+            runCatching { sysRec.release() }
+            AppLogger.e("ScreenRecorderManager", "System playback AudioRecord failed to initialize (state=${sysRec.state})")
+            throw IllegalStateException("تعذر تهيئة مسجل صوت النظام الداخلي.")
+        }
+
         val micRec = if (includeMic) {
             AudioRecord.Builder()
                 .setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -319,6 +332,13 @@ class ScreenRecorderManager(
                 .setBufferSizeInBytes(minBuf * 2)
                 .build()
         } else null
+
+        if (micRec != null && micRec.state != AudioRecord.STATE_INITIALIZED) {
+            runCatching { sysRec.release() }
+            runCatching { micRec.release() }
+            AppLogger.e("ScreenRecorderManager", "Microphone AudioRecord failed to initialize (state=${micRec.state})")
+            throw IllegalStateException("تعذر تهيئة مسجل الميكروفون.")
+        }
 
         val pcmOut = File(storageManager.tempDir, "screen_audio_${System.currentTimeMillis()}.pcm")
         pcmMixFile = pcmOut
@@ -332,25 +352,31 @@ class ScreenRecorderManager(
             val sysBuf = ShortArray(minBuf / 2)
             val micBuf = ShortArray(minBuf / 2)
             val mixedBytes = ByteArray(minBuf)
-            FileOutputStream(pcmOut).use { fos ->
-                while (isCapturing) {
-                    if (isPaused) {
-                        runCatching { Thread.sleep(40) }
-                        continue
+            try {
+                FileOutputStream(pcmOut).use { fos ->
+                    while (isCapturing) {
+                        if (isPaused) {
+                            Thread.sleep(40)
+                            continue
+                        }
+                        val sRead = sysRec.read(sysBuf, 0, sysBuf.size)
+                        val mRead = micRec?.read(micBuf, 0, micBuf.size) ?: 0
+                        val count = if (micRec != null) maxOf(sRead, mRead).coerceAtLeast(0) else sRead.coerceAtLeast(0)
+                        if (count <= 0) continue
+                        for (i in 0 until count) {
+                            val sVal = if (i < sRead) sysBuf[i].toInt() else 0
+                            val mVal = if (micRec != null && i < mRead) micBuf[i].toInt() else 0
+                            val sum = (sVal + mVal).coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                            mixedBytes[i * 2] = (sum.toInt() and 0xFF).toByte()
+                            mixedBytes[i * 2 + 1] = ((sum.toInt() shr 8) and 0xFF).toByte()
+                        }
+                        fos.write(mixedBytes, 0, count * 2)
                     }
-                    val sRead = sysRec.read(sysBuf, 0, sysBuf.size)
-                    val mRead = micRec?.read(micBuf, 0, micBuf.size) ?: 0
-                    val count = if (micRec != null) maxOf(sRead, mRead).coerceAtLeast(0) else sRead.coerceAtLeast(0)
-                    if (count <= 0) continue
-                    for (i in 0 until count) {
-                        val sVal = if (i < sRead) sysBuf[i].toInt() else 0
-                        val mVal = if (micRec != null && i < mRead) micBuf[i].toInt() else 0
-                        val sum = (sVal + mVal).coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-                        mixedBytes[i * 2] = (sum.toInt() and 0xFF).toByte()
-                        mixedBytes[i * 2 + 1] = ((sum.toInt() shr 8) and 0xFF).toByte()
-                    }
-                    fos.write(mixedBytes, 0, count * 2)
                 }
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            } catch (t: Throwable) {
+                AppLogger.e("ScreenRecorderManager", "Audio mix capture thread failed", t)
             }
         }.apply {
             name = "ScreenAudioMixThread"
@@ -360,22 +386,28 @@ class ScreenRecorderManager(
 
     fun pauseRecording(): Boolean {
         if (!isCapturing || isPaused) return false
-        return runCatching {
+        return try {
             mediaRecorder?.pause()
             isPaused = true
             currentStatus = ScreenRecordStatus.PAUSED
             true
-        }.getOrDefault(false)
+        } catch (t: Throwable) {
+            AppLogger.w("ScreenRecorderManager", "Failed to pause screen recording", t)
+            false
+        }
     }
 
     fun resumeRecording(): Boolean {
         if (!isCapturing || !isPaused) return false
-        return runCatching {
+        return try {
             mediaRecorder?.resume()
             isPaused = false
             currentStatus = ScreenRecordStatus.RECORDING
             true
-        }.getOrDefault(false)
+        } catch (t: Throwable) {
+            AppLogger.w("ScreenRecorderManager", "Failed to resume screen recording", t)
+            false
+        }
     }
 
     suspend fun stopAndSaveRecording(): AppResult<File> = withContext(Dispatchers.IO) {
@@ -597,7 +629,11 @@ class ScreenRecorderManager(
         val stopIntent = Intent(context, ScreenRecordForegroundService::class.java).apply {
             action = ScreenRecordForegroundService.ACTION_STOP
         }
-        runCatching { context.startService(stopIntent) }
+        try {
+            context.startService(stopIntent)
+        } catch (t: Throwable) {
+            AppLogger.w("ScreenRecorderManager", "Failed to stop ScreenRecordForegroundService", t)
+        }
     }
 
     fun release() {
