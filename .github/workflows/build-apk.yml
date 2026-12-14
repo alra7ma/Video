@@ -36,6 +36,24 @@ jobs:
           echo "BUILD_NUMBER=${MONO_BUILD_NUMBER}" >> "$GITHUB_ENV"
           echo "Computed versionCode / BUILD_NUMBER=${MONO_BUILD_NUMBER}"
 
+      - name: Prepare google-services.json (if provided via secrets)
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [[ -f "app/google-services.json" ]]; then
+            echo "Using repository app/google-services.json."
+          elif [[ -n "$GOOGLE_SERVICES_JSON_BASE64" ]]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > app/google-services.json
+            echo "Decoded app/google-services.json from GOOGLE_SERVICES_JSON_BASE64 secret."
+          elif [[ -n "$GOOGLE_SERVICES_JSON" ]]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Wrote app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          else
+            echo "::warning::app/google-services.json is not present in repository or GitHub secrets. Add GOOGLE_SERVICES_JSON_BASE64 secret to enable Firebase AI Logic in GitHub CI APKs."
+          fi
+
       - name: Run Unit and Robolectric Tests
         shell: bash
         run: gradle :app:testDebugUnitTest --no-daemon --console=plain
@@ -55,16 +73,16 @@ jobs:
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          ALLOW_EPHEMERAL_CI_KEYSTORE: ${{ vars.ALLOW_EPHEMERAL_CI_KEYSTORE }}
+          REQUIRE_PRODUCTION_KEYSTORE: ${{ vars.REQUIRE_PRODUCTION_KEYSTORE }}
         run: |
           if [[ -n "$KEYSTORE_BASE64" ]]; then
             echo "use_cache=false" >> "$GITHUB_OUTPUT"
-          elif [[ "$ALLOW_EPHEMERAL_CI_KEYSTORE" == "true" ]]; then
-            echo "use_cache=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::KEYSTORE_BASE64 is unset; using ephemeral CI keystore because ALLOW_EPHEMERAL_CI_KEYSTORE=true."
-          else
-            echo "::error::Missing KEYSTORE_BASE64 secret for Release APK signing. Configure KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD repository secrets (or set variable ALLOW_EPHEMERAL_CI_KEYSTORE=true for non-production test builds)."
+          elif [[ "$REQUIRE_PRODUCTION_KEYSTORE" == "true" ]]; then
+            echo "::error::Missing KEYSTORE_BASE64 secret while REQUIRE_PRODUCTION_KEYSTORE=true. Configure KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD repository secrets."
             exit 1
+          else
+            echo "use_cache=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::KEYSTORE_BASE64 is unset; using cached persistent CI upload keystore (ci-signing) for Release APK signing. Set KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets for Play Store distribution."
           fi
 
       - name: Restore persistent upload keystore (for zero-config in-place updates)
