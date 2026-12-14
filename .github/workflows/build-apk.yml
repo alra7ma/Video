@@ -38,7 +38,7 @@ jobs:
 
       - name: Run Unit and Robolectric Tests
         shell: bash
-        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+        run: gradle :app:testDebugUnitTest --no-daemon --console=plain
 
       - name: Upload Test Reports
         if: always()
@@ -159,7 +159,7 @@ jobs:
 
       - name: Build Signed Release and Debug APKs
         shell: bash
-        run: gradle :app:assembleRelease :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:assembleRelease :app:assembleDebug --no-daemon --console=plain
 
       - name: Upload Build Error Logs on Failure
         if: failure()
