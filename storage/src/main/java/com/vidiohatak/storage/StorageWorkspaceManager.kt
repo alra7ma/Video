@@ -8,6 +8,25 @@ import com.vidiohatak.platform.StorageStatsHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+enum class OutputCategory(val labelAr: String) {
+    VIDEO("فيديو"),
+    AUDIO("صوت"),
+    IMAGE("صور"),
+    DOCUMENT("نصوص ومستندات")
+}
+
+data class OrganizedOutputItem(
+    val file: File,
+    val name: String,
+    val category: OutputCategory,
+    val folderName: String,
+    val sizeBytes: Long,
+    val lastModifiedMs: Long
+)
 
 class StorageWorkspaceManager(
     private val context: Context,
@@ -34,8 +53,57 @@ class StorageWorkspaceManager(
     fun allWorkspaceMediaDirs(): List<File> = listOf(downloadsDir, exportsDir, subtitlesDir)
 
     fun createExportFile(prefix: String, extension: String): File {
-        val sanitized = prefix.replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_").take(32).ifBlank { "media" }
-        return File(exportsDir, "${sanitized}_${System.currentTimeMillis()}.$extension")
+        val sanitizedPrefix = prefix
+            .replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_")
+            .replace(Regex("_+"), "_")
+            .trim('_')
+            .take(32)
+            .ifBlank { "media" }
+        val cleanExt = extension
+            .lowercase(Locale.US)
+            .replace(Regex("[^a-z0-9]"), "")
+            .ifBlank { "out" }
+        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        var candidate = File(exportsDir, "${sanitizedPrefix}_${stamp}.$cleanExt")
+        var suffix = 1
+        while (candidate.exists() && suffix < 1000) {
+            candidate = File(exportsDir, "${sanitizedPrefix}_${stamp}_$suffix.$cleanExt")
+            suffix++
+        }
+        return candidate
+    }
+
+    fun classifyOutputCategory(fileName: String): OutputCategory {
+        val ext = fileName.substringAfterLast('.', "").lowercase(Locale.US)
+        return when (ext) {
+            "mp4", "mkv", "webm", "mov", "avi", "3gp" -> OutputCategory.VIDEO
+            "mp3", "m4a", "aac", "wav", "ogg", "flac", "opus" -> OutputCategory.AUDIO
+            "jpg", "jpeg", "png", "webp", "bmp" -> OutputCategory.IMAGE
+            else -> OutputCategory.DOCUMENT
+        }
+    }
+
+    suspend fun getRecentOutputs(limit: Int = 15): List<OrganizedOutputItem> = withContext(Dispatchers.IO) {
+        val sources = listOf(
+            "المخرجات" to exportsDir,
+            "التنزيلات" to downloadsDir,
+            "الترجمات" to subtitlesDir
+        )
+        sources.flatMap { (folderLabel, dir) ->
+            dir.listFiles().orEmpty()
+                .filter { it.isFile && it.length() > 0L && !it.name.endsWith(".tmp", ignoreCase = true) }
+                .map { file ->
+                    OrganizedOutputItem(
+                        file = file,
+                        name = file.name,
+                        category = classifyOutputCategory(file.name),
+                        folderName = folderLabel,
+                        sizeBytes = file.length(),
+                        lastModifiedMs = file.lastModified()
+                    )
+                }
+        }.sortedByDescending { it.lastModifiedMs }
+            .take(limit)
     }
 
     fun createDownloadFile(fileName: String): File {
@@ -49,7 +117,8 @@ class StorageWorkspaceManager(
             val dotIdx = cleanName.lastIndexOf('.')
             val base = if (dotIdx > 0) cleanName.substring(0, dotIdx) else cleanName
             val ext = if (dotIdx > 0) cleanName.substring(dotIdx) else ""
-            candidate = File(downloadsDir, "${base}_${System.currentTimeMillis()}$ext")
+            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            candidate = File(downloadsDir, "${base}_$stamp$ext")
         }
         return candidate
     }

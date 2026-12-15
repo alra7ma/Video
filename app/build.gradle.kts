@@ -22,6 +22,10 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  androidResources {
+    localeFilters += listOf("ar", "en")
+  }
+
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
   // and updating Android apps in AI Studio.
   signingConfigs {
@@ -88,9 +92,15 @@ android {
       excludes += listOf(
         "/META-INF/{AL2.0,LGPL2.1}",
         "META-INF/LICENSE*",
+        "META-INF/NOTICE*",
+        "META-INF/README*",
         "META-INF/*.txt",
+        "META-INF/*.md",
         "META-INF/INDEX.LIST",
         "META-INF/*.version",
+        "META-INF/com.android.tools/**",
+        "kotlin-tooling-metadata.json",
+        "google/protobuf/*.proto",
         "DebugProbesKt.bin",
         "/*.properties"
       )

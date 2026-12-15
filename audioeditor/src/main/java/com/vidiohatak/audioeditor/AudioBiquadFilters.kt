@@ -5,7 +5,6 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 class BiquadStereoFilter(
     private val b0: Float,

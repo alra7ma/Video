@@ -36,13 +36,11 @@ import com.vidiohatak.domain.GeneratedSceneDraft
 import com.vidiohatak.domain.KeyframeProperty
 import com.vidiohatak.domain.MultiTrackClip
 import com.vidiohatak.domain.MultiTrackProjectState
-import com.vidiohatak.domain.PhotoAspectMode
 import com.vidiohatak.domain.PresentationConfig
 import com.vidiohatak.domain.PresentationSlide
 import com.vidiohatak.domain.ProjectType
 import com.vidiohatak.domain.ShortClipCandidate
 import com.vidiohatak.domain.ThumbnailStudioConfig
-import com.vidiohatak.domain.ThumbnailTemplateStyle
 import com.vidiohatak.domain.TimelineTrackKind
 import com.vidiohatak.domain.VideoTransitionType
 import com.vidiohatak.media.MediaInspector

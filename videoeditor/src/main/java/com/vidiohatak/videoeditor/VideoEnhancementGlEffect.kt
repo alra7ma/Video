@@ -16,7 +16,6 @@ import androidx.media3.effect.GlShaderProgram
 import com.vidiohatak.domain.ParsedCubeLut
 import com.vidiohatak.domain.StabilizationAnalysisResult
 import com.vidiohatak.domain.VideoEnhancementConfig
-import kotlin.math.abs
 
 @OptIn(UnstableApi::class)
 class VideoEnhancementGlEffect(

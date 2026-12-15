@@ -11,7 +11,6 @@ import com.vidiohatak.domain.CollaborationSuggestion
 import com.vidiohatak.domain.ProjectExtendedMeta
 import com.vidiohatak.domain.ProjectLifecycleStatus
 import com.vidiohatak.domain.ProjectRepository
-import com.vidiohatak.domain.ProjectType
 import com.vidiohatak.domain.ProjectVersionSnapshot
 import com.vidiohatak.domain.StudioProject
 import com.vidiohatak.domain.SuggestionStatus
@@ -21,7 +20,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
 import java.io.File

@@ -20,7 +20,6 @@ import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.AppResult
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.AdCreatorConfig
-import com.vidiohatak.domain.AdTemplateStyle
 import com.vidiohatak.domain.AiDirectorPlan
 import com.vidiohatak.domain.AutoMontageReport
 import com.vidiohatak.domain.AutomaticCreatorConfig

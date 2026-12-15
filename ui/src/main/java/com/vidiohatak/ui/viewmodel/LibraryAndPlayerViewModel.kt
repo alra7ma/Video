@@ -12,7 +12,6 @@ import com.vidiohatak.domain.DefaultMediaCategories
 import com.vidiohatak.domain.DownloadRepository
 import com.vidiohatak.domain.DuplicateGroup
 import com.vidiohatak.domain.EnrichedMediaItem
-import com.vidiohatak.domain.LibraryScope
 import com.vidiohatak.domain.LibrarySectionTab
 import com.vidiohatak.domain.LibrarySortOption
 import com.vidiohatak.domain.LibraryStatusFilter

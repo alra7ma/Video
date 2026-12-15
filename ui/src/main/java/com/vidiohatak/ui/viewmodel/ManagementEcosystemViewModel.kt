@@ -28,13 +28,11 @@ import com.vidiohatak.domain.DownloadRepository
 import com.vidiohatak.domain.EnrichedMediaItem
 import com.vidiohatak.domain.ExtensionPackSpec
 import com.vidiohatak.domain.MediaLibraryRepository
-import com.vidiohatak.domain.MediaType
 import com.vidiohatak.domain.OperationLogRecord
 import com.vidiohatak.domain.OperationLogType
 import com.vidiohatak.domain.OperationResultStatus
 import com.vidiohatak.domain.ParsedAssistantCommand
 import com.vidiohatak.domain.PreferencesRepository
-import com.vidiohatak.domain.ProjectExtendedMeta
 import com.vidiohatak.domain.ProjectLifecycleStatus
 import com.vidiohatak.domain.ProjectRepository
 import com.vidiohatak.domain.ProjectVersionSnapshot
@@ -50,7 +48,6 @@ import com.vidiohatak.domain.UpdateCheckResult
 import com.vidiohatak.domain.VersionDiffSummary
 import com.vidiohatak.domain.WorkflowRecipe
 import com.vidiohatak.media.DeviceCapabilityCenter
-import com.vidiohatak.media.DuplicateIntelligenceEngine
 import com.vidiohatak.network.AppUpdateChecker
 import com.vidiohatak.network.LanTransferServerManager
 import com.vidiohatak.network.NetworkMonitor

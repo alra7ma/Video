@@ -71,6 +71,7 @@ import com.vidiohatak.domain.SubtitleRecord
 import com.vidiohatak.projects.OperationLogManager
 import com.vidiohatak.projects.ProjectManager
 import com.vidiohatak.security.KeystoreCryptoManager
+import com.vidiohatak.storage.OrganizedOutputItem
 import com.vidiohatak.storage.StorageWorkspaceManager
 import com.vidiohatak.subtitle.SubtitleProcessor
 import kotlinx.coroutines.CancellationException
@@ -218,6 +219,9 @@ class MainAppViewModel(
     private val _storageSummary = MutableStateFlow<StorageSummary?>(null)
     val storageSummary: StateFlow<StorageSummary?> = _storageSummary.asStateFlow()
 
+    private val _recentOutputs = MutableStateFlow<List<OrganizedOutputItem>>(emptyList())
+    val recentOutputs: StateFlow<List<OrganizedOutputItem>> = _recentOutputs.asStateFlow()
+
     private val _selectedInspection = MutableStateFlow<Pair<String, MediaInspectionReport>?>(null)
     val selectedInspection: StateFlow<Pair<String, MediaInspectionReport>?> = _selectedInspection.asStateFlow()
 
@@ -272,6 +276,9 @@ class MainAppViewModel(
         launchSafely(Dispatchers.IO) {
             runCatching {
                 _storageSummary.value = storageManager.getStorageSummary()
+            }
+            runCatching {
+                _recentOutputs.value = storageManager.getRecentOutputs(12)
             }
             runCatching {
                 _libraryMedia.value = mediaStoreScanner.scanWorkspaceAndMediaStore(storageManager.allWorkspaceMediaDirs())

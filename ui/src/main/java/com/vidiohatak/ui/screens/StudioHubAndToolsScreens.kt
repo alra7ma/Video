@@ -4,22 +4,23 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,13 +56,11 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -236,7 +235,57 @@ private val STUDIO_TOOLS = listOf(
     )
 )
 
-@OptIn(ExperimentalLayoutApi::class)
+private data class ManagementTileSpec(
+    val key: String,
+    val icon: ImageVector,
+    val title: String
+)
+
+private data class ManagementGroupSpec(
+    val title: String,
+    val items: List<ManagementTileSpec>
+)
+
+private val MANAGEMENT_GROUPS = listOf(
+    ManagementGroupSpec(
+        title = "المشاريع والتخزين",
+        items = listOf(
+            ManagementTileSpec("projects", Icons.Default.FolderCopy, "مشاريعي والإصدارات"),
+            ManagementTileSpec("smartstorage", Icons.Default.SdStorage, "التخزين الذكي"),
+            ManagementTileSpec("duplicates", Icons.Default.Compare, "ذكاء التكرار"),
+            ManagementTileSpec("recovery", Icons.Default.Build, "استعادة الوسائط")
+        )
+    ),
+    ManagementGroupSpec(
+        title = "الأمان والخصوصية",
+        items = listOf(
+            ManagementTileSpec("vault", Icons.Default.Lock, "الخزنة الخاصة"),
+            ManagementTileSpec("backup", Icons.Default.Backup, "النسخ الاحتياطي"),
+            ManagementTileSpec("privacy", Icons.Default.PrivacyTip, "الخصوصية والأمان")
+        )
+    ),
+    ManagementGroupSpec(
+        title = "الأتمتة والمشاركة والذكاء",
+        items = listOf(
+            ManagementTileSpec("voiceassistant", Icons.Default.Mic, "الأوامر الصوتية"),
+            ManagementTileSpec("recipes", Icons.Default.AutoAwesome, "وصفات سير العمل"),
+            ManagementTileSpec("automation", Icons.Default.Schedule, "الأتمتة"),
+            ManagementTileSpec("sharing", Icons.Default.WifiTethering, "النقل المحلي والبث")
+        )
+    ),
+    ManagementGroupSpec(
+        title = "النظام والتقارير",
+        items = listOf(
+            ManagementTileSpec("stats", Icons.Default.Analytics, "الإحصاءات"),
+            ManagementTileSpec("operationlog", Icons.Default.Schedule, "سجل العمليات"),
+            ManagementTileSpec("capabilities", Icons.Default.DeveloperBoard, "القدرات والإضافات"),
+            ManagementTileSpec("notifications", Icons.Default.Notifications, "الإشعارات"),
+            ManagementTileSpec("updates", Icons.Default.SystemUpdate, "التحديثات"),
+            ManagementTileSpec("settings", Icons.Default.Settings, "المظهر والإعدادات")
+        )
+    )
+)
+
 @Composable
 fun StudioHubScreen(
     onOpenTool: (String) -> Unit
@@ -327,15 +376,22 @@ fun StudioHubScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         StudioCategory.entries.forEach { category ->
+                            val count = when (category) {
+                                StudioCategory.ALL -> STUDIO_TOOLS.size
+                                StudioCategory.MANAGEMENT -> MANAGEMENT_GROUPS.sumOf { it.items.size }
+                                else -> STUDIO_TOOLS.count { it.category == category }
+                            }
                             FilterChip(
                                 selected = selectedCategory == category,
                                 onClick = { selectedCategory = category },
-                                label = { Text(category.label) }
+                                label = { Text("${category.label} ($count)") }
                             )
                         }
                     }
@@ -379,99 +435,77 @@ fun StudioHubScreen(
                         subtitle = "ملفاتك، المشاريع، الخزنة، والنسخ الاحتياطي",
                         icon = Icons.Default.FolderCopy
                     ) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilledTonalButton(onClick = { onOpenTool("projects") }) {
-                                Icon(Icons.Default.FolderCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("مشاريعي والإصدارات")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("smartstorage") }) {
-                                Icon(Icons.Default.SdStorage, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("التخزين الذكي")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("vault") }) {
-                                Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("الخزنة الخاصة")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("recovery") }) {
-                                Icon(Icons.Default.Build, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("استعادة الوسائط")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("voiceassistant") }) {
-                                Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("الأوامر الصوتية")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("recipes") }) {
-                                Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("وصفات سير العمل")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("sharing") }) {
-                                Icon(Icons.Default.WifiTethering, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("النقل المحلي والبث")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("capabilities") }) {
-                                Icon(Icons.Default.DeveloperBoard, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("القدرات والإضافات")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("duplicates") }) {
-                                Icon(Icons.Default.Compare, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("ذكاء التكرار")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("stats") }) {
-                                Icon(Icons.Default.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("الإحصاءات")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("operationlog") }) {
-                                Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("سجل العمليات")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("updates") }) {
-                                Icon(Icons.Default.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("التحديثات")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("privacy") }) {
-                                Icon(Icons.Default.PrivacyTip, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("الخصوصية والأمان")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("backup") }) {
-                                Icon(Icons.Default.Backup, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("النسخ الاحتياطي")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("automation") }) {
-                                Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("الأتمتة")
-                            }
-                            FilledTonalButton(onClick = { onOpenTool("notifications") }) {
-                                Icon(Icons.Default.Notifications, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("الإشعارات")
-                            }
-                            OutlinedButton(onClick = { onOpenTool("settings") }) {
-                                Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("المظهر والإعدادات")
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            MANAGEMENT_GROUPS.forEach { group ->
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        text = group.title,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    group.items.chunked(2).forEach { pair ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            pair.forEach { item ->
+                                                ManagementTile(
+                                                    spec = item,
+                                                    onClick = { onOpenTool(item.key) },
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                            if (pair.size == 1) {
+                                                Spacer(Modifier.weight(1f))
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ManagementTile(
+    spec: ManagementTileSpec,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+        modifier = modifier
+            .heightIn(min = 52.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .testTag("mgmt_${spec.key}_tile")
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = spec.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = spec.title,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -488,7 +522,7 @@ private fun StudioToolRow(
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
         modifier = Modifier
             .fillMaxWidth()

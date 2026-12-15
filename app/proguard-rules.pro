@@ -44,3 +44,16 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# Strip verbose/debug logging calls in release builds
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int i(...);
+    public static int d(...);
+}
+-assumenosideeffects class com.vidiohatak.core.AppLogger {
+    public void d(...);
+    public void w(...);
+}
+

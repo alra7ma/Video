@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,10 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FolderCopy
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideoLibrary
@@ -576,12 +573,6 @@ fun VidiohatakAppRoot(
                                 },
                                 actions = {
                                     IconButton(
-                                        onClick = { pushSubRoute(SubRoute.VoiceAssistant) },
-                                        modifier = Modifier.testTag("topbar_voice_button")
-                                    ) {
-                                        Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.cd_voice_assistant))
-                                    }
-                                    IconButton(
                                         onClick = { pushSubRoute(SubRoute.SmartLinkInbox) },
                                         modifier = Modifier.testTag("topbar_inbox_button")
                                     ) {
@@ -594,12 +585,6 @@ fun VidiohatakAppRoot(
                                         ) {
                                             Icon(Icons.Default.Inbox, contentDescription = stringResource(R.string.cd_smart_inbox))
                                         }
-                                    }
-                                    IconButton(
-                                        onClick = { pushSubRoute(SubRoute.Projects) },
-                                        modifier = Modifier.testTag("topbar_projects_button")
-                                    ) {
-                                        Icon(Icons.Default.FolderCopy, contentDescription = stringResource(R.string.cd_projects))
                                     }
                                     IconButton(
                                         onClick = { pushSubRoute(SubRoute.Notifications) },
@@ -718,7 +703,7 @@ fun VidiohatakAppRoot(
                     AnimatedContent(
                         targetState = subRoute to currentTab,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(130))
+                            fadeIn(animationSpec = tween(140)) togetherWith fadeOut(animationSpec = tween(100))
                         },
                         label = "vidiohatak_root_nav",
                         modifier = Modifier.weight(1f).fillMaxSize()

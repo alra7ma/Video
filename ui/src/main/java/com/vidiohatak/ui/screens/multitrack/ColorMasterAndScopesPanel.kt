@@ -54,11 +54,9 @@ import com.vidiohatak.domain.VideoScopesSnapshot
 import com.vidiohatak.ui.components.SectionCard
 import com.vidiohatak.ui.components.SliderSafety
 import com.vidiohatak.videoeditor.ColorMasterMath
-import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private enum class ScopeViewMode(val labelAr: String) {

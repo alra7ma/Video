@@ -15,19 +15,13 @@ import com.vidiohatak.camera.ProCameraSessionController
 import com.vidiohatak.camera.ScreenRecorderManager
 import com.vidiohatak.core.AppLogger
 import com.vidiohatak.core.AppResult
-import com.vidiohatak.domain.CameraAwbOption
 import com.vidiohatak.domain.CameraCaptureMode
 import com.vidiohatak.domain.CameraCapturedItem
-import com.vidiohatak.domain.CameraFocusOption
-import com.vidiohatak.domain.CameraFpsRangeOption
 import com.vidiohatak.domain.CameraHardwareCapabilities
 import com.vidiohatak.domain.CameraLensOption
-import com.vidiohatak.domain.CameraResolutionPreset
 import com.vidiohatak.domain.CameraStabilizationOption
 import com.vidiohatak.domain.CameraStudioTab
 import com.vidiohatak.domain.ClipCompositingConfig
-import com.vidiohatak.domain.CompositingBlendMode
-import com.vidiohatak.domain.CompositingMaskShape
 import com.vidiohatak.domain.MotionTrackPath
 import com.vidiohatak.domain.MotionTrackTargetType
 import com.vidiohatak.domain.MultiCameraAngleClip
@@ -43,7 +37,6 @@ import com.vidiohatak.domain.PrivacyRegionType
 import com.vidiohatak.domain.ProCameraSettings
 import com.vidiohatak.domain.ProjectType
 import com.vidiohatak.domain.ScreenRecordAudioSource
-import com.vidiohatak.domain.ScreenRecordResolution
 import com.vidiohatak.domain.ScreenRecordStatus
 import com.vidiohatak.domain.ScreenRecorderConfig
 import com.vidiohatak.domain.TeleprompterConfig

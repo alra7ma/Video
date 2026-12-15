@@ -2,9 +2,7 @@ package com.example
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import com.vidiohatak.ai.VidiohatakAiService
 import com.vidiohatak.core.AppResult
 import com.vidiohatak.domain.ColorGradingConfig

@@ -3,11 +3,9 @@ package com.vidiohatak.videoeditor
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
 import android.media.MediaMetadataRetriever
 import android.net.Uri
-import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem

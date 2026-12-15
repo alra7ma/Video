@@ -13,7 +13,6 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import com.vidiohatak.domain.PhotoAspectMode
 import com.vidiohatak.domain.PhotoCollageLayout
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 data class CollageCellRect(

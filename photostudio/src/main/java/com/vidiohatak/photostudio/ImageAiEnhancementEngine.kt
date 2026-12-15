@@ -8,14 +8,12 @@ import android.graphics.Rect
 import com.vidiohatak.domain.IsolationBackgroundMode
 import com.vidiohatak.domain.ManualMaskStroke
 import com.vidiohatak.domain.ParsedCubeLut
-import com.vidiohatak.domain.PhotoBackgroundMode
 import com.vidiohatak.domain.PrivacyBlurStyle
 import com.vidiohatak.domain.PrivacyRegionTrack
 import com.vidiohatak.domain.VideoEnhancementConfig
 import com.vidiohatak.domain.VisualIsolationConfig
 import com.vidiohatak.domain.VisualIsolationMode
 import com.vidiohatak.videoeditor.CubeLutParserAndStore
-import com.vidiohatak.videoeditor.NormalizedBoundingBox
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

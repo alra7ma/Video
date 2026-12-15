@@ -2,7 +2,6 @@ package com.vidiohatak.videoeditor
 
 import android.content.Context
 import android.net.Uri
-import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
@@ -21,10 +20,8 @@ import com.vidiohatak.storage.StorageWorkspaceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.coroutines.resume
 
 @OptIn(UnstableApi::class)
 class VideoBatchCutProcessor(

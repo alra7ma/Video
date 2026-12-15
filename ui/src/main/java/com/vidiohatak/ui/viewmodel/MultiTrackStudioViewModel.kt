@@ -36,7 +36,6 @@ import com.vidiohatak.videoeditor.MultiTrackVideoExporter
 import com.vidiohatak.videoeditor.TimelineAudioWaveformDecoder
 import com.vidiohatak.videoeditor.TimelineHistoryStack
 import com.vidiohatak.videoeditor.VideoScopesAnalyzer
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -52,7 +51,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
-import kotlin.math.roundToInt
 
 class MultiTrackStudioViewModel(
     private val appContext: Context,

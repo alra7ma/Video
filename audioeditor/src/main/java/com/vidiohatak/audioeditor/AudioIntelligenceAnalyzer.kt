@@ -6,15 +6,12 @@ import com.vidiohatak.domain.RepeatedAudioSection
 import com.vidiohatak.domain.SilenceRegion
 import com.vidiohatak.domain.SuggestedCutPoint
 import com.vidiohatak.domain.SuggestedTransitionPoint
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
 /**

@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,7 +34,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CleaningServices
@@ -40,14 +41,17 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderCopy
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhotoFilter
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircle
@@ -79,6 +83,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -93,6 +98,7 @@ import com.vidiohatak.domain.DownloadStatus
 import com.vidiohatak.domain.HomeCardId
 import com.vidiohatak.domain.MediaType
 import com.vidiohatak.domain.UserPreferences
+import com.vidiohatak.storage.OutputCategory
 import com.vidiohatak.ui.R
 import com.vidiohatak.ui.components.EmptyStatePanel
 import com.vidiohatak.ui.components.SectionCard
@@ -107,9 +113,9 @@ fun SplashScreen(onFinished: () -> Unit) {
     val alpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        scale.animateTo(1.0f, animationSpec = tween(360, easing = FastOutSlowInEasing))
-        alpha.animateTo(1f, animationSpec = tween(260))
-        delay(280L)
+        scale.animateTo(1.0f, animationSpec = tween(220, easing = FastOutSlowInEasing))
+        alpha.animateTo(1f, animationSpec = tween(160))
+        delay(120L)
         onFinished()
     }
 
@@ -143,6 +149,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .scale(scale.value)
+                .alpha(alpha.value)
                 .padding(24.dp)
         ) {
             VidiohatakLogoMark(size = 96.dp)
@@ -191,6 +198,7 @@ fun HomeScreen(
     val libraryMedia by viewModel.libraryMedia.collectAsStateWithLifecycle()
     val projects by viewModel.projects.collectAsStateWithLifecycle()
     val storage by viewModel.storageSummary.collectAsStateWithLifecycle()
+    val recentOutputs by viewModel.recentOutputs.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
 
     val voiceLauncher = rememberLauncherForActivityResult(
@@ -239,6 +247,42 @@ fun HomeScreen(
                             modifier = Modifier.padding(14.dp)
                         )
                     }
+                }
+            }
+
+            item(key = "quick_command_strip") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    QuickActionTile(
+                        icon = Icons.Default.Mic,
+                        label = "الأوامر الصوتية",
+                        tag = "home_quick_voice",
+                        onClick = { onOpenTool("voiceassistant") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickActionTile(
+                        icon = Icons.Default.FolderCopy,
+                        label = "المشاريع",
+                        tag = "home_quick_projects",
+                        onClick = { onOpenTool("projects") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickActionTile(
+                        icon = Icons.Default.Download,
+                        label = "تنزيل جماعي",
+                        tag = "home_quick_batch",
+                        onClick = { onOpenTool("batch") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickActionTile(
+                        icon = Icons.Default.AutoAwesome,
+                        label = "المساعد AI",
+                        tag = "home_quick_ai",
+                        onClick = { onOpenTool("ai") },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
@@ -715,18 +759,85 @@ fun HomeScreen(
 
                     HomeCardId.RECENT_VIDEOS -> item(key = cardId.name) {
                         val videos = libraryMedia.filter { it.mediaType == MediaType.VIDEO }.take(4)
+                        val organizedList = recentOutputs.take(5)
                         SectionCard(
-                            title = "آخر الفيديوهات",
-                            icon = Icons.Default.PlayCircle,
+                            title = if (organizedList.isNotEmpty()) "المخرجات والملفات المنظمة" else "آخر الفيديوهات",
+                            subtitle = if (organizedList.isNotEmpty()) "مرتبة تلقائياً حسب النوع والمجلد" else null,
+                            icon = Icons.Default.FolderCopy,
                             headerAction = {
                                 TextButton(onClick = onOpenLibrary) { Text("المكتبة") }
                             }
                         ) {
-                            if (videos.isEmpty()) {
-                                Text(
-                                    text = "لا توجد فيديوهات مكتشفة في مساحة العمل حتى الآن.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                            if (organizedList.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    organizedList.forEach { out ->
+                                        val isAudio = out.category == OutputCategory.AUDIO
+                                        val isPlayable = out.category == OutputCategory.VIDEO || out.category == OutputCategory.AUDIO
+                                        val itemIcon = when (out.category) {
+                                            OutputCategory.VIDEO -> Icons.Default.PlayCircle
+                                            OutputCategory.AUDIO -> Icons.Default.MusicNote
+                                            OutputCategory.IMAGE -> Icons.Default.Image
+                                            OutputCategory.DOCUMENT -> Icons.Default.Description
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainer,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .clickable {
+                                                    if (isPlayable) {
+                                                        onOpenPlayer(Uri.fromFile(out.file).toString(), out.name, isAudio)
+                                                    } else if (out.category == OutputCategory.IMAGE) {
+                                                        onOpenTool("photo")
+                                                    } else {
+                                                        onOpenTool("subtitle")
+                                                    }
+                                                }
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    imageVector = itemIcon,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                                Spacer(Modifier.width(10.dp))
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = out.name,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = FontWeight.Medium
+                                                    )
+                                                    Text(
+                                                        text = "${out.folderName} • ${out.category.labelAr} • ${Formatters.formatBytes(out.sizeBytes)}",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                                if (isPlayable) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.PlayArrow,
+                                                        contentDescription = "تشغيل",
+                                                        tint = MaterialTheme.colorScheme.primary
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            } else if (videos.isEmpty()) {
+                                EmptyStatePanel(
+                                    icon = Icons.Default.FolderCopy,
+                                    title = "مساحة المخرجات جاهزة",
+                                    message = "ستظهر هنا الملفات المصدرة والمحملة مرتبة تلقائياً."
                                 )
                             } else {
                                 videos.forEach { item ->
@@ -839,6 +950,55 @@ private fun StatPill(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickActionTile(
+    icon: ImageVector,
+    label: String,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        modifier = modifier
+            .heightIn(min = 66.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .testTag(tag)
+            .clickable(onClick = onClick)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f),
+                modifier = Modifier.size(30.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

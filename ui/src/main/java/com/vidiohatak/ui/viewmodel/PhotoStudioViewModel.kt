@@ -17,13 +17,11 @@ import com.vidiohatak.domain.KenBurnsEffectType
 import com.vidiohatak.domain.PhotoAspectMode
 import com.vidiohatak.domain.PhotoBackgroundMode
 import com.vidiohatak.domain.PhotoCollageLayout
-import com.vidiohatak.domain.PhotoFrameStyle
 import com.vidiohatak.domain.PhotoHealStroke
 import com.vidiohatak.domain.PhotoSlideItem
 import com.vidiohatak.domain.PhotoStickerItem
 import com.vidiohatak.domain.PhotoStickerKind
 import com.vidiohatak.domain.PhotoStudioEditConfig
-import com.vidiohatak.domain.PhotoTransitionType
 import com.vidiohatak.domain.ProjectType
 import com.vidiohatak.domain.SlideshowProjectState
 import com.vidiohatak.domain.SlideshowResolution

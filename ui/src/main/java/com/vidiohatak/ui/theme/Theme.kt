@@ -149,6 +149,9 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 onSurface = Color(0xFF0B1F19),
                 surfaceVariant = Color(0xFFE0F2EB),
                 onSurfaceVariant = Color(0xFF38594F),
+                surfaceContainerLow = Color(0xFFF7FCFA),
+                surfaceContainer = Color(0xFFEDF7F3),
+                surfaceContainerHigh = Color(0xFFE2F1EB),
                 outline = Color(0xFFB5D8CC),
                 outlineVariant = Color(0xFFD5EBE3)
             )
@@ -170,8 +173,12 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 surfaceVariant = Color(0xFF2E221B),
                 onSurface = Color(0xFFFAF3EE),
                 onSurfaceVariant = Color(0xFFD5BFB2),
+                surfaceContainerLow = Color(0xFF1A130F),
+                surfaceContainer = Color(0xFF241B16),
+                surfaceContainerHigh = Color(0xFF2F231C),
                 outline = Color(0xFF4F3B30),
-                outlineVariant = Color(0xFF392B23)
+                outlineVariant = Color(0xFF392B23),
+                error = Color(0xFFFF6B6B)
             )
         } else {
             lightColorScheme(
@@ -189,6 +196,9 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 onSurface = Color(0xFF241812),
                 surfaceVariant = Color(0xFFF5EAE0),
                 onSurfaceVariant = Color(0xFF664E3F),
+                surfaceContainerLow = Color(0xFFFFFBF7),
+                surfaceContainer = Color(0xFFF9F1EA),
+                surfaceContainerHigh = Color(0xFFF2E6DC),
                 outline = Color(0xFFDFC8B6),
                 outlineVariant = Color(0xFFEEE0D4)
             )
@@ -210,8 +220,12 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 surfaceVariant = Color(0xFF2F1E2C),
                 onSurface = Color(0xFFFAEFF6),
                 onSurfaceVariant = Color(0xFFD3B9C9),
+                surfaceContainerLow = Color(0xFF1A1018),
+                surfaceContainer = Color(0xFF251722),
+                surfaceContainerHigh = Color(0xFF311F2D),
                 outline = Color(0xFF52344B),
-                outlineVariant = Color(0xFF3B2436)
+                outlineVariant = Color(0xFF3B2436),
+                error = Color(0xFFFF6B6B)
             )
         } else {
             lightColorScheme(
@@ -229,6 +243,9 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 onSurface = Color(0xFF24121B),
                 surfaceVariant = Color(0xFFF6E6EB),
                 onSurfaceVariant = Color(0xFF6B4856),
+                surfaceContainerLow = Color(0xFFFFFAFB),
+                surfaceContainer = Color(0xFFF9EFF2),
+                surfaceContainerHigh = Color(0xFFF4E4EA),
                 outline = Color(0xFFE3C2CD),
                 outlineVariant = Color(0xFFF0DCE3)
             )

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -61,7 +60,6 @@ import com.vidiohatak.domain.AutoMontageStyle
 import com.vidiohatak.domain.AutoVideoStyle
 import com.vidiohatak.domain.AutomaticCreatorConfig
 import com.vidiohatak.domain.GeneratedSceneDraft
-import com.vidiohatak.domain.MontageSegmentTag
 import com.vidiohatak.domain.VideoTransitionType
 import com.vidiohatak.ui.components.SectionCard
 import com.vidiohatak.ui.components.SliderSafety

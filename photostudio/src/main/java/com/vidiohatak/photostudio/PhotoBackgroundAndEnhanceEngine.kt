@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import com.vidiohatak.domain.PhotoBackgroundMode
 import com.vidiohatak.domain.PhotoHealStroke
-import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min

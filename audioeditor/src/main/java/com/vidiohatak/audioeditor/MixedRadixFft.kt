@@ -3,7 +3,6 @@ package com.vidiohatak.audioeditor
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Exact mixed-radix Cooley-Tukey FFT & STFT/iSTFT engine supporting arbitrary composite sizes
