@@ -4,9 +4,7 @@
     <string name="nav_downloads">التنزيلات</string>
     <string name="nav_library">مكتبتي</string>
     <string name="nav_studio">الاستوديو</string>
-    <string name="cd_voice_assistant">الأوامر الصوتية والمساعد</string>
     <string name="cd_smart_inbox">صندوق الروابط الذكي</string>
-    <string name="cd_projects">المشروعات</string>
     <string name="cd_notifications">الإشعارات</string>
     <string name="cd_settings">الإعدادات</string>
     <string name="msg_no_videos_in_library">لا توجد فيديوهات في المكتبة حالياً</string>

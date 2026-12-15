@@ -508,9 +508,6 @@ interface SubtitleDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: SubtitleEntity)
-
-    @Query("DELETE FROM subtitles WHERE id = :id")
-    suspend fun deleteById(id: String)
 }
 
 @Dao
@@ -520,9 +517,6 @@ interface VideoTranscriptDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: VideoTranscriptEntity)
-
-    @Query("DELETE FROM video_transcripts WHERE id = :id")
-    suspend fun deleteById(id: String)
 }
 
 @Dao
@@ -532,9 +526,6 @@ interface TagDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: TagEntity)
-
-    @Query("DELETE FROM tags WHERE id = :id")
-    suspend fun deleteById(id: String)
 }
 
 @Dao

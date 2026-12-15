@@ -128,6 +128,4 @@ interface CatalogAssetRepository {
     suspend fun upsertSubtitle(record: SubtitleRecord)
     suspend fun upsertTranscript(record: VideoTranscriptRecord)
     suspend fun upsertTag(tag: TagRecord)
-    suspend fun deleteSubtitle(id: String)
-    suspend fun deleteTag(id: String)
 }

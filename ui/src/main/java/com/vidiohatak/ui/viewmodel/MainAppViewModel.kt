@@ -278,7 +278,7 @@ class MainAppViewModel(
                 _storageSummary.value = storageManager.getStorageSummary()
             }
             runCatching {
-                _recentOutputs.value = storageManager.getRecentOutputs(12)
+                _recentOutputs.value = storageManager.getRecentOutputs(40)
             }
             runCatching {
                 _libraryMedia.value = mediaStoreScanner.scanWorkspaceAndMediaStore(storageManager.allWorkspaceMediaDirs())
@@ -1030,6 +1030,21 @@ class MainAppViewModel(
             )
             refreshEnvironment(autoCheckClipboard = false)
             emitMessage("تم تنظيف الملفات المؤقتة (${Formatters.formatBytes(freed)}).")
+        }
+    }
+
+    fun deleteOrganizedOutput(file: File) {
+        launchSafely(Dispatchers.IO) {
+            val canonicalTarget = runCatching { file.canonicalFile }.getOrNull()
+            val allowedRoots = storageManager.allWorkspaceMediaDirs().mapNotNull { runCatching { it.canonicalPath }.getOrNull() }
+            val isInsideWorkspace = canonicalTarget != null &&
+                allowedRoots.any { root -> canonicalTarget.path.startsWith(root + File.separator) }
+            if (isInsideWorkspace && canonicalTarget != null && canonicalTarget.exists() && canonicalTarget.delete()) {
+                refreshEnvironment(autoCheckClipboard = false)
+                emitMessage("تم حذف الملف: ${file.name}")
+            } else {
+                emitMessage("تعذر حذف الملف المحدد.")
+            }
         }
     }
 

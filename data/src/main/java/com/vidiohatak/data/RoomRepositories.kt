@@ -638,8 +638,5 @@ class RoomCatalogAssetRepository(
             )
         )
     }
-
-    override suspend fun deleteSubtitle(id: String) = subtitleDao.deleteById(id)
-    override suspend fun deleteTag(id: String) = tagDao.deleteById(id)
 }
 

@@ -14,6 +14,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -64,6 +66,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -76,7 +79,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -92,6 +97,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.DownloadStatus
@@ -200,6 +206,7 @@ fun HomeScreen(
     val storage by viewModel.storageSummary.collectAsStateWithLifecycle()
     val recentOutputs by viewModel.recentOutputs.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    var selectedOutputCategory by remember { mutableStateOf<OutputCategory?>(null) }
 
     val voiceLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -759,75 +766,147 @@ fun HomeScreen(
 
                     HomeCardId.RECENT_VIDEOS -> item(key = cardId.name) {
                         val videos = libraryMedia.filter { it.mediaType == MediaType.VIDEO }.take(4)
-                        val organizedList = recentOutputs.take(5)
+                        val filteredOutputs = remember(recentOutputs, selectedOutputCategory) {
+                            val base = if (selectedOutputCategory == null) {
+                                recentOutputs
+                            } else {
+                                recentOutputs.filter { it.category == selectedOutputCategory }
+                            }
+                            base.take(6)
+                        }
                         SectionCard(
-                            title = if (organizedList.isNotEmpty()) "المخرجات والملفات المنظمة" else "آخر الفيديوهات",
-                            subtitle = if (organizedList.isNotEmpty()) "مرتبة تلقائياً حسب النوع والمجلد" else null,
+                            title = if (recentOutputs.isNotEmpty()) "المخرجات والملفات المنظمة" else "آخر الفيديوهات",
+                            subtitle = if (recentOutputs.isNotEmpty()) "مرتبة تلقائياً حسب النوع والمجلد" else null,
                             icon = Icons.Default.FolderCopy,
                             headerAction = {
                                 TextButton(onClick = onOpenLibrary) { Text("المكتبة") }
                             }
                         ) {
-                            if (organizedList.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    organizedList.forEach { out ->
-                                        val isAudio = out.category == OutputCategory.AUDIO
-                                        val isPlayable = out.category == OutputCategory.VIDEO || out.category == OutputCategory.AUDIO
-                                        val itemIcon = when (out.category) {
-                                            OutputCategory.VIDEO -> Icons.Default.PlayCircle
-                                            OutputCategory.AUDIO -> Icons.Default.MusicNote
-                                            OutputCategory.IMAGE -> Icons.Default.Image
-                                            OutputCategory.DOCUMENT -> Icons.Default.Description
-                                        }
-                                        Surface(
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = MaterialTheme.colorScheme.surfaceContainer,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .clickable {
-                                                    if (isPlayable) {
-                                                        onOpenPlayer(Uri.fromFile(out.file).toString(), out.name, isAudio)
-                                                    } else if (out.category == OutputCategory.IMAGE) {
-                                                        onOpenTool("photo")
-                                                    } else {
-                                                        onOpenTool("subtitle")
-                                                    }
-                                                }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    imageVector = itemIcon,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(22.dp)
+                            if (recentOutputs.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        FilterChip(
+                                            selected = selectedOutputCategory == null,
+                                            onClick = { selectedOutputCategory = null },
+                                            label = { Text("الكل (${recentOutputs.size})") }
+                                        )
+                                        OutputCategory.entries.forEach { cat ->
+                                            val count = recentOutputs.count { it.category == cat }
+                                            if (count > 0) {
+                                                FilterChip(
+                                                    selected = selectedOutputCategory == cat,
+                                                    onClick = { selectedOutputCategory = cat },
+                                                    label = { Text("${cat.labelAr} ($count)") }
                                                 )
-                                                Spacer(Modifier.width(10.dp))
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(
-                                                        text = out.name,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        fontWeight = FontWeight.Medium
-                                                    )
-                                                    Text(
-                                                        text = "${out.folderName} • ${out.category.labelAr} • ${Formatters.formatBytes(out.sizeBytes)}",
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                }
-                                                if (isPlayable) {
+                                            }
+                                        }
+                                    }
+                                    if (filteredOutputs.isEmpty()) {
+                                        EmptyStatePanel(
+                                            icon = Icons.Default.FolderCopy,
+                                            title = "لا توجد ملفات في هذا التصنيف",
+                                            message = "اختر تصنيف «الكل» لعرض جميع المخرجات."
+                                        )
+                                    } else {
+                                        filteredOutputs.forEach { out ->
+                                            val isAudio = out.category == OutputCategory.AUDIO
+                                            val isPlayable = out.category == OutputCategory.VIDEO || out.category == OutputCategory.AUDIO
+                                            val itemIcon = when (out.category) {
+                                                OutputCategory.VIDEO -> Icons.Default.PlayCircle
+                                                OutputCategory.AUDIO -> Icons.Default.MusicNote
+                                                OutputCategory.IMAGE -> Icons.Default.Image
+                                                OutputCategory.DOCUMENT -> Icons.Default.Description
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .clickable {
+                                                        if (isPlayable) {
+                                                            onOpenPlayer(Uri.fromFile(out.file).toString(), out.name, isAudio)
+                                                        } else if (out.category == OutputCategory.IMAGE) {
+                                                            onOpenTool("photo")
+                                                        } else {
+                                                            onOpenTool("subtitle")
+                                                        }
+                                                    }
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
                                                     Icon(
-                                                        imageVector = Icons.Default.PlayArrow,
-                                                        contentDescription = "تشغيل",
-                                                        tint = MaterialTheme.colorScheme.primary
+                                                        imageVector = itemIcon,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.primary,
+                                                        modifier = Modifier.size(22.dp)
                                                     )
+                                                    Spacer(Modifier.width(10.dp))
+                                                    Column(modifier = Modifier.weight(1f)) {
+                                                        Text(
+                                                            text = out.name,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            fontWeight = FontWeight.Medium
+                                                        )
+                                                        Text(
+                                                            text = "${out.folderName} • ${out.category.labelAr} • ${Formatters.formatBytes(out.sizeBytes)}",
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
+                                                    IconButton(
+                                                        onClick = {
+                                                            runCatching {
+                                                                val contentUri = FileProvider.getUriForFile(
+                                                                    context,
+                                                                    "${context.packageName}.fileprovider",
+                                                                    out.file
+                                                                )
+                                                                val mime = when (out.category) {
+                                                                    OutputCategory.VIDEO -> "video/*"
+                                                                    OutputCategory.AUDIO -> "audio/*"
+                                                                    OutputCategory.IMAGE -> "image/*"
+                                                                    OutputCategory.DOCUMENT -> "text/*"
+                                                                }
+                                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                                                    type = mime
+                                                                    putExtra(Intent.EXTRA_STREAM, contentUri)
+                                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                                }
+                                                                context.startActivity(Intent.createChooser(shareIntent, "مشاركة ${out.name}"))
+                                                            }.onFailure {
+                                                                onShowMessage("تعذر مشاركة هذا الملف حالياً.")
+                                                            }
+                                                        }
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Share,
+                                                            contentDescription = "مشاركة",
+                                                            tint = MaterialTheme.colorScheme.primary,
+                                                            modifier = Modifier.size(19.dp)
+                                                        )
+                                                    }
+                                                    IconButton(
+                                                        onClick = { viewModel.deleteOrganizedOutput(out.file) }
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.DeleteOutline,
+                                                            contentDescription = "حذف",
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.size(19.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
