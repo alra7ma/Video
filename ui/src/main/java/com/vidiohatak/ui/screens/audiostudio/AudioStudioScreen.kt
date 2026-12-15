@@ -23,13 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Equalizer
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Mic
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -61,11 +56,11 @@ import com.vidiohatak.domain.AudioAnalysisMetrics
 import com.vidiohatak.ui.viewmodel.AudioStudioViewModel
 
 enum class AudioStudioSection(val labelAr: String, val icon: ImageVector) {
-    VIDEO_TO_AUDIO("تحويل فيديو لصوت", Icons.Default.AudioFile),
-    EDITOR_DSP("تحرير الصوت (26+)", Icons.Default.GraphicEq),
-    RECORDER("المسجل الاحترافي", Icons.Default.Mic),
-    MASTERING("الماسترنج", Icons.Default.AutoFixHigh),
-    TTS("النص إلى كلام (TTS)", Icons.Default.RecordVoiceOver)
+    VIDEO_TO_AUDIO("تحويل فيديو لصوت", AppIcons.AudioFile),
+    EDITOR_DSP("تحرير الصوت (26+)", AppIcons.GraphicEq),
+    RECORDER("المسجل الاحترافي", AppIcons.Mic),
+    MASTERING("الماسترنج", AppIcons.AutoFixHigh),
+    TTS("النص إلى كلام (TTS)", AppIcons.RecordVoiceOver)
 }
 
 @Composable
@@ -107,7 +102,7 @@ fun AudioStudioScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
             }
             Icon(
-                Icons.Default.Equalizer,
+                AppIcons.Equalizer,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)

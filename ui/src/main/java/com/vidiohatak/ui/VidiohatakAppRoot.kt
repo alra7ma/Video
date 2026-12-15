@@ -17,17 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Download
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -141,9 +135,9 @@ enum class MainTab(
     val tag: String
 ) {
     HOME(R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home, "nav_home"),
-    DOWNLOADS(R.string.nav_downloads, Icons.Filled.Download, Icons.Outlined.Download, "nav_downloads"),
-    LIBRARY(R.string.nav_library, Icons.Filled.VideoLibrary, Icons.Outlined.VideoLibrary, "nav_library"),
-    STUDIO(R.string.nav_studio, Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome, "nav_studio")
+    DOWNLOADS(R.string.nav_downloads, AppIcons.Download, AppIcons.DownloadOutlined, "nav_downloads"),
+    LIBRARY(R.string.nav_library, AppIcons.VideoLibrary, AppIcons.VideoLibraryOutlined, "nav_library"),
+    STUDIO(R.string.nav_studio, AppIcons.AutoAwesome, AppIcons.AutoAwesomeOutlined, "nav_studio")
 }
 
 sealed interface SubRoute {
@@ -583,7 +577,7 @@ fun VidiohatakAppRoot(
                                                 }
                                             }
                                         ) {
-                                            Icon(Icons.Default.Inbox, contentDescription = stringResource(R.string.cd_smart_inbox))
+                                            Icon(AppIcons.Inbox, contentDescription = stringResource(R.string.cd_smart_inbox))
                                         }
                                     }
                                     IconButton(

@@ -22,14 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.Memory
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -134,7 +127,7 @@ fun AudioSeparationScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
             }
             Icon(
-                Icons.Default.AutoAwesome,
+                AppIcons.AutoAwesome,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)
@@ -161,7 +154,7 @@ fun AudioSeparationScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    Icons.Default.AudioFile,
+                    AppIcons.AudioFile,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -201,7 +194,7 @@ fun AudioSeparationScreen(
                     onClick = { audioPicker.launch(arrayOf("audio/*", "video/*")) },
                     modifier = Modifier.testTag("sep_pick_source_button")
                 ) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("اختيار")
                 }
@@ -227,7 +220,7 @@ fun AudioSeparationScreen(
                             onClick = viewModel::cancelActiveOperation,
                             modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(Icons.Default.Cancel, contentDescription = "إلغاء العملية")
+                            Icon(AppIcons.Cancel, contentDescription = "إلغاء العملية")
                         }
                     }
                     LinearProgressIndicator(
@@ -254,9 +247,9 @@ fun AudioSeparationScreen(
                     leadingIcon = {
                         Icon(
                             imageVector = when (tab) {
-                                SeparationStudioTab.SEPARATE_AND_MIX -> Icons.Default.GraphicEq
-                                SeparationStudioTab.AUDIO_INTELLIGENCE -> Icons.Default.Insights
-                                SeparationStudioTab.MODELS_AND_CLOUD -> Icons.Default.Memory
+                                SeparationStudioTab.SEPARATE_AND_MIX -> AppIcons.GraphicEq
+                                SeparationStudioTab.AUDIO_INTELLIGENCE -> AppIcons.Insights
+                                SeparationStudioTab.MODELS_AND_CLOUD -> AppIcons.Memory
                             },
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
@@ -336,7 +329,7 @@ private fun ExternalUploadConsentDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.CloudUpload, contentDescription = null) },
+        icon = { Icon(AppIcons.CloudUpload, contentDescription = null) },
         title = { Text("موافقة صريحة قبل رفع الملف") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

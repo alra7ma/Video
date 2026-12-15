@@ -17,17 +17,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Comment
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.filled.Archive
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FolderCopy
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -185,7 +178,7 @@ fun EnhancedProjectsScreen(
                 SectionCard(
                     title = "إدارة: ${activeDetail.name}",
                     subtitle = "${activeDetail.type.labelAr} • ${Formatters.formatRelativeArabic(activeDetail.updatedAtMs)}",
-                    icon = Icons.Default.FolderCopy,
+                    icon = AppIcons.FolderCopy,
                     headerAction = {
                         TextButton(onClick = { selectedProjectForDetail = null }) {
                             Text("إغلاق التفاصيل")
@@ -223,7 +216,7 @@ fun EnhancedProjectsScreen(
                                 },
                                 modifier = Modifier.testTag("save_project_version_button")
                             ) {
-                                Icon(Icons.Default.History, contentDescription = null)
+                                Icon(AppIcons.History, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
                                 Text("حفظ نسخة إصدار حالية")
                             }
@@ -232,7 +225,7 @@ fun EnhancedProjectsScreen(
                                 OutlinedButton(onClick = {
                                     viewModel.compareProjectVersions(versions.last(), versions.first())
                                 }) {
-                                    Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null)
+                                    Icon(AppIcons.CompareArrows, contentDescription = null)
                                     Spacer(Modifier.width(6.dp))
                                     Text("مقارنة أول نسخة بآخر نسخة")
                                 }
@@ -300,7 +293,7 @@ fun EnhancedProjectsScreen(
                                 )
                                 if (commentBody.isNotBlank()) commentBody = ""
                             }) {
-                                Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = null)
+                                Icon(AppIcons.Comment, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
                                 Text("إضافة تعليق")
                             }
@@ -316,7 +309,7 @@ fun EnhancedProjectsScreen(
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                     IconButton(onClick = { viewModel.deleteCollaborationComment(c.id) }) {
-                                        Icon(Icons.Default.DeleteOutline, contentDescription = "حذف التعليق")
+                                        Icon(AppIcons.DeleteOutline, contentDescription = "حذف التعليق")
                                     }
                                 }
                             }
@@ -383,7 +376,7 @@ fun EnhancedProjectsScreen(
                                     onClick = { viewModel.packageProject(activeDetail) },
                                     modifier = Modifier.testTag("package_project_button")
                                 ) {
-                                    Icon(Icons.Default.Archive, contentDescription = null)
+                                    Icon(AppIcons.Archive, contentDescription = null)
                                     Spacer(Modifier.width(6.dp))
                                     Text("تجميع حزمة المشروع (ZIP)")
                                 }
@@ -434,7 +427,7 @@ fun EnhancedProjectsScreen(
         if (filteredProjects.isEmpty()) {
             item {
                 EmptyStatePanel(
-                    icon = Icons.Default.FolderCopy,
+                    icon = AppIcons.FolderCopy,
                     title = "لا توجد مشروعات في هذا التبويب",
                     message = "كل عمليات التحرير والاستوديو تحفظ مشروعاتها هنا مع الحفاظ الكامل على ملفاتك الأصلية."
                 )
@@ -446,10 +439,10 @@ fun EnhancedProjectsScreen(
                 SectionCard(
                     title = project.name,
                     subtitle = "$statusLabel • ${project.type.labelAr} • ${Formatters.formatRelativeArabic(project.updatedAtMs)}",
-                    icon = Icons.Default.FolderCopy,
+                    icon = AppIcons.FolderCopy,
                     headerAction = {
                         IconButton(onClick = { viewModel.deleteProjectKeepOriginalMedia(project.id) }) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف المشروع دون مساس بالأصل")
+                            Icon(AppIcons.DeleteOutline, contentDescription = "حذف المشروع دون مساس بالأصل")
                         }
                     }
                 ) {
@@ -482,7 +475,7 @@ fun EnhancedProjectsScreen(
                             Text("تسمية")
                         }
                         OutlinedButton(onClick = { viewModel.duplicateProject(project) }) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = null)
+                            Icon(AppIcons.ContentCopy, contentDescription = null)
                             Spacer(Modifier.width(4.dp))
                             Text("نسخ")
                         }
@@ -490,7 +483,7 @@ fun EnhancedProjectsScreen(
                             relinkTarget = project
                             relinkLauncher.launch(arrayOf("video/*", "audio/*", "image/*"))
                         }) {
-                            Icon(Icons.Default.Link, contentDescription = null)
+                            Icon(AppIcons.Link, contentDescription = null)
                             Spacer(Modifier.width(4.dp))
                             Text("ربط ملف")
                         }

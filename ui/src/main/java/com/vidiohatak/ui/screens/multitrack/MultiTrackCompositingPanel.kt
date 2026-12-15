@@ -10,8 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.PictureInPictureAlt
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -53,7 +52,7 @@ fun MultiTrackCompositingPanel(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // 1. Multi-layer Layout Presets (PiP, Split Screen, Multi-Window)
-        SectionCard(title = "تخطيط الطبقات (PiP / Split Screen / Multi-Window)", icon = Icons.Default.PictureInPictureAlt) {
+        SectionCard(title = "تخطيط الطبقات (PiP / Split Screen / Multi-Window)", icon = AppIcons.PictureInPictureAlt) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -109,7 +108,7 @@ fun MultiTrackCompositingPanel(
         }
 
         // 3. Selected Layer Compositing (Position, Scale, Rotation, Opacity, Blend Modes, Masks, Feathering)
-        SectionCard(title = "خصائص التركيب والقناع والـ Blend Mode", icon = Icons.Default.Layers) {
+        SectionCard(title = "خصائص التركيب والقناع والـ Blend Mode", icon = AppIcons.Layers) {
             if (selectedClip == null) {
                 Text(
                     "اختر طبقة/مقطعاً من الخط الزمني لضبط الشفافية، القناع، Feathering، Blend Mode، أو الشكل الهندسي.",

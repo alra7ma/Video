@@ -17,16 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AutoAwesome
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -80,7 +74,7 @@ fun LinkInspectorModal(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (report.isSecuritySafe) Icons.Default.Shield else Icons.Default.Security,
+                    imageVector = if (report.isSecuritySafe) AppIcons.Shield else AppIcons.Security,
                     contentDescription = null,
                     tint = if (report.isSecuritySafe) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                 )
@@ -138,7 +132,7 @@ fun LinkInspectorModal(
                 }
                 StatusTagChip(
                     text = if (report.isSecuritySafe) "نطاق موثوق" else "مرفوض أمنياً",
-                    icon = if (report.isSecuritySafe) Icons.Default.CheckCircle else Icons.Default.WarningAmber,
+                    icon = if (report.isSecuritySafe) Icons.Default.CheckCircle else AppIcons.WarningAmber,
                     isWarning = !report.isSecuritySafe
                 )
                 report.httpStatusCode?.let { code ->
@@ -217,7 +211,7 @@ fun LinkInspectorModal(
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("القيود والأخطاء المرصودة", fontWeight = FontWeight.SemiBold)
                         }
@@ -242,7 +236,7 @@ fun LinkInspectorModal(
                         onClick = { onOpenQualitySelector(report) },
                         modifier = Modifier.testTag("inspector_download_button")
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("اختيار الجودة والتنزيل")
                     }
@@ -276,7 +270,7 @@ fun LinkInspectorModal(
                         },
                         modifier = Modifier.testTag("inspector_open_official_button")
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("فتح رسمياً (${report.platform.labelAr})")
                     }
@@ -286,7 +280,7 @@ fun LinkInspectorModal(
                         onClick = { onAnalyzeWithAi(report) },
                         modifier = Modifier.testTag("inspector_ai_button")
                     ) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("تحليل بالذكاء")
                     }

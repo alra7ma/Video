@@ -31,28 +31,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.BookmarkAdd
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.BrightnessHigh
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
-import androidx.compose.material.icons.filled.Loop
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.ScreenRotation
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -695,7 +675,7 @@ fun UltimateVideoPlayer(
         ) {
             Text(Formatters.formatDurationMs(positionMs), style = MaterialTheme.typography.labelMedium)
             TextButton(onClick = { showJumpDialog = true }, modifier = Modifier.testTag("player_jump_time_button")) {
-                Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(PlayerIcons.Timer, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.player_jump_time))
             }
@@ -713,20 +693,20 @@ fun UltimateVideoPlayer(
                 enabled = currentIndex > 0,
                 modifier = Modifier.testTag("player_previous")
             ) {
-                Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.player_prev_video))
+                Icon(PlayerIcons.SkipPrevious, contentDescription = stringResource(R.string.player_prev_video))
             }
             IconButton(
                 onClick = { exoPlayer?.let { it.seekTo((it.currentPosition - 10_000L).coerceAtLeast(0L)) } },
                 modifier = Modifier.testTag("player_rewind_10")
             ) {
-                Icon(Icons.Default.Replay10, contentDescription = stringResource(R.string.player_rewind_10))
+                Icon(PlayerIcons.Replay10, contentDescription = stringResource(R.string.player_rewind_10))
             }
             FilledTonalIconButton(
                 onClick = { exoPlayer?.let { if (it.isPlaying) it.pause() else it.play() } },
                 modifier = Modifier.size(54.dp).testTag("player_play_pause")
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    imageVector = if (isPlaying) PlayerIcons.Pause else Icons.Default.PlayArrow,
                     contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play)
                 )
             }
@@ -734,14 +714,14 @@ fun UltimateVideoPlayer(
                 onClick = { exoPlayer?.let { it.seekTo(it.currentPosition + 10_000L) } },
                 modifier = Modifier.testTag("player_forward_10")
             ) {
-                Icon(Icons.Default.Forward10, contentDescription = stringResource(R.string.player_forward_10))
+                Icon(PlayerIcons.Forward10, contentDescription = stringResource(R.string.player_forward_10))
             }
             IconButton(
                 onClick = { if (currentIndex < playlist.lastIndex) currentIndex++ },
                 enabled = currentIndex < playlist.lastIndex,
                 modifier = Modifier.testTag("player_next")
             ) {
-                Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.player_next_video))
+                Icon(PlayerIcons.SkipNext, contentDescription = stringResource(R.string.player_next_video))
             }
         }
 
@@ -752,7 +732,7 @@ fun UltimateVideoPlayer(
         ) {
             AssistChip(
                 onClick = { showSpeedDialog = true },
-                leadingIcon = { Icon(Icons.Default.Speed, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.Speed, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(Formatters.wrapLtr("${playbackSpeed}x")) },
                 modifier = Modifier.testTag("player_speed_chip")
             )
@@ -761,13 +741,13 @@ fun UltimateVideoPlayer(
                     val modes = PlayerAspectMode.entries
                     aspectMode = modes[(modes.indexOf(aspectMode) + 1) % modes.size]
                 },
-                leadingIcon = { Icon(Icons.Default.AspectRatio, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.AspectRatio, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(aspectMode.labelAr) },
                 modifier = Modifier.testTag("player_aspect_chip")
             )
             AssistChip(
                 onClick = { showTracksDialog = true },
-                leadingIcon = { Icon(Icons.Default.Subtitles, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.Subtitles, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(stringResource(R.string.player_tracks_chip)) },
                 modifier = Modifier.testTag("player_tracks_chip")
             )
@@ -779,7 +759,7 @@ fun UltimateVideoPlayer(
                         ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     }
                 },
-                leadingIcon = { Icon(Icons.Default.ScreenRotation, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.ScreenRotation, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = {
                     Text(
                         if (isLandscape) stringResource(R.string.player_orientation_portrait)
@@ -791,7 +771,7 @@ fun UltimateVideoPlayer(
                 onClick = { isFullscreen = !isFullscreen },
                 leadingIcon = {
                     Icon(
-                        if (isFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                        if (isFullscreen) PlayerIcons.FullscreenExit else PlayerIcons.Fullscreen,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
@@ -819,19 +799,19 @@ fun UltimateVideoPlayer(
                         onMessage(context.getString(R.string.player_pip_min_android))
                     }
                 },
-                leadingIcon = { Icon(Icons.Default.PictureInPictureAlt, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.PictureInPictureAlt, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(stringResource(R.string.player_pip_label)) },
                 modifier = Modifier.testTag("player_pip_chip")
             )
             AssistChip(
                 onClick = { showBookmarksDialog = true },
-                leadingIcon = { Icon(Icons.Default.Bookmarks, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.Bookmarks, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(stringResource(R.string.player_bookmarks_chip, bookmarksForUri(currentTrack.uri).size)) },
                 modifier = Modifier.testTag("player_bookmarks_chip")
             )
             AssistChip(
                 onClick = { showQueueDialog = true },
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(stringResource(R.string.player_queue_chip, playlist.size)) }
             )
         }
@@ -887,7 +867,7 @@ fun UltimateVideoPlayer(
                                 onMessage(context.getString(R.string.player_ab_need_points))
                             }
                         },
-                        leadingIcon = { Icon(Icons.Default.Loop, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(PlayerIcons.Loop, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = {
                             Text(
                                 if (abLoop.enabled) stringResource(R.string.player_ab_active)
@@ -907,7 +887,7 @@ fun UltimateVideoPlayer(
                         exoPlayer?.volume = if (isMuted) 0f else volumeLevel
                     }) {
                         Icon(
-                            if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                            if (isMuted) PlayerIcons.VolumeOff else PlayerIcons.VolumeUp,
                             contentDescription = stringResource(R.string.player_volume_cd)
                         )
                     }
@@ -921,7 +901,7 @@ fun UltimateVideoPlayer(
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.BrightnessHigh, contentDescription = stringResource(R.string.player_brightness_cd), modifier = Modifier.size(20.dp))
+                    Icon(PlayerIcons.BrightnessHigh, contentDescription = stringResource(R.string.player_brightness_cd), modifier = Modifier.size(20.dp))
                     Slider(
                         value = brightnessLevel.takeIf { it.isFinite() }?.coerceIn(0.05f, 1f) ?: 0.7f,
                         onValueChange = {
@@ -1035,7 +1015,7 @@ private fun BookmarksDialog(
                         onAdd(label)
                         label = ""
                     }) {
-                        Icon(Icons.Default.BookmarkAdd, contentDescription = stringResource(R.string.player_bookmark_add_cd))
+                        Icon(PlayerIcons.BookmarkAdd, contentDescription = stringResource(R.string.player_bookmark_add_cd))
                     }
                 }
                 HorizontalDivider()

@@ -26,23 +26,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ScreenShare
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.ContentCut
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RadioButtonChecked
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -111,14 +97,14 @@ fun ScreenRecorderPanel(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "مسجل الشاشة الرسمي (MediaProjection)", icon = Icons.AutoMirrored.Filled.ScreenShare) {
+        SectionCard(title = "مسجل الشاشة الرسمي (MediaProjection)", icon = AppIcons.ScreenShare) {
             ElevatedCard(
                 colors = CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
                 )
             ) {
                 Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Security, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+                    Icon(AppIcons.Security, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "يلتزم مسجل الشاشة بنظام أندرويد الرسمي: يظهر طلب موافقة صريح وإشعار مستمر، ويحترم حماية النوافذ المحمية (FLAG_SECURE) ومنع الالتقاط دون أي تجاوز.",
@@ -246,7 +232,7 @@ fun ScreenRecorderPanel(
                                     },
                                     modifier = Modifier.testTag("start_screen_record_button")
                                 ) {
-                                    Icon(Icons.Default.RadioButtonChecked, contentDescription = null)
+                                    Icon(AppIcons.RadioButtonChecked, contentDescription = null)
                                     Spacer(Modifier.width(6.dp))
                                     Text("بدء تسجيل الشاشة")
                                 }
@@ -257,7 +243,7 @@ fun ScreenRecorderPanel(
                                     modifier = Modifier.testTag("pause_screen_record_button")
                                 ) {
                                     Icon(
-                                        if (status == ScreenRecordStatus.PAUSED) Icons.Default.PlayArrow else Icons.Default.Pause,
+                                        if (status == ScreenRecordStatus.PAUSED) Icons.Default.PlayArrow else AppIcons.Pause,
                                         contentDescription = null
                                     )
                                     Spacer(Modifier.width(4.dp))
@@ -268,7 +254,7 @@ fun ScreenRecorderPanel(
                                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                                     modifier = Modifier.testTag("stop_screen_record_button")
                                 ) {
-                                    Icon(Icons.Default.Stop, contentDescription = null)
+                                    Icon(AppIcons.Stop, contentDescription = null)
                                     Spacer(Modifier.width(4.dp))
                                     Text("إنهاء وحفظ")
                                 }
@@ -322,7 +308,7 @@ fun MultiCameraStudioAndCompositingPanel(
         // Preview Canvas
         SectionCard(
             title = if (showCompositingFocus) "معاينة التركيب والطبقات والعزل (Compositing)" else "معاينة الزوايا المتزامنة",
-            icon = Icons.Default.Movie
+            icon = AppIcons.Movie
         ) {
             Box(
                 modifier = Modifier
@@ -354,7 +340,7 @@ fun MultiCameraStudioAndCompositingPanel(
                 val range = SliderSafety.safeSliderRange(0f, totalDurationMs.toFloat().coerceAtLeast(1000f))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = viewModel::toggleMultiCamPlayback) {
-                        Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = "تشغيل المعاينة")
+                        Icon(if (isPlaying) AppIcons.Pause else Icons.Default.PlayArrow, contentDescription = "تشغيل المعاينة")
                     }
                     Slider(
                         value = SliderSafety.safeSliderValue(previewTimeMs.toFloat(), range),
@@ -371,7 +357,7 @@ fun MultiCameraStudioAndCompositingPanel(
                         FilledTonalButton(
                             onClick = { viewModel.addSwitchCutAtCurrentTime(angle.id) }
                         ) {
-                            Icon(Icons.Default.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("تبديل إلى ${angle.angleLabel}")
                         }
@@ -387,7 +373,7 @@ fun MultiCameraStudioAndCompositingPanel(
                     },
                     modifier = Modifier.testTag("import_multicam_videos_button")
                 ) {
-                    Icon(Icons.Default.VideoLibrary, contentDescription = null)
+                    Icon(AppIcons.VideoLibrary, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("استيراد زوايا الكاميرات")
                 }
@@ -405,7 +391,7 @@ fun MultiCameraStudioAndCompositingPanel(
         }
 
         // Layout Mode + Export Bar
-        SectionCard(title = "نمط العرض والتوزيع (PiP / Split / Grid / Switcher)", icon = Icons.Default.Layers) {
+        SectionCard(title = "نمط العرض والتوزيع (PiP / Split / Grid / Switcher)", icon = AppIcons.Layers) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MultiCameraLayoutMode.entries.forEach { mode ->
                     FilterChip(
@@ -423,7 +409,7 @@ fun MultiCameraStudioAndCompositingPanel(
                     enabled = config.angles.isNotEmpty(),
                     modifier = Modifier.testTag("export_multicam_button")
                 ) {
-                    Icon(Icons.Default.Movie, contentDescription = null)
+                    Icon(AppIcons.Movie, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("تصدير فيديو متعدد الكاميرات MP4")
                 }
@@ -445,7 +431,7 @@ fun MultiCameraStudioAndCompositingPanel(
 
         // Sync Controls (Tab 4 focus, always accessible)
         if (!showCompositingFocus || config.angles.isNotEmpty()) {
-            SectionCard(title = "مزامنة الكاميرات (صوت / توقيت / يدوي)", icon = Icons.Default.Sync) {
+            SectionCard(title = "مزامنة الكاميرات (صوت / توقيت / يدوي)", icon = AppIcons.Sync) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MultiCameraSyncMethod.entries.forEach { method ->
                         FilterChip(
@@ -467,7 +453,7 @@ fun MultiCameraStudioAndCompositingPanel(
                     enabled = config.angles.size >= 2,
                     modifier = Modifier.testTag("run_multicam_sync_button")
                 ) {
-                    Icon(Icons.Default.Sync, contentDescription = null)
+                    Icon(AppIcons.Sync, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("تنفيذ المزامنة الآن")
                 }
@@ -499,14 +485,14 @@ fun MultiCameraStudioAndCompositingPanel(
                                         }
                                         Row {
                                             IconButton(onClick = { viewModel.moveAngleLayerOrder(angle.id, moveUp = true) }) {
-                                                Icon(Icons.Default.ArrowUpward, contentDescription = "رفع الطبقة")
+                                                Icon(AppIcons.ArrowUpward, contentDescription = "رفع الطبقة")
                                             }
                                             IconButton(onClick = { viewModel.moveAngleLayerOrder(angle.id, moveUp = false) }) {
-                                                Icon(Icons.Default.ArrowDownward, contentDescription = "خفض الطبقة")
+                                                Icon(AppIcons.ArrowDownward, contentDescription = "خفض الطبقة")
                                             }
                                             IconButton(onClick = { viewModel.toggleAngleMute(angle.id) }) {
                                                 Icon(
-                                                    if (angle.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                                                    if (angle.isMuted) AppIcons.VolumeOff else AppIcons.VolumeUp,
                                                     contentDescription = "كتم الصوت"
                                                 )
                                             }
@@ -565,7 +551,7 @@ fun MultiCameraStudioAndCompositingPanel(
         // Layer Compositing, Masking, Alpha, Blend, Chroma Key Inspector
         if (selectedAngle != null && (showCompositingFocus || config.layoutMode == MultiCameraLayoutMode.CUSTOM_LAYERS || config.angles.isNotEmpty())) {
             val comp = selectedAngle.compositing
-            SectionCard(title = "التركيب والأقنعة والكروما: ${selectedAngle.angleLabel}", icon = Icons.Default.AutoFixHigh) {
+            SectionCard(title = "التركيب والأقنعة والكروما: ${selectedAngle.angleLabel}", icon = AppIcons.AutoFixHigh) {
                 Text("الشفافية (Alpha): ${Formatters.wrapLtr("${(comp.opacity * 100).roundToInt()}%")}")
                 Slider(
                     value = SliderSafety.safeSliderValue(comp.opacity, 0f..1f),

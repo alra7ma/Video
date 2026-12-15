@@ -65,13 +65,16 @@ import com.vidiohatak.platform.ClipboardState
 import com.vidiohatak.platform.MediaStoreScanner
 import com.vidiohatak.platform.SharedLinkPayload
 import com.vidiohatak.domain.CatalogAssetRepository
+import com.vidiohatak.domain.MediaType
 import com.vidiohatak.domain.OperationLogType
 import com.vidiohatak.domain.OperationResultStatus
 import com.vidiohatak.domain.SubtitleRecord
+import com.vidiohatak.platform.MediaStorePublisher
 import com.vidiohatak.projects.OperationLogManager
 import com.vidiohatak.projects.ProjectManager
 import com.vidiohatak.security.KeystoreCryptoManager
 import com.vidiohatak.storage.OrganizedOutputItem
+import com.vidiohatak.storage.OutputCategory
 import com.vidiohatak.storage.StorageWorkspaceManager
 import com.vidiohatak.subtitle.SubtitleProcessor
 import kotlinx.coroutines.CancellationException
@@ -128,7 +131,8 @@ class MainAppViewModel(
     private val notificationManager: AppNotificationManager,
     private val cryptoManager: KeystoreCryptoManager,
     private val operationLogManager: OperationLogManager? = null,
-    private val catalogAssetRepository: CatalogAssetRepository? = null
+    private val catalogAssetRepository: CatalogAssetRepository? = null,
+    private val mediaStorePublisher: MediaStorePublisher? = null
 ) : ViewModel() {
 
     val isOnline: StateFlow<Boolean> = networkMonitor.isOnline.stateIn(
@@ -272,7 +276,7 @@ class MainAppViewModel(
         refreshEnvironment(autoCheckClipboard = true)
     }
 
-    fun refreshEnvironment(autoCheckClipboard: Boolean = false) {
+    private fun refreshEnvironment(autoCheckClipboard: Boolean = false) {
         launchSafely(Dispatchers.IO) {
             runCatching {
                 _storageSummary.value = storageManager.getStorageSummary()
@@ -1048,6 +1052,52 @@ class MainAppViewModel(
         }
     }
 
+    fun publishOutputToGallery(file: File, category: OutputCategory) {
+        val publisher = mediaStorePublisher ?: return
+        if (!file.exists() || file.length() <= 0L) {
+            emitMessage("الملف غير متوفر للحفظ في المعرض.")
+            return
+        }
+        val (mediaType, mime) = when (category) {
+            OutputCategory.VIDEO -> MediaType.VIDEO to "video/mp4"
+            OutputCategory.AUDIO -> MediaType.AUDIO to when (file.extension.lowercase()) {
+                "m4a", "aac" -> "audio/mp4"
+                "wav" -> "audio/wav"
+                "ogg", "opus" -> "audio/ogg"
+                "flac" -> "audio/flac"
+                else -> "audio/mpeg"
+            }
+            OutputCategory.IMAGE -> MediaType.IMAGE to when (file.extension.lowercase()) {
+                "png" -> "image/png"
+                "webp" -> "image/webp"
+                else -> "image/jpeg"
+            }
+            OutputCategory.DOCUMENT -> {
+                emitMessage("يمكن مشاركة الملفات النصية مباشرة عبر زر المشاركة.")
+                return
+            }
+        }
+        launchSafely(Dispatchers.IO) {
+            val res = publisher.publishFile(file, mediaType, mime)
+            if (res.publishedToMediaStore) {
+                val logType = when (mediaType) {
+                    MediaType.AUDIO -> OperationLogType.AUDIO_EDIT
+                    MediaType.IMAGE -> OperationLogType.PHOTO_EDIT
+                    else -> OperationLogType.VIDEO_EDIT
+                }
+                operationLogManager?.recordOperation(
+                    operationType = logType,
+                    fileName = file.name,
+                    settingsSummary = "نشر إلى المعرض (${res.displayPath})",
+                    resultStatus = OperationResultStatus.SUCCESS
+                )
+                emitMessage("تم الحفظ في الجهاز: ${res.displayPath}")
+            } else {
+                emitMessage("تعذر حفظ الملف في مجلد الوسائط العام.")
+            }
+        }
+    }
+
     fun createBackup(targetUri: Uri?, encrypted: Boolean) {
         launchSafely(Dispatchers.IO) {
             when (val res = backupManager.createBackupToUri(targetUri, encrypted)) {
@@ -1082,9 +1132,7 @@ class MainAppViewModel(
         }
     }
 
-    fun isKeystoreReady(): Boolean = runCatching {
-        cryptoManager.hasActiveKey() || true
-    }.getOrDefault(false)
+    fun isKeystoreReady(): Boolean = cryptoManager.hasActiveKey()
 
     fun toggleAutomationRule(id: String, enabled: Boolean) {
         launchSafely { automationManager.setRuleEnabled(id, enabled) }

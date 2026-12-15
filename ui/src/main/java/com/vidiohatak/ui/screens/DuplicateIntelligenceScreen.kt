@@ -19,12 +19,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.DeleteOutline
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -169,7 +167,7 @@ fun DuplicateIntelligenceScreen(
             if (!isScanning && groups.isEmpty()) {
                 item {
                     EmptyStatePanel(
-                        icon = Icons.Default.VerifiedUser,
+                        icon = AppIcons.VerifiedUser,
                         title = "لا توجد ملفات مكررة أو متشابهة",
                         message = "كل الملفات المفهرسة حالياً فريدة من حيث البصمة الرقمية والخصائص البصرية."
                     )
@@ -204,7 +202,7 @@ private fun DuplicateGroupCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.Compare, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(AppIcons.Compare, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
                     Column {
                         Text(group.matchType.labelAr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -282,7 +280,7 @@ private fun DuplicateGroupCard(
                                     onClick = { onRequestDelete(item) },
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                                 ) {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("حذف النسخة")
                                 }

@@ -20,15 +20,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallSplit
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -157,7 +154,7 @@ fun AudioEditorPanel(viewModel: AudioStudioViewModel) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { viewModel.splitSelectedClipAtMidpoint() }) {
-                        Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.CallSplit, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تقسيم")
                     }
@@ -189,7 +186,7 @@ fun AudioEditorPanel(viewModel: AudioStudioViewModel) {
                     onClick = { viewModel.toggleABPreview(afterEffects = false) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(if (isPlaying && !isAfterMode) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(if (isPlaying && !isAfterMode) AppIcons.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("قبل المعالجة")
                 }
@@ -198,7 +195,7 @@ fun AudioEditorPanel(viewModel: AudioStudioViewModel) {
                     onClick = { viewModel.toggleABPreview(afterEffects = true) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(if (isPlaying && isAfterMode) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(if (isPlaying && isAfterMode) AppIcons.Stop else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("بعد المعالجة")
                 }
@@ -218,7 +215,7 @@ fun AudioEditorPanel(viewModel: AudioStudioViewModel) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(activeGroup.labelAr, fontWeight = FontWeight.Bold)
                 OutlinedButton(onClick = { viewModel.resetDspConfig() }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)) {
-                    Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("إعادة ضبط")
                 }
@@ -287,7 +284,7 @@ fun AudioEditorPanel(viewModel: AudioStudioViewModel) {
                 enabled = clips.isNotEmpty() && !isBusy,
                 modifier = Modifier.fillMaxWidth().testTag("audio_editor_export_button")
             ) {
-                Icon(Icons.Default.DownloadDone, contentDescription = null)
+                Icon(AppIcons.DownloadDone, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("حفظ الصوت المعدّل")
             }
@@ -356,7 +353,7 @@ fun AudioMasteringPanel(viewModel: AudioStudioViewModel) {
                 enabled = clips.isNotEmpty() && !isBusy,
                 modifier = Modifier.fillMaxWidth().testTag("export_mastered_audio_button")
             ) {
-                Icon(Icons.Default.DownloadDone, contentDescription = null)
+                Icon(AppIcons.DownloadDone, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("حفظ نسخة الماستر النهائية")
             }

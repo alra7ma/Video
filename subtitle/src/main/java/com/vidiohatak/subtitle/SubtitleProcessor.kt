@@ -87,7 +87,8 @@ class SubtitleProcessor(
         }
         try {
             val ext = if (asVtt) "vtt" else "srt"
-            val file = File(storageManager.subtitlesDir, "${prefix}_${System.currentTimeMillis()}.$ext")
+            val safePrefix = prefix.replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_").trim('_').ifBlank { "subtitle" }
+            val file = File(storageManager.subtitlesDir, "${safePrefix}_${storageManager.createReadableStamp()}.$ext")
             val content = if (asVtt) toVttString(cues) else toSrtString(cues)
             file.writeText(content, Charsets.UTF_8)
             AppResult.Success(file)

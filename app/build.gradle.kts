@@ -95,8 +95,11 @@ android {
       excludes += listOf(
         "/META-INF/{AL2.0,LGPL2.1}",
         "META-INF/LICENSE*",
+        "META-INF/**/LICENSE*",
         "META-INF/NOTICE*",
+        "META-INF/**/NOTICE*",
         "META-INF/README*",
+        "META-INF/DEPENDENCIES",
         "META-INF/*.txt",
         "META-INF/*.md",
         "META-INF/INDEX.LIST",
@@ -104,6 +107,7 @@ android {
         "META-INF/com.android.tools/**",
         "kotlin-tooling-metadata.json",
         "google/protobuf/*.proto",
+        "okhttp3/internal/publicsuffix/NOTICE",
         "DebugProbesKt.bin",
         "/*.properties"
       )

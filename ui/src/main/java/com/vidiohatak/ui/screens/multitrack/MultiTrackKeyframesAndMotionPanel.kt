@@ -12,9 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Animation
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
@@ -66,7 +65,7 @@ fun MultiTrackKeyframesAndMotionPanel(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // 1. Keyframe Animation + Easing Curves
-        SectionCard(title = "تحريك النقاط المفتاحية (Keyframe Animation)", icon = Icons.Default.Timeline) {
+        SectionCard(title = "تحريك النقاط المفتاحية (Keyframe Animation)", icon = AppIcons.Timeline) {
             if (selectedClip == null) {
                 Text(
                     "اختر مقطعاً من الخط الزمني لإضافة أو تعديل نقاط Keyframe للحجم والموضع والدوران والشفافية واللون والصوت والتقريب.",
@@ -180,7 +179,7 @@ fun MultiTrackKeyframesAndMotionPanel(
         }
 
         // 2. 9-Category Motion Graphics Library
-        SectionCard(title = "مكتبة Motion Graphics (9 فئات جاهزة)", icon = Icons.Default.Animation) {
+        SectionCard(title = "مكتبة Motion Graphics (9 فئات جاهزة)", icon = AppIcons.Animation) {
             OutlinedTextField(
                 value = customMotionText,
                 onValueChange = { customMotionText = it },

@@ -28,6 +28,7 @@ import com.vidiohatak.domain.DownloadRepository
 import com.vidiohatak.domain.EnrichedMediaItem
 import com.vidiohatak.domain.ExtensionPackSpec
 import com.vidiohatak.domain.MediaLibraryRepository
+import com.vidiohatak.domain.MediaType
 import com.vidiohatak.domain.OperationLogRecord
 import com.vidiohatak.domain.OperationLogType
 import com.vidiohatak.domain.OperationResultStatus
@@ -41,6 +42,7 @@ import com.vidiohatak.domain.RecipeStepType
 import com.vidiohatak.domain.RecoveryScanReport
 import com.vidiohatak.domain.SmartStorageAudit
 import com.vidiohatak.domain.StatsPeriodFilter
+import com.vidiohatak.domain.StorageFileCategory
 import com.vidiohatak.domain.StorageSummary
 import com.vidiohatak.domain.StudioProject
 import com.vidiohatak.domain.SuggestionStatus
@@ -53,6 +55,7 @@ import com.vidiohatak.network.LanTransferServerManager
 import com.vidiohatak.network.NetworkMonitor
 import com.vidiohatak.notifications.AppNotificationManager
 import com.vidiohatak.photostudio.VisionOnnxModelManager
+import com.vidiohatak.platform.MediaStorePublisher
 import com.vidiohatak.platform.QrMatrixEncoder
 import com.vidiohatak.platform.ShareAndCastHelper
 import com.vidiohatak.platform.UsbImportedItem
@@ -109,7 +112,8 @@ class ManagementEcosystemViewModel(
     private val appUpdateChecker: AppUpdateChecker? = null,
     val appVersionCode: Int = 1,
     val appVersionName: String = "1.0.1",
-    val appIdLabel: String = "com.aistudio.vidiohatak.vkmxra"
+    val appIdLabel: String = "com.aistudio.vidiohatak.vkmxra",
+    private val mediaStorePublisher: MediaStorePublisher? = null
 ) : ViewModel() {
 
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 24)
@@ -356,6 +360,53 @@ class ManagementEcosystemViewModel(
                 }
                 freed == -1L -> _events.tryEmit("لا يمكن حذف ملف خارج مجلدات التطبيق الآمنة")
                 else -> _events.tryEmit("تعذر حذف الملف المحدد")
+            }
+        }
+    }
+
+    fun publishStorageEntryToGallery(path: String, category: StorageFileCategory) {
+        val publisher = mediaStorePublisher ?: return
+        val file = File(path)
+        if (!file.isFile || file.length() <= 0L) {
+            _events.tryEmit("الملف غير متاح للحفظ في المعرض")
+            return
+        }
+        val (mediaType, mime) = when (category) {
+            StorageFileCategory.VIDEO -> MediaType.VIDEO to "video/mp4"
+            StorageFileCategory.AUDIO -> MediaType.AUDIO to when (file.extension.lowercase()) {
+                "m4a", "aac" -> "audio/mp4"
+                "wav" -> "audio/wav"
+                "ogg", "opus" -> "audio/ogg"
+                "flac" -> "audio/flac"
+                else -> "audio/mpeg"
+            }
+            StorageFileCategory.IMAGE -> MediaType.IMAGE to when (file.extension.lowercase()) {
+                "png" -> "image/png"
+                "webp" -> "image/webp"
+                else -> "image/jpeg"
+            }
+            else -> {
+                _events.tryEmit("هذا النوع يُشارك مباشرة ولا يندرج ضمن ألبوم الوسائط")
+                return
+            }
+        }
+        viewModelScope.launch {
+            val res = publisher.publishFile(file, mediaType, mime)
+            if (res.publishedToMediaStore) {
+                val logType = when (mediaType) {
+                    MediaType.AUDIO -> OperationLogType.AUDIO_EDIT
+                    MediaType.IMAGE -> OperationLogType.PHOTO_EDIT
+                    else -> OperationLogType.VIDEO_EDIT
+                }
+                operationLogManager?.recordOperation(
+                    operationType = logType,
+                    fileName = file.name,
+                    settingsSummary = "حفظ إلى المعرض (${res.displayPath})",
+                    resultStatus = OperationResultStatus.SUCCESS
+                )
+                _events.tryEmit("تم الحفظ في الجهاز: ${res.displayPath}")
+            } else {
+                _events.tryEmit("تعذر حفظ الملف في مجلد الوسائط العام")
             }
         }
     }

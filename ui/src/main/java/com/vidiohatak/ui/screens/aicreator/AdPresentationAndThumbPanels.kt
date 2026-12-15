@@ -16,13 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Campaign
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Slideshow
-import androidx.compose.material.icons.filled.Stop
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
@@ -75,7 +69,7 @@ fun AdCreatorPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "استوديو الإعلانات (6 قوالب)", icon = Icons.Default.Campaign) {
+        SectionCard(title = "استوديو الإعلانات (6 قوالب)", icon = AppIcons.Campaign) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AdTemplateStyle.entries.forEach { tpl ->
@@ -163,7 +157,7 @@ fun PresentationStudioPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "استوديو العروض المرئية (Video Presentation)", icon = Icons.Default.Slideshow) {
+        SectionCard(title = "استوديو العروض المرئية (Video Presentation)", icon = AppIcons.Slideshow) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = config.presentationTitle,
@@ -189,7 +183,7 @@ fun PresentationStudioPanel(
             var chartLabel by remember(slide.id) { mutableStateOf("") }
             var chartValText by remember(slide.id) { mutableStateOf("") }
 
-            SectionCard(title = "شريحة ${idx + 1}: ${slide.title.ifBlank { "بدون عنوان" }}", icon = Icons.Default.BarChart) {
+            SectionCard(title = "شريحة ${idx + 1}: ${slide.title.ifBlank { "بدون عنوان" }}", icon = AppIcons.BarChart) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = slide.title,
@@ -256,7 +250,7 @@ fun PresentationStudioPanel(
                             Text(if (slide.mediaUri != null) "تغيير صورة الشريحة" else "إرفاق صورة للشريحة")
                         }
                         FilledTonalButton(onClick = { onRequestSlideMicVoiceover(slide.id) }) {
-                            Icon(if (isRecordingVoiceover) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(if (isRecordingVoiceover) AppIcons.Stop else AppIcons.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 when {
@@ -284,7 +278,7 @@ fun ThumbnailStudioPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "استوديو الأغلفة المصغرة (Thumbnail Studio)", icon = Icons.Default.Image) {
+        SectionCard(title = "استوديو الأغلفة المصغرة (Thumbnail Studio)", icon = AppIcons.Image) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onPickVideoForThumbnail, modifier = Modifier.testTag("thumb_pick_video_btn")) {
@@ -390,7 +384,7 @@ fun ThumbnailStudioPanel(
                     onClick = { viewModel.saveThumbnailPng() },
                     modifier = Modifier.fillMaxWidth().testTag("thumb_save_png_btn")
                 ) {
-                    Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("حفظ الغلاف بدقة عالية (PNG)")
                 }

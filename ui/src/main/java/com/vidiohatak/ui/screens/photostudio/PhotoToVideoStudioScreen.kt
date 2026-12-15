@@ -32,19 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.AutoAwesomeMosaic
-import androidx.compose.material.icons.filled.ContentCopy
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.DragIndicator
-import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MovieFilter
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -98,12 +88,12 @@ import com.vidiohatak.ui.viewmodel.PhotoStudioViewModel
 import kotlinx.coroutines.delay
 
 enum class PhotoVideoTab(val labelAr: String, val icon: ImageVector) {
-    TIMING_MOTION("المدة والحركة", Icons.Default.Timer),
-    TRANSITIONS("الانتقالات", Icons.Default.MovieFilter),
-    TEMPLATES("القوالب (9)", Icons.Default.AutoAwesomeMosaic),
-    MUSIC("الموسيقى والمزامنة", Icons.Default.MusicNote),
-    VOICEOVER("التعليق الصوتي", Icons.Default.Mic),
-    EXPORT("التصدير والدقة", Icons.Default.HighQuality)
+    TIMING_MOTION("المدة والحركة", AppIcons.Timer),
+    TRANSITIONS("الانتقالات", AppIcons.MovieFilter),
+    TEMPLATES("القوالب (9)", AppIcons.AutoAwesomeMosaic),
+    MUSIC("الموسيقى والمزامنة", AppIcons.MusicNote),
+    VOICEOVER("التعليق الصوتي", AppIcons.Mic),
+    EXPORT("التصدير والدقة", AppIcons.HighQuality)
 }
 
 @OptIn(UnstableApi::class)
@@ -242,7 +232,7 @@ fun PhotoToVideoStudioScreen(
                 modifier = Modifier.testTag("export_slideshow_mp4_button"),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Icon(Icons.Default.DownloadDone, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.DownloadDone, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("إنشاء MP4")
             }
@@ -312,7 +302,7 @@ fun PhotoToVideoStudioScreen(
             Box(contentAlignment = Alignment.Center) {
                 if (slideshow.slides.isEmpty()) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
+                        Icon(AppIcons.AddPhotoAlternate, contentDescription = null, tint = Color.White, modifier = Modifier.size(36.dp))
                         Spacer(Modifier.height(6.dp))
                         Button(
                             onClick = { photosPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -362,7 +352,7 @@ fun PhotoToVideoStudioScreen(
                     },
                     enabled = compositionPlayer != null
                 ) {
-                    Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (isPlaying) "إيقاف" else "تشغيل")
+                    Icon(if (isPlaying) AppIcons.Pause else Icons.Default.PlayArrow, contentDescription = if (isPlaying) "إيقاف" else "تشغيل")
                 }
                 Text(Formatters.wrapLtr(Formatters.formatDurationMs(currentPosMs)), style = MaterialTheme.typography.labelSmall)
                 Slider(
@@ -447,7 +437,7 @@ private fun SlideshowTimelineStrip(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             modifier = Modifier.testTag("timeline_add_photos_button")
         ) {
-            Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(AppIcons.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text("إضافة صور")
         }
@@ -513,7 +503,7 @@ private fun SlideshowTimelineStrip(
                                 )
                             }
                             Icon(
-                                Icons.Default.DragIndicator,
+                                AppIcons.DragIndicator,
                                 contentDescription = "اسحب لإعادة الترتيب",
                                 tint = Color.White,
                                 modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(16.dp)
@@ -531,7 +521,7 @@ private fun SlideshowTimelineStrip(
                                 ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "تقديم", modifier = Modifier.size(16.dp)) }
 
                                 IconButton(onClick = { onDuplicate(slide.id) }, modifier = Modifier.size(28.dp)) {
-                                    Icon(Icons.Default.ContentCopy, contentDescription = "تكرار", modifier = Modifier.size(14.dp))
+                                    Icon(AppIcons.ContentCopy, contentDescription = "تكرار", modifier = Modifier.size(14.dp))
                                 }
                                 IconButton(onClick = { onDelete(slide.id) }, modifier = Modifier.size(28.dp)) {
                                     Icon(Icons.Default.Delete, contentDescription = "حذف", modifier = Modifier.size(14.dp))

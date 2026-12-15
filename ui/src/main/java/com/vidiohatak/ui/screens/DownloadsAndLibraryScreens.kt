@@ -26,26 +26,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Checklist
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SaveAlt
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -199,7 +183,7 @@ fun DownloadsScreen(
                                 onClick = onOpenBatchDownload,
                                 modifier = Modifier.testTag("downloads_open_batch_button")
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("تنزيل جماعي")
                             }
@@ -207,7 +191,7 @@ fun DownloadsScreen(
                                 onClick = { showSchedulerDialog = true },
                                 modifier = Modifier.testTag("downloads_scheduler_button")
                             ) {
-                                Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.Schedule, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("الجدولة")
                             }
@@ -215,7 +199,7 @@ fun DownloadsScreen(
                                 onClick = { showErrorLogDialog = true },
                                 modifier = Modifier.testTag("downloads_error_log_button")
                             ) {
-                                Icon(Icons.Default.ErrorOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.ErrorOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("سجل الأخطاء (${errorLogs.size})")
                             }
@@ -224,7 +208,7 @@ fun DownloadsScreen(
                                     onClick = viewModel::pauseAllDownloads,
                                     modifier = Modifier.testTag("downloads_pause_all_button")
                                 ) {
-                                    Icon(Icons.Default.PauseCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.PauseCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("إيقاف الكل")
                                 }
@@ -234,7 +218,7 @@ fun DownloadsScreen(
                                     onClick = viewModel::resumeAllDownloads,
                                     modifier = Modifier.testTag("downloads_resume_all_button")
                                 ) {
-                                    Icon(Icons.Default.PlayCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.PlayCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("استئناف الكل")
                                 }
@@ -247,7 +231,7 @@ fun DownloadsScreen(
                                     },
                                     modifier = Modifier.testTag("downloads_multiselect_button")
                                 ) {
-                                    Icon(Icons.Default.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(if (multiSelectMode) "إنهاء التحديد" else "تحديد متعدد")
                                 }
@@ -261,7 +245,7 @@ fun DownloadsScreen(
                                     },
                                     modifier = Modifier.testTag("downloads_cancel_selected_button")
                                 ) {
-                                    Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("إلغاء المحدد (${selectedTaskIds.size})")
                                 }
@@ -271,7 +255,7 @@ fun DownloadsScreen(
                                     onClick = viewModel::clearDownloadHistory,
                                     modifier = Modifier.testTag("downloads_clear_history_button")
                                 ) {
-                                    Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("مسح السجل")
                                 }
@@ -303,7 +287,7 @@ fun DownloadsScreen(
             if (filtered.isEmpty()) {
                 item {
                     EmptyStatePanel(
-                        icon = Icons.Default.Download,
+                        icon = AppIcons.Download,
                         title = "لا توجد مهام في هذا القسم",
                         message = "يمكنك تحليل رابط في الرئيسية أو استخدام التنزيل الجماعي لإضافة مهام جديدة."
                     )
@@ -402,9 +386,9 @@ private fun DownloadCenterTaskCard(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = when (task.mediaType) {
-                                    MediaType.AUDIO -> Icons.Default.AudioFile
-                                    MediaType.IMAGE -> Icons.Default.Image
-                                    else -> Icons.Default.VideoFile
+                                    MediaType.AUDIO -> AppIcons.AudioFile
+                                    MediaType.IMAGE -> AppIcons.Image
+                                    else -> AppIcons.VideoFile
                                 },
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
@@ -491,7 +475,7 @@ private fun DownloadCenterTaskCard(
                 if (task.status == DownloadStatus.COMPLETED && task.integrityVerified) {
                     StatusTagChip(
                         text = "تم التحقق من السلامة",
-                        icon = Icons.Default.Verified
+                        icon = AppIcons.Verified
                     )
                 }
                 if (task.retryCount > 0 && task.status != DownloadStatus.COMPLETED) {
@@ -511,12 +495,12 @@ private fun DownloadCenterTaskCard(
             ) {
                 if (task.status == DownloadStatus.DOWNLOADING || task.status == DownloadStatus.QUEUED) {
                     FilledTonalButton(onClick = onPause) {
-                        Icon(Icons.Default.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Pause, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إيقاف مؤقت")
                     }
                     OutlinedButton(onClick = onCancel) {
-                        Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إلغاء")
                     }
@@ -528,7 +512,7 @@ private fun DownloadCenterTaskCard(
                         Text(if (task.status == DownloadStatus.FAILED) "إعادة محاولة" else "استئناف")
                     }
                     OutlinedButton(onClick = onCancel) {
-                        Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إلغاء")
                     }
@@ -543,7 +527,7 @@ private fun DownloadCenterTaskCard(
                             Text("تشغيل")
                         }
                         OutlinedButton(onClick = onExportSaf) {
-                            Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("حفظ في ملفاتي")
                         }
@@ -551,10 +535,10 @@ private fun DownloadCenterTaskCard(
                 }
                 if (task.status == DownloadStatus.QUEUED || task.status == DownloadStatus.PAUSED) {
                     IconButton(onClick = onMoveUp) {
-                        Icon(Icons.Default.ArrowUpward, contentDescription = "تقديم في الطابور")
+                        Icon(AppIcons.ArrowUpward, contentDescription = "تقديم في الطابور")
                     }
                     IconButton(onClick = onMoveDown) {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = "تأخير في الطابور")
+                        Icon(AppIcons.ArrowDownward, contentDescription = "تأخير في الطابور")
                     }
                 }
                 IconButton(onClick = onDelete) {

@@ -876,7 +876,7 @@ class VideoStudioViewModel(
         return runCatching { studioEngine.buildComposition(previewState) }.getOrNull()
     }
 
-    fun selectedClipOrFirst(): StudioTimelineClip? {
+    private fun selectedClipOrFirst(): StudioTimelineClip? {
         val clips = _project.value.clips
         return clips.firstOrNull { it.id == _selectedClipId.value } ?: clips.firstOrNull()
     }

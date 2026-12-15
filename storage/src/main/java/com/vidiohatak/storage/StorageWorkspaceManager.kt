@@ -52,6 +52,8 @@ class StorageWorkspaceManager(
 
     fun allWorkspaceMediaDirs(): List<File> = listOf(downloadsDir, exportsDir, subtitlesDir)
 
+    fun createReadableStamp(): String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+
     fun createExportFile(prefix: String, extension: String): File {
         val sanitizedPrefix = prefix
             .replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_")
@@ -63,7 +65,7 @@ class StorageWorkspaceManager(
             .lowercase(Locale.US)
             .replace(Regex("[^a-z0-9]"), "")
             .ifBlank { "out" }
-        val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val stamp = createReadableStamp()
         var candidate = File(exportsDir, "${sanitizedPrefix}_${stamp}.$cleanExt")
         var suffix = 1
         while (candidate.exists() && suffix < 1000) {
@@ -73,7 +75,7 @@ class StorageWorkspaceManager(
         return candidate
     }
 
-    fun classifyOutputCategory(fileName: String): OutputCategory {
+    private fun classifyOutputCategory(fileName: String): OutputCategory {
         val ext = fileName.substringAfterLast('.', "").lowercase(Locale.US)
         return when (ext) {
             "mp4", "mkv", "webm", "mov", "avi", "3gp" -> OutputCategory.VIDEO
@@ -117,7 +119,7 @@ class StorageWorkspaceManager(
             val dotIdx = cleanName.lastIndexOf('.')
             val base = if (dotIdx > 0) cleanName.substring(0, dotIdx) else cleanName
             val ext = if (dotIdx > 0) cleanName.substring(dotIdx) else ""
-            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val stamp = createReadableStamp()
             candidate = File(downloadsDir, "${base}_$stamp$ext")
         }
         return candidate

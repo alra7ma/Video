@@ -22,15 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.SelectAll
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -129,7 +121,7 @@ fun BatchDownloadProScreen(
                 SectionCard(
                     title = "إدخال واستخراج الروابط",
                     subtitle = "لصق متعدد، استيراد TXT / JSON، استخراج الروابط وإزالة التكرار تلقائياً",
-                    icon = Icons.AutoMirrored.Filled.PlaylistAdd
+                    icon = AppIcons.PlaylistAdd
                 ) {
                     OutlinedTextField(
                         value = rawPasteInput,
@@ -161,7 +153,7 @@ fun BatchDownloadProScreen(
                             enabled = !isBusy,
                             modifier = Modifier.testTag("batch_import_txt_button")
                         ) {
-                            Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("استيراد TXT")
                         }
@@ -170,7 +162,7 @@ fun BatchDownloadProScreen(
                             enabled = !isBusy,
                             modifier = Modifier.testTag("batch_import_json_button")
                         ) {
-                            Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("استيراد JSON")
                         }
@@ -178,7 +170,7 @@ fun BatchDownloadProScreen(
                             onClick = viewModel::deduplicateBatchEntries,
                             enabled = entries.isNotEmpty()
                         ) {
-                            Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("إزالة المكرر")
                         }
@@ -189,7 +181,7 @@ fun BatchDownloadProScreen(
             item {
                 SectionCard(
                     title = "إعدادات الجودة والأولوية للتنزيل الجماعي",
-                    icon = Icons.Default.Checklist
+                    icon = AppIcons.Checklist
                 ) {
                     Text("استراتيجية الجودة للمجموعة:", fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
@@ -230,7 +222,7 @@ fun BatchDownloadProScreen(
                             if (isBusy) {
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Default.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(AppIcons.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                             Spacer(Modifier.width(6.dp))
                             Text("فحص المحدد ($selectedCount)")
@@ -241,7 +233,7 @@ fun BatchDownloadProScreen(
                             enabled = selectedCount > 0 && !isBusy,
                             modifier = Modifier.testTag("batch_execute_button")
                         ) {
-                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("بدء التنزيل الجماعي ($selectedCount)")
                         }
@@ -253,7 +245,7 @@ fun BatchDownloadProScreen(
                                     viewModel.setAllBatchSelection(!allSelected)
                                 }
                             ) {
-                                Icon(Icons.Default.SelectAll, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.SelectAll, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(if (entries.all { it.isSelected }) "إلغاء الكل" else "تحديد الكل")
                             }
@@ -296,7 +288,7 @@ fun BatchDownloadProScreen(
             if (entries.isEmpty()) {
                 item {
                     EmptyStatePanel(
-                        icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                        icon = AppIcons.PlaylistAdd,
                         title = "قائمة التنزيل الجماعي فارغة",
                         message = "الصق عدة روابط أو استورد ملف TXT / JSON لبدء الفحص الجماعي وتطبيق الجودة المختارة."
                     )
@@ -337,7 +329,7 @@ fun BatchDownloadProScreen(
                                 }
                             }
                             IconButton(onClick = { viewModel.removeBatchEntry(entry.id) }) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "إزالة من القائمة")
+                                Icon(AppIcons.DeleteOutline, contentDescription = "إزالة من القائمة")
                             }
                         }
                     }

@@ -19,17 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cast
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.DeveloperBoard
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.QrCode2
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -120,7 +112,7 @@ fun SmartSharingAndLanScreen(
             SectionCard(
                 title = "نقل الشبكة المحلية عبر Wi-Fi (LAN Transfer)",
                 subtitle = "يبدأ فقط عند طلبك ويُغلق فور إنهائه — يتطلب موافقتك لقبول أي جهاز",
-                icon = Icons.Default.WifiTethering
+                icon = AppIcons.WifiTethering
             ) {
                 Text("اسم الجهاز: ${lanState.deviceName}")
                 Spacer(Modifier.height(4.dp))
@@ -160,7 +152,7 @@ fun SmartSharingAndLanScreen(
                             if (isStartingLan) {
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Default.QrCode2, contentDescription = null)
+                                Icon(AppIcons.QrCode2, contentDescription = null)
                             }
                             Spacer(Modifier.width(6.dp))
                             Text(
@@ -191,7 +183,7 @@ fun SmartSharingAndLanScreen(
                         ) {
                             Text("${file.name} (${Formatters.formatBytes(file.sizeBytes)})", modifier = Modifier.weight(1f))
                             IconButton(onClick = { viewModel.removeLanSharedFile(file.id) }) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "إزالة")
+                                Icon(AppIcons.DeleteOutline, contentDescription = "إزالة")
                             }
                         }
                     }
@@ -210,11 +202,11 @@ fun SmartSharingAndLanScreen(
             SectionCard(
                 title = "المشاركة النظامية والبث (Android Sharesheet + Cast)",
                 subtitle = "يستخدم قائمة المشاركة الرسمية وFileProvider بدون صلاحيات تخزين إضافية",
-                icon = Icons.Default.Cast
+                icon = AppIcons.Cast
             ) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick = viewModel::openCastSettings) {
-                        Icon(Icons.Default.Cast, contentDescription = null)
+                        Icon(AppIcons.Cast, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("إعدادات البث والشاشات (Cast)")
                     }
@@ -253,13 +245,13 @@ fun SmartSharingAndLanScreen(
             SectionCard(
                 title = "الاستيراد من USB / وحدة خارجية (SAF)",
                 subtitle = "اختر مجلد USB OTG أو بطاقة خارجية عبر محدد النظام الرسمي دون حذف أو تعديل الأصل",
-                icon = Icons.Default.Usb
+                icon = AppIcons.Usb
             ) {
                 Button(
                     onClick = { usbTreeLauncher.launch(null) },
                     modifier = Modifier.testTag("pick_usb_saf_tree_button")
                 ) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = null)
+                    Icon(AppIcons.FolderOpen, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("اختيار مجلد خارجي / USB")
                 }
@@ -340,7 +332,7 @@ fun CapabilityCenterScreen(
                 SectionCard(
                     title = "تقرير قدرات الهاتف والتوصية المثلى",
                     subtitle = "${caps.deviceModel} • ${caps.androidVersionLabel}",
-                    icon = Icons.Default.DeveloperBoard,
+                    icon = AppIcons.DeveloperBoard,
                     headerAction = {
                         OutlinedButton(onClick = viewModel::refreshCapabilities) {
                             Icon(Icons.Default.Refresh, contentDescription = null)
@@ -372,7 +364,7 @@ fun CapabilityCenterScreen(
         }
 
         item {
-            SectionCard(title = "حالة توفر ميزات النظام", icon = Icons.Default.Extension) {
+            SectionCard(title = "حالة توفر ميزات النظام", icon = AppIcons.Extension) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     matrix.forEach { item ->
                         Column {
@@ -400,7 +392,7 @@ fun CapabilityCenterScreen(
             SectionCard(
                 title = pack.titleAr,
                 subtitle = "${pack.status.labelAr} • الحجم: ${Formatters.wrapLtr("${pack.estimatedSizeMb} MB")} • يتطلب ${Formatters.wrapLtr("${pack.minimumRamGb} GB RAM")}",
-                icon = Icons.Default.CloudDownload
+                icon = AppIcons.CloudDownload
             ) {
                 Text(pack.includedFeatures.joinToString(" • "), style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(4.dp))

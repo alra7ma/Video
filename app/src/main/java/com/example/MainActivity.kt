@@ -78,7 +78,8 @@ class MainActivity : FragmentActivity() {
                         notificationManager = container.notificationManager,
                         cryptoManager = container.cryptoManager,
                         operationLogManager = container.operationLogManager,
-                        catalogAssetRepository = container.catalogAssetRepository
+                        catalogAssetRepository = container.catalogAssetRepository,
+                        mediaStorePublisher = container.mediaStorePublisher
                     ) as T
                 }
             }
@@ -322,7 +323,8 @@ class MainActivity : FragmentActivity() {
                         appUpdateChecker = container.appUpdateChecker,
                         appVersionCode = BuildConfig.VERSION_CODE,
                         appVersionName = BuildConfig.VERSION_NAME,
-                        appIdLabel = BuildConfig.APPLICATION_ID
+                        appIdLabel = BuildConfig.APPLICATION_ID,
+                        mediaStorePublisher = container.mediaStorePublisher
                     ) as T
                 }
             }

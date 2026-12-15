@@ -25,15 +25,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
@@ -260,19 +255,19 @@ fun MultiTrackStudioScreen(
             },
             actions = {
                 IconButton(onClick = viewModel::undo, enabled = canUndo, modifier = Modifier.testTag("multitrack_undo")) {
-                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "تراجع")
+                    Icon(AppIcons.Undo, contentDescription = "تراجع")
                 }
                 IconButton(onClick = viewModel::redo, enabled = canRedo, modifier = Modifier.testTag("multitrack_redo")) {
-                    Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "إعادة")
+                    Icon(AppIcons.Redo, contentDescription = "إعادة")
                 }
                 IconButton(onClick = { showProjectsDialog = true }, modifier = Modifier.testTag("multitrack_projects_btn")) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = "المشاريع والحفظ")
+                    Icon(AppIcons.FolderOpen, contentDescription = "المشاريع والحفظ")
                 }
                 IconButton(onClick = viewModel::saveProjectExplicitly, modifier = Modifier.testTag("multitrack_save_btn")) {
-                    Icon(Icons.Default.Save, contentDescription = "حفظ المشروع")
+                    Icon(AppIcons.Save, contentDescription = "حفظ المشروع")
                 }
                 IconButton(onClick = viewModel::exportProjectVideo, enabled = !isExporting, modifier = Modifier.testTag("multitrack_export_btn")) {
-                    Icon(Icons.Default.Download, contentDescription = "تصدير MP4")
+                    Icon(AppIcons.Download, contentDescription = "تصدير MP4")
                 }
             }
         )
@@ -340,7 +335,7 @@ fun MultiTrackStudioScreen(
                                     modifier = Modifier.testTag("multitrack_play_pause")
                                 ) {
                                     Icon(
-                                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                        imageVector = if (isPlaying) AppIcons.Pause else Icons.Default.PlayArrow,
                                         contentDescription = if (isPlaying) "إيقاف" else "تشغيل"
                                     )
                                 }

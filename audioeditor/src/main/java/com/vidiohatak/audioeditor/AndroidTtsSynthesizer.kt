@@ -38,9 +38,6 @@ class AndroidTtsSynthesizer(
     private val _availableVoices = MutableStateFlow<List<TtsVoiceInfo>>(emptyList())
     val availableVoices: StateFlow<List<TtsVoiceInfo>> = _availableVoices.asStateFlow()
 
-    private val _hasArabicVoice = MutableStateFlow(false)
-    val hasArabicVoice: StateFlow<Boolean> = _hasArabicVoice.asStateFlow()
-
     private val _statusNote = MutableStateFlow("جارٍ تهيئة محرك تحويل النص إلى كلام...")
     val statusNote: StateFlow<String> = _statusNote.asStateFlow()
 
@@ -96,7 +93,6 @@ class AndroidTtsSynthesizer(
         }
 
         _availableVoices.value = infos
-        _hasArabicVoice.value = arabicAvailable
         _isReady.value = infos.isNotEmpty()
         _statusNote.value = when {
             infos.isEmpty() -> "لا توجد حزم أصوات عربية أو إنجليزية مثبتة في محرك النطق على هذا الجهاز."

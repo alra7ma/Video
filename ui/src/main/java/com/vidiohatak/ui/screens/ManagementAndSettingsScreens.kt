@@ -19,16 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.ContentPaste
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -110,7 +102,7 @@ fun BackupAndSecurityScreen(
             SectionCard(
                 title = "نطاق النسخ والاستعادة (بيانات المكتبة مقابل الوسائط)",
                 subtitle = "توضيح مهم قبل الاستعادة",
-                icon = Icons.Default.Backup
+                icon = AppIcons.Backup
             ) {
                 Text(
                     com.vidiohatak.backup.BackupManager.RESTORE_SCOPE_EXPLANATION_AR,
@@ -123,7 +115,7 @@ fun BackupAndSecurityScreen(
             SectionCard(
                 title = "حماية Android Keystore AES-256-GCM",
                 subtitle = if (viewModel.isKeystoreReady()) "مفتاح التشفير العتادي جاهز للعمل" else "التشفير المحلي مفعل",
-                icon = Icons.Default.Security
+                icon = AppIcons.Security
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -138,11 +130,12 @@ fun BackupAndSecurityScreen(
                     Button(
                         onClick = {
                             val ext = if (encryptWithKeystore) "vhbak" else "json"
-                            createBackupLauncher.launch("vidiohatak_backup_${System.currentTimeMillis()}.$ext")
+                            val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+                            createBackupLauncher.launch("vidiohatak_backup_${stamp}.$ext")
                         },
                         modifier = Modifier.testTag("export_backup_saf_button")
                     ) {
-                        Icon(Icons.Default.Backup, contentDescription = null)
+                        Icon(AppIcons.Backup, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("تصدير نسخة عبر SAF")
                     }
@@ -161,7 +154,7 @@ fun BackupAndSecurityScreen(
                         onClick = { restoreBackupLauncher.launch(arrayOf("*/*")) },
                         modifier = Modifier.testTag("restore_backup_button")
                     ) {
-                        Icon(Icons.Default.Restore, contentDescription = null)
+                        Icon(AppIcons.Restore, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("استعادة من ملف")
                     }
@@ -201,7 +194,7 @@ fun AutomationScreen(
             SectionCard(
                 title = "وصفات سير العمل الجماعية (Workflow Recipes)",
                 subtitle = "سلاسل خطوات قابلة للتشغيل على عدة ملفات بعد تأكيدك",
-                icon = Icons.Default.Tune
+                icon = AppIcons.Tune
             ) {
                 Button(onClick = onOpenWorkflowRecipes) {
                     Text("فتح وصفات سير العمل")
@@ -209,7 +202,7 @@ fun AutomationScreen(
             }
         }
         items(rules, key = { it.id }) { rule ->
-            SectionCard(title = rule.title, subtitle = rule.description, icon = Icons.Default.Schedule) {
+            SectionCard(title = rule.title, subtitle = rule.description, icon = AppIcons.Schedule) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -330,7 +323,7 @@ fun SettingsScreen(
         item { SubScreenHeader(title = "إعدادات المظهر والتطبيق", onBack = onBack) }
 
         item {
-            SectionCard(title = "وضع السطوع", icon = Icons.Default.Palette) {
+            SectionCard(title = "وضع السطوع", icon = AppIcons.Palette) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = prefs.themeMode == ThemeMode.LIGHT,
@@ -355,7 +348,7 @@ fun SettingsScreen(
         }
 
         item {
-            SectionCard(title = "لوحة الألوان", icon = Icons.Default.Palette) {
+            SectionCard(title = "لوحة الألوان", icon = AppIcons.Palette) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ColorPaletteId.entries.forEach { palette ->
                         FilterChip(
@@ -369,7 +362,7 @@ fun SettingsScreen(
         }
 
         item {
-            SectionCard(title = "حجم الخط وإمكانية الوصول", icon = Icons.Default.Tune) {
+            SectionCard(title = "حجم الخط وإمكانية الوصول", icon = AppIcons.Tune) {
                 Text("مقياس الخط الحالي: ${Formatters.wrapLtr("${(prefs.fontScale * 100).toInt()}%")}")
                 Slider(
                     value = prefs.fontScale.takeIf { it.isFinite() }?.coerceIn(0.85f, 1.35f) ?: 1.0f,
@@ -403,7 +396,7 @@ fun SettingsScreen(
             SectionCard(
                 title = "تخصيص الصفحة الرئيسية",
                 subtitle = "إظهار وإخفاء البطاقات وترتيبها",
-                icon = Icons.Default.Tune,
+                icon = AppIcons.Tune,
                 headerAction = {
                     TextButton(onClick = settingsViewModel::resetHomeLayout) { Text("استعادة الافتراضي") }
                 }
@@ -420,13 +413,13 @@ fun SettingsScreen(
                                 onClick = { settingsViewModel.moveHomeCard(card, moveUp = true) },
                                 enabled = idx > 0
                             ) {
-                                Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك للأعلى")
+                                Icon(AppIcons.ArrowUpward, contentDescription = "تحريك للأعلى")
                             }
                             IconButton(
                                 onClick = { settingsViewModel.moveHomeCard(card, moveUp = false) },
                                 enabled = idx < prefs.homeCardOrder.lastIndex
                             ) {
-                                Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك للأسفل")
+                                Icon(AppIcons.ArrowDownward, contentDescription = "تحريك للأسفل")
                             }
                             Switch(
                                 checked = isVisible,
@@ -442,7 +435,7 @@ fun SettingsScreen(
             SectionCard(
                 title = "ذكاء الحافظة والروابط (Clipboard Intelligence)",
                 subtitle = "يعمل عند فتح التطبيق أو العودة إليه دون مراقبة سرية في الخلفية",
-                icon = Icons.Default.ContentPaste
+                icon = AppIcons.ContentPaste
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -491,7 +484,7 @@ fun SettingsScreen(
             SectionCard(
                 title = "جدولة التنزيلات والشبكة (Download Scheduler)",
                 subtitle = "التحكم في Wi-Fi والبيانات والتنفيذ المتزامن وإعادة المحاولة",
-                icon = Icons.Default.Schedule
+                icon = AppIcons.Schedule
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -582,7 +575,7 @@ fun SettingsScreen(
             SectionCard(
                 title = "الخصوصية والتحديثات والتشخيص",
                 subtitle = "شفافية كاملة حول البيانات المحلية والصلاحيات وسجل العمليات",
-                icon = Icons.Default.Security
+                icon = AppIcons.Security
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

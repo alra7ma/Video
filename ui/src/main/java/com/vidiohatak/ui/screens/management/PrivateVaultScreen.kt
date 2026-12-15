@@ -20,12 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Fingerprint
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -135,7 +131,7 @@ fun PrivateVaultScreen(
                             },
                             modifier = Modifier.testTag("vault_pin_submit_button")
                         ) {
-                            Icon(Icons.Default.LockOpen, contentDescription = null)
+                            Icon(AppIcons.LockOpen, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
                             Text(if (!status.isPinConfigured) "حفظ الرمز وفتح الخزنة" else "فتح الخزنة")
                         }
@@ -144,7 +140,7 @@ fun PrivateVaultScreen(
                                 onClick = { viewModel.unlockVaultWithBiometric(activity) },
                                 modifier = Modifier.testTag("vault_biometric_button")
                             ) {
-                                Icon(Icons.Default.Fingerprint, contentDescription = null)
+                                Icon(AppIcons.Fingerprint, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
                                 Text("فتح بالبصمة")
                             }
@@ -157,7 +153,7 @@ fun PrivateVaultScreen(
                 SectionCard(
                     title = "الخزنة مفتوحة الآن",
                     subtitle = "إجمالي العناصر: ${Formatters.wrapLtr(status.entriesCount.toString())} • الحجم المشفر: ${Formatters.formatBytes(status.totalEncryptedBytes)}",
-                    icon = Icons.Default.LockOpen,
+                    icon = AppIcons.LockOpen,
                     headerAction = {
                         OutlinedButton(
                             onClick = viewModel::lockVaultNow,
@@ -199,7 +195,7 @@ fun PrivateVaultScreen(
             item {
                 SectionCard(
                     title = "إعدادات الأمان والخصوصية",
-                    icon = Icons.Default.VisibilityOff
+                    icon = AppIcons.VisibilityOff
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -269,12 +265,12 @@ fun PrivateVaultScreen(
                         subtitle = "${item.originalMediaType.name} • حجم مشفر: ${Formatters.formatBytes(item.encryptedSizeBytes)}",
                         headerAction = {
                             IconButton(onClick = { viewModel.deleteVaultEntry(item.id) }) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف من الخزنة")
+                                Icon(AppIcons.DeleteOutline, contentDescription = "حذف من الخزنة")
                             }
                         }
                     ) {
                         OutlinedButton(onClick = { viewModel.exportVaultEntryOut(item.id, item.originalName) }) {
-                            Icon(Icons.Default.Download, contentDescription = null)
+                            Icon(AppIcons.Download, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
                             Text("فك التشفير وإخراج للمصدر")
                         }

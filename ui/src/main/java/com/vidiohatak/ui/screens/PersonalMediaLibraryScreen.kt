@@ -29,15 +29,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ViewList
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -204,7 +197,7 @@ fun PersonalMediaLibraryScreen(
                     modifier = Modifier.weight(1f).testTag("library_search_input")
                 )
                 IconButton(onClick = { showFilterDialog = true }, modifier = Modifier.testTag("library_filters_button")) {
-                    Icon(Icons.Default.FilterList, contentDescription = "الفلاتر والترتيب")
+                    Icon(AppIcons.FilterList, contentDescription = "الفلاتر والترتيب")
                 }
                 IconButton(
                     onClick = {
@@ -215,7 +208,7 @@ fun PersonalMediaLibraryScreen(
                     modifier = Modifier.testTag("library_view_mode_toggle")
                 ) {
                     Icon(
-                        imageVector = if (viewMode == LibraryViewMode.GRID) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
+                        imageVector = if (viewMode == LibraryViewMode.GRID) AppIcons.ViewList else AppIcons.GridView,
                         contentDescription = viewMode.labelAr
                     )
                 }
@@ -227,7 +220,7 @@ fun PersonalMediaLibraryScreen(
                     onClick = { safTreePicker.launch(null) },
                     modifier = Modifier.testTag("library_link_folder_button")
                 ) {
-                    Icon(Icons.Default.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.CreateNewFolder, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("ربط مجلد")
                 }
@@ -235,7 +228,7 @@ fun PersonalMediaLibraryScreen(
                     onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                     modifier = Modifier.testTag("library_photo_picker_button")
                 ) {
-                    Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("المعرض")
                 }
@@ -243,7 +236,7 @@ fun PersonalMediaLibraryScreen(
                     onClick = { safDocPicker.launch(arrayOf("video/*", "audio/*", "image/*", "text/plain")) },
                     modifier = Modifier.testTag("library_saf_picker_button")
                 ) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("ملف SAF")
                 }
@@ -258,7 +251,7 @@ fun PersonalMediaLibraryScreen(
                             }
                         }
                     ) {
-                        Icon(Icons.Default.Compare, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Compare, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                     Spacer(Modifier.width(6.dp))
                     Text("كشف التكرار")
@@ -443,7 +436,7 @@ fun PersonalMediaLibraryScreen(
                         if (filtered.isEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }) {
                                 EmptyStatePanel(
-                                    icon = Icons.Default.FileOpen,
+                                    icon = AppIcons.FileOpen,
                                     title = "لا توجد ملفات مطابقة",
                                     message = "نزّل ملفات جديدة أو اربط مجلداً من الهاتف أو أضف ملفات من المعرض وSAF."
                                 )
@@ -477,7 +470,7 @@ fun PersonalMediaLibraryScreen(
                         if (filtered.isEmpty()) {
                             item {
                                 EmptyStatePanel(
-                                    icon = Icons.Default.FileOpen,
+                                    icon = AppIcons.FileOpen,
                                     title = "لا توجد ملفات مطابقة",
                                     message = "نزّل ملفات جديدة أو اربط مجلداً من الهاتف أو عدّل فلاتر البحث."
                                 )

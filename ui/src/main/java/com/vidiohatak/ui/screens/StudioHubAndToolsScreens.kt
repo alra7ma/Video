@@ -26,35 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ScreenShare
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Backup
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.DeveloperBoard
-import androidx.compose.material.icons.filled.FolderCopy
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PhotoFilter
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -108,7 +86,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "ai",
         category = StudioCategory.AI,
-        icon = Icons.Default.AutoAwesome,
+        icon = AppIcons.AutoAwesome,
         title = "المساعد الذكي (وضع التفكير العميق)",
         subtitle = "تحليل عميق وتخطيط مونتاج وكتابة نصوص وترجمات عبر Gemini",
         tag = "tool_ai_card"
@@ -116,7 +94,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "aicreator",
         category = StudioCategory.AI,
-        icon = Icons.Default.AutoAwesome,
+        icon = AppIcons.AutoAwesome,
         title = "صناعة الفيديو الذكي والمونتاج التلقائي (AI Creator)",
         subtitle = "منشئ تلقائي، المخرج الذكي، Beat Sync، فيديوهات قصيرة 9:16، وثائقي وإعلانات",
         tag = "tool_ai_creator_card"
@@ -124,7 +102,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "speechintelligence",
         category = StudioCategory.AI,
-        icon = Icons.Default.Translate,
+        icon = AppIcons.Translate,
         title = "استوديو التفريغ والترجمة والدبلجة والبحث الذكي",
         subtitle = "تفريغ الكلام، بحث بالكلام وOCR، تلخيص، اسأل عن الفيديو، ترجمة ودبلجة",
         tag = "tool_speech_intelligence_card"
@@ -132,7 +110,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "multitrack",
         category = StudioCategory.VIDEO,
-        icon = Icons.Default.Layers,
+        icon = AppIcons.Layers,
         title = "المحرر الاحترافي متعدد المسارات (Multi-Track)",
         subtitle = "9 مسارات مستقلة، Keyframes و6 منحنيات، Motion Graphics، Color Master وHDR",
         tag = "tool_multitrack_card"
@@ -140,7 +118,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "video",
         category = StudioCategory.VIDEO,
-        icon = Icons.Default.ContentCut,
+        icon = AppIcons.ContentCut,
         title = "استوديو تحرير الفيديو (ULTRA MEDIA STUDIO)",
         subtitle = "قص متعدد، تقسيم، دمج، 10 انتقالات، سرعة ومنحنيات، عكس، مؤثرات وعلامة مائية",
         tag = "tool_video_card"
@@ -148,7 +126,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "visuallab",
         category = StudioCategory.VIDEO,
-        icon = Icons.Default.AutoFixHigh,
+        icon = AppIcons.AutoFixHigh,
         title = "مختبر تحسين الفيديو وLUTs (Enhancement Lab)",
         subtitle = "تثبيت الاهتزاز، تقليل التشويش، معالجة الضغط، توازن الأبيض، LUTs .cube ورفع الدقة",
         tag = "tool_visual_lab_card"
@@ -156,7 +134,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "visualisolation",
         category = StudioCategory.VIDEO,
-        icon = Icons.Default.Layers,
+        icon = AppIcons.Layers,
         title = "العزل البصري وكروما (AI Visual Isolation)",
         subtitle = "إزالة وتغيير وتمويه الخلفية، Green Screen، فرشاة القناع اليدوي، ونماذج ONNX",
         tag = "tool_visual_isolation_card"
@@ -164,7 +142,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "motionprivacy",
         category = StudioCategory.VIDEO,
-        icon = Icons.Default.VisibilityOff,
+        icon = AppIcons.VisibilityOff,
         title = "التتبع الذكي والخصوصية البصرية",
         subtitle = "تتبع الأهداف والشعارات وتصحيح المسار، وطمس الوجوه واللوحات وأرقام الهواتف",
         tag = "tool_motion_privacy_card"
@@ -172,7 +150,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "audio",
         category = StudioCategory.AUDIO,
-        icon = Icons.Default.GraphicEq,
+        icon = AppIcons.GraphicEq,
         title = "استوديو الصوت الاحترافي (Audio Studio)",
         subtitle = "استخراج من الفيديو، تحويل M4A/MP3/WAV/AAC/FLAC، +26 مؤثراً، مسجل، ماسترنج وTTS",
         tag = "tool_audio_card"
@@ -180,7 +158,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "audioseparation",
         category = StudioCategory.AUDIO,
-        icon = Icons.Default.AutoAwesome,
+        icon = AppIcons.AutoAwesome,
         title = "فصل الغناء والذكاء الصوتي (AI Separation)",
         subtitle = "فصل الغناء والآلات عبر نماذج ONNX، مازج المسارات، وتحليل BPM والصمت والتكرار",
         tag = "tool_audio_separation_card"
@@ -188,7 +166,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "subtitle",
         category = StudioCategory.AUDIO,
-        icon = Icons.Default.Subtitles,
+        icon = AppIcons.Subtitles,
         title = "محرر الترجمات (SRT / VTT)",
         subtitle = "استيراد وتعديل النصوص وضبط الإزاحة الزمنية وتصدير ملفات SRT وVTT",
         tag = "tool_subtitle_card"
@@ -196,7 +174,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "procamera",
         category = StudioCategory.PHOTO_CAMERA,
-        icon = Icons.Default.CameraAlt,
+        icon = AppIcons.CameraAlt,
         title = "الكاميرا الاحترافية، الملقن، وتعدد الكاميرات",
         subtitle = "تصوير فيديو/صور بإعدادات الجهاز الفعلية، Teleprompter، مزامنة وتركيب الكاميرات",
         tag = "tool_pro_camera_card"
@@ -204,7 +182,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "screenrecorder",
         category = StudioCategory.PHOTO_CAMERA,
-        icon = Icons.AutoMirrored.Filled.ScreenShare,
+        icon = AppIcons.ScreenShare,
         title = "مسجل الشاشة الرسمي (Screen Recorder)",
         subtitle = "تسجيل الشاشة مع الميكروفون أو الصوت الداخلي للنظام (Android 10+) وإرساله للمحرر",
         tag = "tool_screen_recorder_card"
@@ -212,7 +190,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "privacycleaner",
         category = StudioCategory.PHOTO_CAMERA,
-        icon = Icons.Default.PrivacyTip,
+        icon = AppIcons.PrivacyTip,
         title = "منظف الخصوصية الذكي (EXIF + التمويه والتتبع)",
         subtitle = "حذف GPS وEXIF، رصد وتمويه الوجوه واللوحات والأرقام مع معاينة فورية",
         tag = "tool_privacy_cleaner_card"
@@ -220,7 +198,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "photo",
         category = StudioCategory.PHOTO_CAMERA,
-        icon = Icons.Default.PhotoFilter,
+        icon = AppIcons.PhotoFilter,
         title = "استوديو الصور المتقدم",
         subtitle = "قص، تدوير، قلب، تحسين وتلوين، إزالة وتغيير الخلفية، كولاج، أغلفة وذكاء اصطناعي",
         tag = "tool_photo_card"
@@ -228,7 +206,7 @@ private val STUDIO_TOOLS = listOf(
     StudioToolSpec(
         key = "phototovideo",
         category = StudioCategory.PHOTO_CAMERA,
-        icon = Icons.Default.PlayCircle,
+        icon = AppIcons.PlayCircle,
         title = "إنشاء فيديو من الصور (Photo to Video)",
         subtitle = "تحويل الصور إلى فيديو احترافي مع Ken Burns، انتقالات، 9 قوالب وموسيقى حتى 4K",
         tag = "tool_photo_to_video_card"
@@ -250,9 +228,9 @@ private val MANAGEMENT_GROUPS = listOf(
     ManagementGroupSpec(
         title = "المشاريع والتخزين",
         items = listOf(
-            ManagementTileSpec("projects", Icons.Default.FolderCopy, "مشاريعي والإصدارات"),
-            ManagementTileSpec("smartstorage", Icons.Default.SdStorage, "التخزين الذكي"),
-            ManagementTileSpec("duplicates", Icons.Default.Compare, "ذكاء التكرار"),
+            ManagementTileSpec("projects", AppIcons.FolderCopy, "مشاريعي والإصدارات"),
+            ManagementTileSpec("smartstorage", AppIcons.SdStorage, "التخزين الذكي"),
+            ManagementTileSpec("duplicates", AppIcons.Compare, "ذكاء التكرار"),
             ManagementTileSpec("recovery", Icons.Default.Build, "استعادة الوسائط")
         )
     ),
@@ -260,27 +238,27 @@ private val MANAGEMENT_GROUPS = listOf(
         title = "الأمان والخصوصية",
         items = listOf(
             ManagementTileSpec("vault", Icons.Default.Lock, "الخزنة الخاصة"),
-            ManagementTileSpec("backup", Icons.Default.Backup, "النسخ الاحتياطي"),
-            ManagementTileSpec("privacy", Icons.Default.PrivacyTip, "الخصوصية والأمان")
+            ManagementTileSpec("backup", AppIcons.Backup, "النسخ الاحتياطي"),
+            ManagementTileSpec("privacy", AppIcons.PrivacyTip, "الخصوصية والأمان")
         )
     ),
     ManagementGroupSpec(
         title = "الأتمتة والمشاركة والذكاء",
         items = listOf(
-            ManagementTileSpec("voiceassistant", Icons.Default.Mic, "الأوامر الصوتية"),
-            ManagementTileSpec("recipes", Icons.Default.AutoAwesome, "وصفات سير العمل"),
-            ManagementTileSpec("automation", Icons.Default.Schedule, "الأتمتة"),
-            ManagementTileSpec("sharing", Icons.Default.WifiTethering, "النقل المحلي والبث")
+            ManagementTileSpec("voiceassistant", AppIcons.Mic, "الأوامر الصوتية"),
+            ManagementTileSpec("recipes", AppIcons.AutoAwesome, "وصفات سير العمل"),
+            ManagementTileSpec("automation", AppIcons.Schedule, "الأتمتة"),
+            ManagementTileSpec("sharing", AppIcons.WifiTethering, "النقل المحلي والبث")
         )
     ),
     ManagementGroupSpec(
         title = "النظام والتقارير",
         items = listOf(
-            ManagementTileSpec("stats", Icons.Default.Analytics, "الإحصاءات"),
-            ManagementTileSpec("operationlog", Icons.Default.Schedule, "سجل العمليات"),
-            ManagementTileSpec("capabilities", Icons.Default.DeveloperBoard, "القدرات والإضافات"),
+            ManagementTileSpec("stats", AppIcons.Analytics, "الإحصاءات"),
+            ManagementTileSpec("operationlog", AppIcons.Schedule, "سجل العمليات"),
+            ManagementTileSpec("capabilities", AppIcons.DeveloperBoard, "القدرات والإضافات"),
             ManagementTileSpec("notifications", Icons.Default.Notifications, "الإشعارات"),
-            ManagementTileSpec("updates", Icons.Default.SystemUpdate, "التحديثات"),
+            ManagementTileSpec("updates", AppIcons.SystemUpdate, "التحديثات"),
             ManagementTileSpec("settings", Icons.Default.Settings, "المظهر والإعدادات")
         )
     )
@@ -403,7 +381,7 @@ fun StudioHubScreen(
                     SectionCard(
                         title = if (selectedCategory == StudioCategory.ALL) "أدوات الإنتاج والمعالجة" else selectedCategory.label,
                         subtitle = "${filteredTools.size} أداة جاهزة للتشغيل",
-                        icon = Icons.Default.AutoFixHigh
+                        icon = AppIcons.AutoFixHigh
                     ) {
                         if (filteredTools.isEmpty()) {
                             EmptyStatePanel(
@@ -433,7 +411,7 @@ fun StudioHubScreen(
                     SectionCard(
                         title = "الإدارة والتخزين والحماية والاتصال",
                         subtitle = "ملفاتك، المشاريع، الخزنة، والنسخ الاحتياطي",
-                        icon = Icons.Default.FolderCopy
+                        icon = AppIcons.FolderCopy
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             MANAGEMENT_GROUPS.forEach { group ->

@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AudioFile
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -270,7 +267,7 @@ fun MusicAndSyncPanel(project: SlideshowProjectState, viewModel: PhotoStudioView
                     onClick = { musicPicker.launch(arrayOf("audio/*")) },
                     modifier = Modifier.testTag("pick_slideshow_music_button")
                 ) {
-                    Icon(Icons.Default.AudioFile, contentDescription = null)
+                    Icon(AppIcons.AudioFile, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(if (project.music.uri == null) "اختيار ملف صوتي (MP3/M4A/WAV)" else "تغيير الموسيقى")
                 }
@@ -320,7 +317,7 @@ fun MusicAndSyncPanel(project: SlideshowProjectState, viewModel: PhotoStudioView
                 }
 
                 FilledTonalButton(onClick = { viewModel.syncPhotoDurationsToMusic(true) }) {
-                    Icon(Icons.Default.Sync, contentDescription = null)
+                    Icon(AppIcons.Sync, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text("توزيع الصور على مدة الصوت الآن")
                 }
@@ -396,7 +393,7 @@ fun VoiceoverMultiTrackPanel(
                     },
                     modifier = Modifier.testTag("record_slideshow_voiceover_button")
                 ) {
-                    Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null)
+                    Icon(if (isRecording) AppIcons.Stop else AppIcons.Mic, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(if (isRecording) "إيقاف وحفظ التعليق" else "تسجيل تعليق صوتي")
                 }

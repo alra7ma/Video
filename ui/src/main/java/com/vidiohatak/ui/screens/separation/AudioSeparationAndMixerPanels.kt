@@ -15,20 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.GraphicEq
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -110,7 +99,7 @@ fun AudioSeparationAndMixerPanel(
                     onClick = onOpenModelsTab,
                     modifier = Modifier.fillMaxWidth().testTag("sep_go_to_models_button")
                 ) {
-                    Icon(Icons.Default.Memory, contentDescription = null)
+                    Icon(AppIcons.Memory, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("إدارة وتنزيل نماذج الفصل الحقيقية")
                 }
@@ -120,7 +109,7 @@ fun AudioSeparationAndMixerPanel(
     }
 
     // Active Model Summary + Supported Stems Disclosure
-    SectionCard(title = "المحرك العصبي النشط والعملية المطلوبة", icon = Icons.Default.AutoAwesome) {
+    SectionCard(title = "المحرك العصبي النشط والعملية المطلوبة", icon = AppIcons.AutoAwesome) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (!useExternal && activeModel != null) {
                 Text(
@@ -219,7 +208,7 @@ fun AudioSeparationAndMixerPanel(
                 modifier = Modifier.fillMaxWidth().testTag("sep_execute_button")
             ) {
                 Icon(
-                    if (useExternal) Icons.Default.Cloud else Icons.Default.GraphicEq,
+                    if (useExternal) AppIcons.Cloud else AppIcons.GraphicEq,
                     contentDescription = null
                 )
                 Spacer(Modifier.width(8.dp))
@@ -230,7 +219,7 @@ fun AudioSeparationAndMixerPanel(
 
     // Stem Mixer (#5)
     if (stems.isNotEmpty()) {
-        SectionCard(title = "المازج الاحترافي (Stem Mixer)", icon = Icons.Default.Tune) {
+        SectionCard(title = "المازج الاحترافي (Stem Mixer)", icon = AppIcons.Tune) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Playback Transport for Mix / Stem preview
                 Surface(
@@ -250,7 +239,7 @@ fun AudioSeparationAndMixerPanel(
                             }
                             if (isPlaying) {
                                 FilledTonalButton(onClick = viewModel::stopPreviewPlayback) {
-                                    Icon(Icons.Default.Stop, contentDescription = "إيقاف", modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Stop, contentDescription = "إيقاف", modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("إيقاف")
                                 }
@@ -311,7 +300,7 @@ fun AudioSeparationAndMixerPanel(
                         enabled = !isBusy,
                         modifier = Modifier.weight(1f).testTag("sep_export_mix_button")
                     ) {
-                        Icon(Icons.Default.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("دمج وحفظ المزيج")
                     }
@@ -320,7 +309,7 @@ fun AudioSeparationAndMixerPanel(
                         enabled = !isBusy,
                         modifier = Modifier.weight(1f).testTag("sep_export_batch_button")
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تصدير دفعة (${stems.size})")
                     }
@@ -348,7 +337,7 @@ private fun StemMixerTrackRow(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.LibraryMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.LibraryMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(track.stemType.labelAr, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -362,7 +351,7 @@ private fun StemMixerTrackRow(
                     Icon(Icons.Default.PlayArrow, contentDescription = "الاستماع لمسار ${track.stemType.labelAr}")
                 }
                 IconButton(onClick = onSaveStem) {
-                    Icon(Icons.Default.Save, contentDescription = "حفظ مسار ${track.stemType.labelAr}")
+                    Icon(AppIcons.Save, contentDescription = "حفظ مسار ${track.stemType.labelAr}")
                 }
             }
 
@@ -395,7 +384,7 @@ private fun StemMixerTrackRow(
                     label = { Text(if (track.muted) "مكتوم" else "كتم") },
                     leadingIcon = {
                         Icon(
-                            if (track.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                            if (track.muted) AppIcons.VolumeOff else AppIcons.VolumeUp,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )

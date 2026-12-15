@@ -15,17 +15,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BookmarkAdd
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Loop
-import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -78,7 +71,7 @@ fun AiDubbingStudioPanel(
     onPlayExportedVideo: (String, String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "الدبلجة بالذكاء الاصطناعي (AI Dubbing Studio)", icon = Icons.Default.RecordVoiceOver) {
+        SectionCard(title = "الدبلجة بالذكاء الاصطناعي (AI Dubbing Studio)", icon = AppIcons.RecordVoiceOver) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
@@ -116,14 +109,14 @@ fun AiDubbingStudioPanel(
                 enabled = dubbingState.segments.isNotEmpty() && !isBusy,
                 modifier = Modifier.testTag("intel_dub_translate_button")
             ) {
-                Icon(Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("ترجمة النص للدبلجة")
             }
         }
 
         if (dubbingState.segments.isNotEmpty()) {
-            SectionCard(title = "4 و5. مراجعة الترجمة ومحرك النطق", icon = Icons.Default.RecordVoiceOver) {
+            SectionCard(title = "4 و5. مراجعة الترجمة ومحرك النطق", icon = AppIcons.RecordVoiceOver) {
                 DubbingTtsEngine.entries.forEach { engine ->
                     FilterChip(
                         selected = dubbingState.ttsEngine == engine,
@@ -169,7 +162,7 @@ fun AiDubbingStudioPanel(
                 }
             }
 
-            SectionCard(title = "6 و7 و8. مزامنة الصوت والمسار الأصلي وتصدير MP4", icon = Icons.Default.MovieCreation) {
+            SectionCard(title = "6 و7 و8. مزامنة الصوت والمسار الأصلي وتصدير MP4", icon = AppIcons.MovieCreation) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -200,7 +193,7 @@ fun AiDubbingStudioPanel(
                     enabled = hasVideo && !isBusy && dubbingState.segments.any { !it.ttsAudioPath.isNullOrBlank() },
                     modifier = Modifier.testTag("intel_dub_export_mp4_button")
                 ) {
-                    Icon(Icons.Default.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("مزامنة الصوت وتصدير فيديو مدبلج MP4")
                 }
@@ -228,7 +221,7 @@ fun SpeakerAndLecturePanel(
     onJumpToMoment: (Long) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "وضع المتحدثين والمحاضرات", icon = Icons.Default.School) {
+        SectionCard(title = "وضع المتحدثين والمحاضرات", icon = AppIcons.School) {
             Text(
                 text = "استخراج الكلام مع تمييز تقريبي للمتحدثين («متحدث 1 / متحدث 2» دون نسب الكلام لشخص حقيقي دون موثوقية)، وتلخيص النقاط وفصل الأسئلة والمهام وفهرس المحاضرة.",
                 style = MaterialTheme.typography.bodySmall,
@@ -241,13 +234,13 @@ fun SpeakerAndLecturePanel(
                     enabled = hasContent && !isBusy,
                     modifier = Modifier.testTag("intel_lecture_analyze_button")
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("تحليل المحاضرة والمتحدثين")
                 }
                 if (report != null) {
                     FilledTonalButton(onClick = { onExportNotes(true) }) {
-                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("تصدير Markdown")
                     }
@@ -259,7 +252,7 @@ fun SpeakerAndLecturePanel(
         }
 
         if (report != null) {
-            SectionCard(title = "نتائج تحليل المحاضرة", icon = Icons.Default.School) {
+            SectionCard(title = "نتائج تحليل المحاضرة", icon = AppIcons.School) {
                 Text(report.speakerModeDisclosure, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 if (report.topics.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
@@ -347,7 +340,7 @@ fun StudyModePanel(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (!videoUri.isNullOrBlank()) {
-            SectionCard(title = "مشغل المذاكرة التفاعلي (السرعة وتكرار A-B)", icon = Icons.Default.Loop) {
+            SectionCard(title = "مشغل المذاكرة التفاعلي (السرعة وتكرار A-B)", icon = AppIcons.Loop) {
                 VidiohatakMediaPlayer(
                     mediaUri = videoUri,
                     title = videoTitle,
@@ -379,7 +372,7 @@ fun StudyModePanel(
             }
         }
 
-        SectionCard(title = "ملاحظات مرتبطة بالزمن واقتطاع النصوص", icon = Icons.Default.BookmarkAdd) {
+        SectionCard(title = "ملاحظات مرتبطة بالزمن واقتطاع النصوص", icon = AppIcons.BookmarkAdd) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = noteInput,
@@ -408,7 +401,7 @@ fun StudyModePanel(
                     enabled = hasContent && !isBusy,
                     modifier = Modifier.testTag("study_generate_kit_button")
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("توليد أسئلة مراجعة وبطاقات")
                 }
@@ -436,7 +429,7 @@ fun StudyModePanel(
         }
 
         if (studyBundle.flashcards.isNotEmpty()) {
-            SectionCard(title = "البطاقات التعليمية (${studyBundle.flashcards.size})", icon = Icons.Default.School) {
+            SectionCard(title = "البطاقات التعليمية (${studyBundle.flashcards.size})", icon = AppIcons.School) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     studyBundle.flashcards.forEach { card ->
                         val showBack = flippedCards[card.id] == true
@@ -485,7 +478,7 @@ fun StudyModePanel(
         }
 
         if (studyBundle.quizQuestions.isNotEmpty()) {
-            SectionCard(title = "أسئلة المراجعة والاختبار", icon = Icons.Default.School) {
+            SectionCard(title = "أسئلة المراجعة والاختبار", icon = AppIcons.School) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     studyBundle.quizQuestions.forEachIndexed { qIdx, q ->
                         Text("${qIdx + 1}. ${q.question}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)

@@ -19,14 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AudioFile
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -107,7 +102,7 @@ fun SmartMediaAnalyzerSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.HighQuality, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(AppIcons.HighQuality, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -226,7 +221,7 @@ fun SmartMediaAnalyzerSheet(
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                            Icon(AppIcons.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                             Spacer(Modifier.width(6.dp))
                             Text("التنزيل المباشر غير متاح", fontWeight = FontWeight.Bold)
                         }
@@ -243,7 +238,7 @@ fun SmartMediaAnalyzerSheet(
                                     }
                                 }
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("فتح في المنصة الرسمية")
                             }
@@ -301,7 +296,7 @@ fun SmartMediaAnalyzerSheet(
                             )
                             Spacer(Modifier.width(6.dp))
                             Icon(
-                                if (option.hasVideo) Icons.Default.Movie else Icons.Default.AudioFile,
+                                if (option.hasVideo) AppIcons.Movie else AppIcons.AudioFile,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -375,7 +370,7 @@ fun SmartMediaAnalyzerSheet(
                 if (isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(

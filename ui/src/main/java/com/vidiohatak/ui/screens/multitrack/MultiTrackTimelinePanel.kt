@@ -24,18 +24,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ContentCut
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -113,7 +106,7 @@ fun MultiTrackTimelinePanel(
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // Timeline Zoom & Quick Editing Toolbar
-        SectionCard(title = "شريط أدوات الخط الزمني (9 مسارات)", icon = Icons.Default.ContentCut) {
+        SectionCard(title = "شريط أدوات الخط الزمني (9 مسارات)", icon = AppIcons.ContentCut) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -123,7 +116,7 @@ fun MultiTrackTimelinePanel(
                     onClick = { onZoomChange(pxPerSec - 14f) },
                     modifier = Modifier.testTag("timeline_zoom_out")
                 ) {
-                    Icon(Icons.Default.ZoomOut, contentDescription = "تصغير الخط الزمني")
+                    Icon(AppIcons.ZoomOut, contentDescription = "تصغير الخط الزمني")
                 }
                 Slider(
                     value = SliderSafety.safeSliderValue(pxPerSec, 18f..220f),
@@ -135,7 +128,7 @@ fun MultiTrackTimelinePanel(
                     onClick = { onZoomChange(pxPerSec + 14f) },
                     modifier = Modifier.testTag("timeline_zoom_in")
                 ) {
-                    Icon(Icons.Default.ZoomIn, contentDescription = "تكبير الخط الزمني")
+                    Icon(AppIcons.ZoomIn, contentDescription = "تكبير الخط الزمني")
                 }
                 Text(
                     text = Formatters.wrapLtr("${pxPerSec.roundToInt()}px/s"),
@@ -161,7 +154,7 @@ fun MultiTrackTimelinePanel(
                         onClick = onSplitSelectedClip,
                         modifier = Modifier.testTag("timeline_split_button")
                     ) {
-                        Icon(Icons.Default.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.ContentCut, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تقسيم عند المؤشر")
                     }
@@ -393,7 +386,7 @@ private fun TrackHeaderRow(
             }
             IconButton(onClick = onToggleLock, modifier = Modifier.size(22.dp)) {
                 Icon(
-                    imageVector = if (track.isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
+                    imageVector = if (track.isLocked) Icons.Default.Lock else AppIcons.LockOpen,
                     contentDescription = "قفل المسار",
                     tint = if (track.isLocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp)
@@ -402,7 +395,7 @@ private fun TrackHeaderRow(
             if (track.kind.isVisualCapable) {
                 IconButton(onClick = onToggleVisible, modifier = Modifier.size(22.dp)) {
                     Icon(
-                        imageVector = if (track.isVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        imageVector = if (track.isVisible) AppIcons.Visibility else AppIcons.VisibilityOff,
                         contentDescription = "إظهار/إخفاء",
                         modifier = Modifier.size(14.dp)
                     )
@@ -411,7 +404,7 @@ private fun TrackHeaderRow(
             if (track.kind.isAudioCapable) {
                 IconButton(onClick = onToggleMute, modifier = Modifier.size(22.dp)) {
                     Icon(
-                        imageVector = if (track.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                        imageVector = if (track.isMuted) AppIcons.VolumeOff else AppIcons.VolumeUp,
                         contentDescription = "كتم الصوت",
                         tint = if (track.isMuted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp)

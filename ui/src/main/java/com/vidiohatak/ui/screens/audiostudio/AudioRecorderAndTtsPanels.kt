@@ -20,14 +20,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DownloadDone
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MovieCreation
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -165,7 +160,7 @@ fun ProRecorderPanel(
                         enabled = !isBusy,
                         modifier = Modifier.weight(1f).testTag("pro_rec_start_button")
                     ) {
-                        Icon(Icons.Default.Mic, contentDescription = null)
+                        Icon(AppIcons.Mic, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.pro_rec_start))
                     }
@@ -178,7 +173,7 @@ fun ProRecorderPanel(
                         enabled = !isBusy,
                         modifier = Modifier.weight(1f).testTag("pro_rec_pause_resume_button")
                     ) {
-                        Icon(if (status == ProRecorderStatus.RECORDING) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null)
+                        Icon(if (status == ProRecorderStatus.RECORDING) AppIcons.Pause else Icons.Default.PlayArrow, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text(if (status == ProRecorderStatus.RECORDING) stringResource(R.string.pro_rec_pause) else stringResource(R.string.pro_rec_resume))
                     }
@@ -187,7 +182,7 @@ fun ProRecorderPanel(
                         enabled = !isBusy,
                         modifier = Modifier.weight(1f).testTag("pro_rec_stop_save_button")
                     ) {
-                        Icon(Icons.Default.Stop, contentDescription = null)
+                        Icon(AppIcons.Stop, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.pro_rec_stop_save))
                     }
@@ -248,7 +243,7 @@ fun ProRecorderPanel(
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     modifier = Modifier.testTag("insert_recording_video_button")
                                 ) {
-                                    Icon(Icons.Default.MovieCreation, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.MovieCreation, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("إدراج في مشروع فيديو")
                                 }
@@ -327,7 +322,7 @@ fun TextToSpeechPanel(viewModel: AudioStudioViewModel) {
                     onClick = { viewModel.speakTtsPreview(textInput, selectedVoiceName, rate, pitch) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("استماع")
                 }
@@ -335,7 +330,7 @@ fun TextToSpeechPanel(viewModel: AudioStudioViewModel) {
                     onClick = { viewModel.stopTtsPreview() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("إيقاف")
                 }
@@ -346,7 +341,7 @@ fun TextToSpeechPanel(viewModel: AudioStudioViewModel) {
                 onClick = { viewModel.saveTtsAsAudioFile(textInput, selectedVoiceName, rate, pitch, format) },
                 modifier = Modifier.fillMaxWidth().testTag("tts_save_audio_button")
             ) {
-                Icon(Icons.Default.DownloadDone, contentDescription = null)
+                Icon(AppIcons.DownloadDone, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("تحويل وحفظ كملف صوتي (${format.extension.uppercase()})")
             }

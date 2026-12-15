@@ -21,15 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -81,11 +74,11 @@ fun BeatSyncPanel(
     val secondary = MaterialTheme.colorScheme.secondary
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "مزامنة الموسيقى والإيقاع (Beat Sync)", icon = Icons.Default.GraphicEq) {
+        SectionCard(title = "مزامنة الموسيقى والإيقاع (Beat Sync)", icon = AppIcons.GraphicEq) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onPickMusicForBeat, modifier = Modifier.testTag("beat_sync_pick_audio")) {
-                        Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.MusicNote, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(analysis.audioTitle.ifBlank { "اختيار موسيقى وتحليل BPM" })
                     }
@@ -183,7 +176,7 @@ fun ShortVideoMakerPanel(
     val selected = candidates.firstOrNull { it.id == selectedShortId } ?: candidates.firstOrNull()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "صانع الفيديوهات القصيرة (9:16 + Auto Reframe)", icon = Icons.Default.ContentCut) {
+        SectionCard(title = "صانع الفيديوهات القصيرة (9:16 + Auto Reframe)", icon = AppIcons.ContentCut) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onPickVideos) {
@@ -207,7 +200,7 @@ fun ShortVideoMakerPanel(
         }
 
         if (selected != null) {
-            SectionCard(title = "تحديد موضع التركيز يدوياً أو تلقائياً (ROI)", icon = Icons.Default.CenterFocusStrong) {
+            SectionCard(title = "تحديد موضع التركيز يدوياً أو تلقائياً (ROI)", icon = AppIcons.CenterFocusStrong) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         "انقر على الإطار لتحديد نقطة التركيز التي تبقى في منتصف فيديو 9:16، أو استخدم Auto Reframe:",
@@ -246,7 +239,7 @@ fun ShortVideoMakerPanel(
 
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(onClick = { viewModel.applyAutoReframeSelectedShort() }) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Auto Reframe تلقائي")
                         }
@@ -326,7 +319,7 @@ fun DocumentaryMakerPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "صانع الأفلام الوثائقية (Documentary Maker)", icon = Icons.AutoMirrored.Filled.MenuBook) {
+        SectionCard(title = "صانع الأفلام الوثائقية (Documentary Maker)", icon = AppIcons.MenuBook) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     "اجمع موادك وقسّم المشروع إلى فصول مع تعليق صوتي وموسيقى مرخصة. يعتمد تقسيم الفصول الذكي حصراً على ملاحظاتك دون اختلاق وقائع تاريخية.",
@@ -377,7 +370,7 @@ fun DocumentaryMakerPanel(
                         Text(config.voiceoverAsset?.title ?: "ملف تعليق")
                     }
                     FilledTonalButton(onClick = onRequestMicVoiceover) {
-                        Icon(if (isRecordingVoiceover) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(if (isRecordingVoiceover) AppIcons.Stop else AppIcons.Mic, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(if (isRecordingVoiceover) "إيقاف التسجيل" else "تسجيل تعليق")
                     }

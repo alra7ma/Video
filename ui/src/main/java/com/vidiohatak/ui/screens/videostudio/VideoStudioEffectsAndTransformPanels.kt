@@ -11,12 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.RotateRight
-import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.Flip
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.RestartAlt
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -213,7 +208,7 @@ fun SpeedAndReversePanel(
                         onClick = { onInsertFreezeFrame(freezePosMs.roundToLong(), 2000L) },
                         modifier = Modifier.weight(1f).testTag("studio_freeze_frame_btn")
                     ) {
-                        Icon(Icons.Default.AcUnit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.AcUnit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تجميد إطار (2ث)")
                     }
@@ -221,7 +216,7 @@ fun SpeedAndReversePanel(
                         onClick = onReverseClip,
                         modifier = Modifier.weight(1f).testTag("studio_reverse_video_btn")
                     ) {
-                        Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("عكس المقطع")
                     }
@@ -245,14 +240,14 @@ fun TransformAndAspectPanel(
                     FilledTonalButton(onClick = {
                         onUpdateTransform { it.copy(rotationDegrees = (it.rotationDegrees + 90f) % 360f) }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تدوير ${Formatters.wrapLtr("${transform.rotationDegrees.roundToInt()}°")}")
                     }
                     FilterChip(
                         selected = transform.flipHorizontal,
                         onClick = { onUpdateTransform { it.copy(flipHorizontal = !it.flipHorizontal) } },
-                        leadingIcon = { Icon(Icons.Default.Flip, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(AppIcons.Flip, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text("قلب أفقي") }
                     )
                     FilterChip(
@@ -366,7 +361,7 @@ fun VisualEffects16Panel(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("المؤثرات البصرية الـ 16 والألوان", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 OutlinedButton(onClick = { onUpdateEffects { VideoVisualEffectsConfig() } }) {
-                    Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("إعادة ضبط")
                 }

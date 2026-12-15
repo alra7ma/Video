@@ -198,7 +198,7 @@ class VisualLabViewModel(
         refreshInstalledVisionModels()
     }
 
-    fun refreshInstalledVisionModels() {
+    private fun refreshInstalledVisionModels() {
         viewModelScope.launch(exceptionHandler) {
             val scanned = visionModelManager.scanInstalledModels()
             _installedVisionModels.value = scanned

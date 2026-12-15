@@ -22,22 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Cameraswitch
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PhotoCamera
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -116,7 +102,7 @@ fun ProCameraPanel(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (!hasCameraHardware) {
-            SectionCard(title = "الكاميرا الاحترافية", icon = Icons.Default.CameraAlt) {
+            SectionCard(title = "الكاميرا الاحترافية", icon = AppIcons.CameraAlt) {
                 Text(
                     "لا تتوفر كاميرا مادية متصلة على هذا الجهاز. يمكنك استخدام مسجل الشاشة أو استوديو تعدد الكاميرات أو منظف الخصوصية.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -127,7 +113,7 @@ fun ProCameraPanel(
         }
 
         if (!hasCameraPermission) {
-            SectionCard(title = "إذن الكاميرا والميكروفون", icon = Icons.Default.CameraAlt) {
+            SectionCard(title = "إذن الكاميرا والميكروفون", icon = AppIcons.CameraAlt) {
                 Text(
                     "للتصوير الفعلي من داخل التطبيق (فيديو وصور وتحكم يدوي)، يلزم منح إذن الكاميرا. إذن الميكروفون مطلوب فقط عند تسجيل صوت مع الفيديو.",
                     style = MaterialTheme.typography.bodyMedium
@@ -138,7 +124,7 @@ fun ProCameraPanel(
                         onClick = onRequestCameraPermissions,
                         modifier = Modifier.testTag("grant_camera_permission_button")
                     ) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = null)
+                        Icon(AppIcons.CameraAlt, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text("منح صلاحية الكاميرا")
                     }
@@ -153,7 +139,7 @@ fun ProCameraPanel(
         }
 
         // Live Camera Viewfinder
-        SectionCard(title = "المعاينة المباشرة (${settings.lens.labelAr})", icon = Icons.Default.Videocam) {
+        SectionCard(title = "المعاينة المباشرة (${settings.lens.labelAr})", icon = AppIcons.Videocam) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -254,7 +240,7 @@ fun ProCameraPanel(
                         enabled = !isRecording,
                         modifier = Modifier.testTag("switch_camera_lens_button")
                     ) {
-                        Icon(Icons.Default.Cameraswitch, contentDescription = "تبديل الكاميرا")
+                        Icon(AppIcons.Cameraswitch, contentDescription = "تبديل الكاميرا")
                         Spacer(Modifier.width(4.dp))
                         Text(if (settings.lens == CameraLensOption.BACK) "أمامية" else "خلفية")
                     }
@@ -270,9 +256,9 @@ fun ProCameraPanel(
                 ) {
                     Icon(
                         imageVector = when {
-                            isRecording -> Icons.Default.Stop
-                            settings.captureMode == CameraCaptureMode.PHOTO -> Icons.Default.PhotoCamera
-                            else -> Icons.Default.Videocam
+                            isRecording -> AppIcons.Stop
+                            settings.captureMode == CameraCaptureMode.PHOTO -> AppIcons.PhotoCamera
+                            else -> AppIcons.Videocam
                         },
                         contentDescription = null
                     )
@@ -291,7 +277,7 @@ fun ProCameraPanel(
                         onClick = { viewModel.togglePauseCameraRecording(syncTeleprompter = false) },
                         modifier = Modifier.testTag("camera_pause_resume_button")
                     ) {
-                        Icon(if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause, contentDescription = null)
+                        Icon(if (isPaused) Icons.Default.PlayArrow else AppIcons.Pause, contentDescription = null)
                         Spacer(Modifier.width(4.dp))
                         Text(if (isPaused) "استئناف" else "إيقاف مؤقت")
                     }
@@ -303,7 +289,7 @@ fun ProCameraPanel(
                         modifier = Modifier.testTag("camera_torch_button")
                     ) {
                         Icon(
-                            if (settings.torchEnabled) Icons.Default.FlashOn else Icons.Default.FlashOff,
+                            if (settings.torchEnabled) AppIcons.FlashOn else AppIcons.FlashOff,
                             contentDescription = "إضاءة الفلاش"
                         )
                     }
@@ -312,7 +298,7 @@ fun ProCameraPanel(
         }
 
         // Hardware-only Settings Panel
-        SectionCard(title = "إعدادات الجهاز الفعلية المدعومة", icon = Icons.Default.Tune) {
+        SectionCard(title = "إعدادات الجهاز الفعلية المدعومة", icon = AppIcons.Tune) {
             Text(
                 capabilities.inspectionSummaryAr.ifBlank { "يتم عرض الإعدادات المتوافقة مع مستشعر هذا الجهاز فقط." },
                 style = MaterialTheme.typography.bodySmall,
@@ -345,7 +331,7 @@ fun ProCameraPanel(
                             viewModel.updateBindingCameraSetting(null, null) { it.copy(timerSeconds = sec) }
                         },
                         leadingIcon = if (sec > 0) {
-                            { Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            { Icon(AppIcons.Timer, contentDescription = null, modifier = Modifier.size(16.dp)) }
                         } else null,
                         label = { Text(if (sec == 0) "بدون مؤقت" else Formatters.wrapLtr("${sec}s")) }
                     )
@@ -364,7 +350,7 @@ fun ProCameraPanel(
                         },
                         leadingIcon = {
                             Icon(
-                                if (settings.recordAudio && hasAudioPermission) Icons.Default.Mic else Icons.Default.MicOff,
+                                if (settings.recordAudio && hasAudioPermission) AppIcons.Mic else AppIcons.MicOff,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -473,7 +459,7 @@ fun ProCameraPanel(
                                     }
                                 }
                             },
-                            leadingIcon = { Icon(Icons.Default.CenterFocusStrong, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            leadingIcon = { Icon(AppIcons.CenterFocusStrong, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text(focus.labelAr) }
                         )
                     }
@@ -574,7 +560,7 @@ fun TeleprompterPanel(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "الملقن المتكامل فوق التصوير (Teleprompter)", icon = Icons.Default.Videocam) {
+        SectionCard(title = "الملقن المتكامل فوق التصوير (Teleprompter)", icon = AppIcons.Videocam) {
             if (!hasCameraPermission && hasCameraHardware) {
                 Button(onClick = onRequestCameraPermissions, modifier = Modifier.fillMaxWidth()) {
                     Text("منح صلاحية الكاميرا للتسجيل مع الملقن")
@@ -683,7 +669,7 @@ fun TeleprompterPanel(
                         ),
                         modifier = Modifier.testTag("teleprompter_record_button")
                     ) {
-                        Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Videocam, contentDescription = null)
+                        Icon(if (isRecording) AppIcons.Stop else AppIcons.Videocam, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text(if (isRecording) "إيقاف وحفظ" else "تسجيل فيديو مع القراءة")
                     }
@@ -691,7 +677,7 @@ fun TeleprompterPanel(
                         FilledTonalButton(
                             onClick = { viewModel.togglePauseCameraRecording(syncTeleprompter = true) }
                         ) {
-                            Icon(if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause, contentDescription = null)
+                            Icon(if (isPaused) Icons.Default.PlayArrow else AppIcons.Pause, contentDescription = null)
                             Spacer(Modifier.width(4.dp))
                             Text(if (isPaused) "استئناف التسجيل والنص" else "إيقاف مؤقت متزامن")
                         }
@@ -702,20 +688,20 @@ fun TeleprompterPanel(
                     onClick = { viewModel.setTeleprompterScrolling(!isScrolling) },
                     modifier = Modifier.testTag("teleprompter_scroll_toggle")
                 ) {
-                    Icon(if (isScrolling) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null)
+                    Icon(if (isScrolling) AppIcons.Pause else Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
                     Text(if (isScrolling) "إيقاف التمرير" else "تجربة التمرير")
                 }
 
                 OutlinedButton(onClick = { viewModel.saveTeleprompterScriptFile() }) {
-                    Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("حفظ النص TXT")
                 }
             }
         }
 
-        SectionCard(title = "إعدادات النص والتمرير", icon = Icons.Default.Tune) {
+        SectionCard(title = "إعدادات النص والتمرير", icon = AppIcons.Tune) {
             OutlinedTextField(
                 value = config.scriptText,
                 onValueChange = { txt -> viewModel.updateTeleprompterConfig { it.copy(scriptText = txt) } },
@@ -810,7 +796,7 @@ fun CapturedMediaHandoffList(
     onPlayCaptured: (String, String, Boolean) -> Unit
 ) {
     if (items.isEmpty()) return
-    SectionCard(title = "الملفات المسجّلة والملتقطة (${items.size})", icon = Icons.Default.Layers) {
+    SectionCard(title = "الملفات المسجّلة والملتقطة (${items.size})", icon = AppIcons.Layers) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items.forEach { item ->
                 ElevatedCard(

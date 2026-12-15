@@ -24,9 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Mic
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -147,7 +145,7 @@ fun VoiceCommandAndAiAssistantScreen(
             SectionCard(
                 title = "مركز الأوامر الصوتية والنصية",
                 subtitle = "لا يعمل الميكروفون في الخلفية إطلاقاً — يبدأ فقط عند ضغطك، ويعرض الأمر المفهوم لتأكيدك قبل التنفيذ",
-                icon = Icons.Default.Mic
+                icon = AppIcons.Mic
             ) {
                 OutlinedTextField(
                     value = inputText,
@@ -174,7 +172,7 @@ fun VoiceCommandAndAiAssistantScreen(
                         },
                         modifier = Modifier.testTag("voice_mic_button")
                     ) {
-                        Icon(Icons.Default.Mic, contentDescription = null)
+                        Icon(AppIcons.Mic, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("تحدث الآن (ميكروفون)")
                     }
@@ -202,7 +200,7 @@ fun VoiceCommandAndAiAssistantScreen(
                 SectionCard(
                     title = "الأمر المفهوم — بانتظار تأكيدك",
                     subtitle = if (cmd.requiresConfirmation) "إجراء حساس يتطلب موافقة صريحة" else "تأكيد قبل التنفيذ",
-                    icon = Icons.Default.AutoAwesome
+                    icon = AppIcons.AutoAwesome
                 ) {
                     Text("النص: «${cmd.rawInput}»", style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(4.dp))
@@ -232,14 +230,14 @@ fun VoiceCommandAndAiAssistantScreen(
 
         aiReply?.let { reply ->
             item {
-                SectionCard(title = "رد المساعد الذكي", icon = Icons.Default.AutoAwesome) {
+                SectionCard(title = "رد المساعد الذكي", icon = AppIcons.AutoAwesome) {
                     Text(reply, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
 
         item {
-            SectionCard(title = "أوامر سريعة مدعومة", icon = Icons.Default.AutoAwesome) {
+            SectionCard(title = "أوامر سريعة مدعومة", icon = AppIcons.AutoAwesome) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     quickExamples.forEach { sample ->
                         FilterChip(
@@ -332,7 +330,7 @@ fun WorkflowRecipesScreen(
                 headerAction = {
                     if (!recipe.isBuiltIn) {
                         IconButton(onClick = { viewModel.deleteCustomRecipe(recipe.id) }) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف الوصفة")
+                            Icon(AppIcons.DeleteOutline, contentDescription = "حذف الوصفة")
                         }
                     }
                 }

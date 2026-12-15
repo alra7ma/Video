@@ -29,19 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.RotateRight
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.Flip
-import androidx.compose.material.icons.filled.Healing
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.MovieCreation
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.TextFields
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -93,11 +81,11 @@ private enum class PhotoStudioMode(val labelAr: String) {
 }
 
 private enum class PhotoEditorTool(val labelAr: String, val icon: ImageVector) {
-    CROP_RESIZE("القص والأبعاد", Icons.Default.Crop),
-    COLOR_ENHANCE("الألوان والتحسين", Icons.Default.Palette),
-    BACKGROUND_HEAL("الخلفية والعناصر", Icons.Default.Layers),
-    TEXT_FRAME_STICKER("النصوص والشعار", Icons.Default.TextFields),
-    AI_MAGIC("الذكاء الاصطناعي", Icons.Default.AutoAwesome)
+    CROP_RESIZE("القص والأبعاد", AppIcons.Crop),
+    COLOR_ENHANCE("الألوان والتحسين", AppIcons.Palette),
+    BACKGROUND_HEAL("الخلفية والعناصر", AppIcons.Layers),
+    TEXT_FRAME_STICKER("النصوص والشعار", AppIcons.TextFields),
+    AI_MAGIC("الذكاء الاصطناعي", AppIcons.AutoAwesome)
 }
 
 @Composable
@@ -153,7 +141,7 @@ fun PhotoEditingStudioScreen(
                     onClick = { viewModel.undoPhotoEdit() },
                     enabled = state.canUndo
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "تراجع")
+                    Icon(AppIcons.Undo, contentDescription = "تراجع")
                 }
                 IconButton(
                     onClick = {
@@ -162,7 +150,7 @@ fun PhotoEditingStudioScreen(
                     },
                     modifier = Modifier.testTag("photo_to_video_shortcut_button")
                 ) {
-                    Icon(Icons.Default.MovieCreation, contentDescription = "تحويل لفيديو صور")
+                    Icon(AppIcons.MovieCreation, contentDescription = "تحويل لفيديو صور")
                 }
                 Button(
                     onClick = { viewModel.exportCurrentPhoto() },
@@ -173,7 +161,7 @@ fun PhotoEditingStudioScreen(
                     if (state.isExporting) {
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                     } else {
-                        Icon(Icons.Default.DownloadDone, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.DownloadDone, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(4.dp))
                     Text("حفظ")
@@ -195,7 +183,7 @@ fun PhotoEditingStudioScreen(
             }
         }
 
-        if (state.isRunningAi || state.isExporting) {
+        if (state.isRunningAi || state.isExporting || state.isRenderingPreview) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
         }
@@ -240,7 +228,7 @@ fun PhotoEditingStudioScreen(
                         } else {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(
-                                    Icons.Default.PhotoLibrary,
+                                    AppIcons.PhotoLibrary,
                                     contentDescription = null,
                                     modifier = Modifier.size(40.dp),
                                     tint = MaterialTheme.colorScheme.primary
@@ -258,6 +246,21 @@ fun PhotoEditingStudioScreen(
                         }
 
                         if (state.sourceUri != null) {
+                            if (state.sourceWidth > 0 && state.sourceHeight > 0) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(8.dp)
+                                ) {
+                                    Text(
+                                        text = Formatters.wrapLtr("${state.sourceWidth}×${state.sourceHeight}"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
                             FilledTonalButton(
                                 onClick = {
                                     singlePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -347,14 +350,14 @@ private fun CropAndDimensionPanel(state: PhotoEditorUiState, viewModel: PhotoStu
                 FilledTonalButton(onClick = {
                     viewModel.updatePhotoConfig { it.copy(rotationDegrees = (it.rotationDegrees + 90f) % 360f) }
                 }) {
-                    Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.RotateRight, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("تدوير ${Formatters.wrapLtr("90°")}")
                 }
                 FilledTonalButton(onClick = {
                     viewModel.updatePhotoConfig { it.copy(flipHorizontal = !it.flipHorizontal) }
                 }) {
-                    Icon(Icons.Default.Flip, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.Flip, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("قلب أفقي")
                 }
@@ -541,7 +544,7 @@ private fun BackgroundAndHealPanel(
             Text("إزالة العناصر والشوائب (تلميع موضعي)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalButton(onClick = { onToggleHealTap(!healTapMode) }) {
-                    Icon(Icons.Default.Healing, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.Healing, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(if (healTapMode) "إيقاف وضع الإزالة" else "تفعيل النقرة لإزالة عنصر")
                 }
@@ -648,7 +651,7 @@ private fun AiPhotoMagicPanel(state: PhotoEditorUiState, viewModel: PhotoStudioV
                 enabled = !state.isRunningAi && prompt.isNotBlank(),
                 modifier = Modifier.testTag("run_ai_photo_edit_button")
             ) {
-                Icon(Icons.Default.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("تنفيذ التعديل الذكي")
             }

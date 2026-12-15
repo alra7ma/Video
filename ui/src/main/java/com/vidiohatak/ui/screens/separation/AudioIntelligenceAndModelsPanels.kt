@@ -13,19 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Cancel
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -62,7 +52,7 @@ fun AudioIntelligencePanel(
     val report by viewModel.intelligenceReport.collectAsStateWithLifecycle()
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
 
-    SectionCard(title = "الذكاء الصوتي المحلي (Audio Intelligence)", icon = Icons.Default.Insights) {
+    SectionCard(title = "الذكاء الصوتي المحلي (Audio Intelligence)", icon = AppIcons.Insights) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = "تحليل إشاري ورياضي مباشر (DSP/MIR) يعمل محلياً دون إنترنت أو نموذج خارجي لاكتشاف الإيقاع والنبضات والصمت والتكرارات ونقاط القص المثالية.",
@@ -74,7 +64,7 @@ fun AudioIntelligencePanel(
                 enabled = !isBusy && !sourceUri.isNullOrBlank(),
                 modifier = Modifier.fillMaxWidth().testTag("sep_run_intelligence_button")
             ) {
-                Icon(Icons.Default.Analytics, contentDescription = null)
+                Icon(AppIcons.Analytics, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("تحليل الذكاء الصوتي الآن")
             }
@@ -82,7 +72,7 @@ fun AudioIntelligencePanel(
     }
 
     report?.let { r ->
-        SectionCard(title = "الإيقاع (BPM) والحدود الموسيقية", icon = Icons.Default.MusicNote) {
+        SectionCard(title = "الإيقاع (BPM) والحدود الموسيقية", icon = AppIcons.MusicNote) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -122,7 +112,7 @@ fun AudioIntelligencePanel(
             }
         }
 
-        SectionCard(title = "الصمت وتقسيم التسجيل (${r.splitSegments.size} أجزاء)", icon = Icons.Default.ContentCut) {
+        SectionCard(title = "الصمت وتقسيم التسجيل (${r.splitSegments.size} أجزاء)", icon = AppIcons.ContentCut) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = if (r.silenceRegions.isEmpty()) "لم يُرصد صمت طويل (أكثر من 350 مللي ثانية)."
@@ -159,7 +149,7 @@ fun AudioIntelligencePanel(
             }
         }
 
-        SectionCard(title = "المقاطع المتكررة واقتراحات القص والانتقالات", icon = Icons.Default.Repeat) {
+        SectionCard(title = "المقاطع المتكررة واقتراحات القص والانتقالات", icon = AppIcons.Repeat) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = if (r.repeatedSections.isEmpty()) "لم تُكتشف مقاطع موسيقية متكررة بتشابه طيفي ≥ 90%."
@@ -211,7 +201,7 @@ fun AudioIntelligencePanel(
                         onClick = { onOpenInAudioStudio(uri) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("تطبيق القص في استوديو الصوت")
                     }
@@ -249,7 +239,7 @@ fun ModelsAndExternalCloudPanel(
     val useExternal by viewModel.useExternalExecution.collectAsStateWithLifecycle()
 
     // 1. Hardware & Device Compatibility Card
-    SectionCard(title = "توافق الجهاز ومحرك ONNX Runtime", icon = Icons.Default.Memory) {
+    SectionCard(title = "توافق الجهاز ومحرك ONNX Runtime", icon = AppIcons.Memory) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "المعماريات: ${Formatters.wrapLtr(deviceCaps.supportedAbis.joinToString(", "))} • 64-bit: ${if (deviceCaps.is64Bit) "مدعوم" else "لا"}",
@@ -311,7 +301,7 @@ fun ModelsAndExternalCloudPanel(
                 onClick = onPickLocalOnnx,
                 modifier = Modifier.fillMaxWidth().testTag("sep_import_onnx_button")
             ) {
-                Icon(Icons.Default.FolderOpen, contentDescription = null)
+                Icon(AppIcons.FolderOpen, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("استيراد ملف نموذج (.onnx) من الجهاز وفحصه")
             }
@@ -319,7 +309,7 @@ fun ModelsAndExternalCloudPanel(
     }
 
     // 3. Official Open-Source Model Catalog with full required disclosures
-    SectionCard(title = "كتالوج النماذج الحقيقية مفتوحة المصدر", icon = Icons.Default.Download) {
+    SectionCard(title = "كتالوج النماذج الحقيقية مفتوحة المصدر", icon = AppIcons.Download) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             viewModel.catalogModels.forEach { spec ->
                 val isInstalled = installedModels.any { it.spec.id == spec.id }
@@ -348,7 +338,7 @@ fun ModelsAndExternalCloudPanel(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(downloadSizeNote, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
                                 OutlinedButton(onClick = viewModel::cancelModelDownload) {
-                                    Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("إلغاء")
                                 }
@@ -361,7 +351,7 @@ fun ModelsAndExternalCloudPanel(
                                 enabled = downloadingId == null,
                                 modifier = Modifier.fillMaxWidth().testTag("sep_download_${spec.id}")
                             ) {
-                                Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("تنزيل النموذج بموافقتي (${Formatters.wrapLtr(spec.sizeDisplay)})")
                             }
@@ -373,7 +363,7 @@ fun ModelsAndExternalCloudPanel(
     }
 
     // 4. Local Priority vs Optional External Service (#7)
-    SectionCard(title = "التشغيل المحلي والخدمة الخارجية الاختيارية", icon = Icons.Default.Cloud) {
+    SectionCard(title = "التشغيل المحلي والخدمة الخارجية الاختيارية", icon = AppIcons.Cloud) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = "الأولوية الافتراضية دائماً للتشغيل المحلي على جهازك. يمكنك ربط خادم فصل خارجي اختياري خاص بك عند الحاجة، ولن يتم رفع أي ملف إلا بعد موافقتك الصريحة على تفاصيل الرفع.",

@@ -20,15 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.FolderOpen
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -89,7 +84,7 @@ fun SmartStorageScreen(
             SectionCard(
                 title = "مساحة التخزين وتوزيع الملفات",
                 subtitle = "تحليل حقيقي لمساحة الجهاز ومجلدات التطبيق (Movies/Vidiohatak للتنزيلات) دون حذف تلقائي",
-                icon = Icons.Default.SdStorage,
+                icon = AppIcons.SdStorage,
                 headerAction = {
                     OutlinedButton(onClick = { viewModel.refreshStorageAudit() }) {
                         Icon(Icons.Default.Refresh, contentDescription = null)
@@ -107,7 +102,7 @@ fun SmartStorageScreen(
                     if (current.isLowStorageWarning) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                Icons.Default.WarningAmber,
+                                AppIcons.WarningAmber,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error
                             )
@@ -143,7 +138,7 @@ fun SmartStorageScreen(
                             enabled = current.tempFilesBytes > 0L,
                             modifier = Modifier.testTag("clean_temp_files_button")
                         ) {
-                            Icon(Icons.Default.CleaningServices, contentDescription = null)
+                            Icon(AppIcons.CleaningServices, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
                             Text("تنظيف المؤقتات يدوياً (${Formatters.formatBytes(current.tempFilesBytes)})")
                         }
@@ -160,7 +155,7 @@ fun SmartStorageScreen(
                 SectionCard(
                     title = "الحد الأدنى للمساحة قبل التنزيل",
                     subtitle = "يُمنع بدء التنزيلات الجديدة إذا انخفضت المساحة الحرة عن هذا الحد",
-                    icon = Icons.Default.WarningAmber
+                    icon = AppIcons.WarningAmber
                 ) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(200, 500, 1024, 2048).forEach { mb ->
@@ -179,7 +174,7 @@ fun SmartStorageScreen(
                     SectionCard(
                         title = "اقتراحات التنظيف الآمنة",
                         subtitle = "لا يتم حذف أي ملف تلقائياً — القرار لك دائماً",
-                        icon = Icons.Default.CleaningServices
+                        icon = AppIcons.CleaningServices
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             current.suggestions.forEach { sug ->
@@ -235,7 +230,7 @@ fun SmartStorageScreen(
             if (displayed.isEmpty()) {
                 item {
                     EmptyStatePanel(
-                        icon = Icons.Default.SdStorage,
+                        icon = AppIcons.SdStorage,
                         title = "لا توجد ملفات في هذه الفئة",
                         message = "كلما نزّلت أو صدّرت وسائط، سيظهر ترتيبها حسب الحجم والعمر هنا."
                     )
@@ -284,6 +279,21 @@ fun SmartStorageScreen(
                                         )
                                     }
                                 }
+                                if (entry.category == StorageFileCategory.VIDEO ||
+                                    entry.category == StorageFileCategory.AUDIO ||
+                                    entry.category == StorageFileCategory.IMAGE
+                                ) {
+                                    IconButton(
+                                        onClick = { viewModel.publishStorageEntryToGallery(entry.path, entry.category) }
+                                    ) {
+                                        Icon(
+                                            AppIcons.SaveAlt,
+                                            contentDescription = "حفظ في المعرض",
+                                            tint = MaterialTheme.colorScheme.secondary,
+                                            modifier = Modifier.size(19.dp)
+                                        )
+                                    }
+                                }
                                 IconButton(
                                     onClick = { viewModel.shareFileViaSystem(File(entry.path), mime) }
                                 ) {
@@ -298,7 +308,7 @@ fun SmartStorageScreen(
                                     onClick = { viewModel.deleteStorageEntry(entry.path) }
                                 ) {
                                     Icon(
-                                        Icons.Default.DeleteOutline,
+                                        AppIcons.DeleteOutline,
                                         contentDescription = "حذف",
                                         tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(20.dp)
@@ -349,7 +359,7 @@ fun MediaRecoveryScreen(
             SectionCard(
                 title = "فحص الأعطال والمشروعات المفقودة",
                 subtitle = "يكتشف الملفات المفقودة والتنزيلات غير المكتملة (.vhpart) والنسخ المحفوظة تلقائياً. تنبيه: إصلاح الملفات شديدة التلف غير مضمون ولا يتم تعديل الأصل.",
-                icon = Icons.Default.Restore,
+                icon = AppIcons.Restore,
                 headerAction = {
                     Button(
                         onClick = viewModel::scanRecoveryIssues,
@@ -368,7 +378,7 @@ fun MediaRecoveryScreen(
         if (currentReport == null || currentReport.issues.isEmpty()) {
             item {
                 EmptyStatePanel(
-                    icon = Icons.Default.Restore,
+                    icon = AppIcons.Restore,
                     title = "لا توجد ملفات مفقودة أو معطوبة",
                     message = "جميع المشروعات ومسارات الوسائط المفحوصة سليمة حالياً."
                 )
@@ -395,7 +405,7 @@ fun MediaRecoveryScreen(
                                         pendingRelinkProject = proj
                                         relinkLauncher.launch(arrayOf("video/*", "audio/*", "image/*"))
                                     }) {
-                                        Icon(Icons.Default.FolderOpen, contentDescription = null)
+                                        Icon(AppIcons.FolderOpen, contentDescription = null)
                                         Spacer(Modifier.width(6.dp))
                                         Text("إعادة ربط الملف")
                                     }

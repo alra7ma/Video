@@ -236,7 +236,7 @@ class BackupManager(
             }
 
             val ext = if (encryptWithKeystore) "vhbak" else "json"
-            val fileName = "vidiohatak_backup_${System.currentTimeMillis()}.$ext"
+            val fileName = "vidiohatak_backup_${storageManager.createReadableStamp()}.$ext"
             val bytes = finalContent.toByteArray(Charsets.UTF_8)
 
             when {

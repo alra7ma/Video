@@ -13,14 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Videocam
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -63,7 +56,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "تحسين الجودة والوضوح والضغط (محلي GPU)", icon = Icons.Default.AutoFixHigh) {
+        SectionCard(title = "تحسين الجودة والوضوح والضغط (محلي GPU)", icon = AppIcons.AutoFixHigh) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LabSliderRow(
                     label = "تقليل التشويش البصري",
@@ -116,7 +109,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "تصحيح اللون الأبيض وColor Grading", icon = Icons.Default.Tune) {
+        SectionCard(title = "تصحيح اللون الأبيض وColor Grading", icon = AppIcons.Tune) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LabSliderRow(
                     label = "توازن اللون الأبيض (حرارة)",
@@ -155,7 +148,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "Color Presets وملفات LUT (.cube)", icon = Icons.Default.ColorLens) {
+        SectionCard(title = "Color Presets وملفات LUT (.cube)", icon = AppIcons.ColorLens) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -182,7 +175,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
                         onClick = { importCubeLauncher.launch(arrayOf("*/*")) },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("استيراد .cube")
                     }
@@ -198,7 +191,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
                     onClick = { viewModel.saveCurrentAsCubeLut(customLutName) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("حفظ الإعدادات الحالية كملف .cube LUT")
                 }
@@ -206,7 +199,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
         }
 
         if (sourceIsVideo) {
-            SectionCard(title = "تثبيت الفيديو المهتز", icon = Icons.Default.Videocam) {
+            SectionCard(title = "تثبيت الفيديو المهتز", icon = AppIcons.Videocam) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LabSliderRow(
                         label = "قوة التثبيت السلس",
@@ -232,7 +225,7 @@ fun VisualLabEnhancementPanel(viewModel: VisualLabViewModel) {
                 }
             }
 
-            SectionCard(title = "Video Upscaling واستيفاء الإطارات", icon = Icons.Default.Speed) {
+            SectionCard(title = "Video Upscaling واستيفاء الإطارات", icon = AppIcons.Speed) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("رفع الدقة التقديري:", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

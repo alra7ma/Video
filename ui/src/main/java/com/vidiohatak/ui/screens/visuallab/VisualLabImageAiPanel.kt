@@ -17,14 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.CleaningServices
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
-import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -79,7 +73,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "Image AI — المعالجة المحلية الفورية", icon = Icons.Default.AutoAwesome) {
+        SectionCard(title = "Image AI — المعالجة المحلية الفورية", icon = AppIcons.AutoAwesome) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusTagChip(
                     text = "${ProcessingCapabilityTier.LOCAL_IMMEDIATE.labelAr}: يعمل دون إنترنت"
@@ -90,7 +84,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("ترميم الصور القديمة والبهتان", style = MaterialTheme.typography.bodySmall)
                     }
@@ -102,7 +96,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.HighQuality, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.HighQuality, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text("تكبير الصورة:", style = MaterialTheme.typography.bodySmall)
                     listOf(1 to "أصلي 1x", 2 to "تكبير واضح 2x").forEach { (factor, label) ->
                         FilterChip(
@@ -118,7 +112,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
                         onClick = { viewModel.setCanvasTool(VisualLabCanvasTool.HEAL_OBJECT) },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إزالة عناصر بالنقر (${healStrokes.size})")
                     }
@@ -126,7 +120,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
                         onClick = viewModel::undoHealStroke,
                         enabled = healStrokes.isNotEmpty()
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "تراجع")
+                        Icon(AppIcons.Undo, contentDescription = "تراجع")
                     }
                 }
             }
@@ -164,7 +158,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "إنشاء الأغلفة (Video / Social Covers)", icon = Icons.Default.PhotoSizeSelectLarge) {
+        SectionCard(title = "إنشاء الأغلفة (Video / Social Covers)", icon = AppIcons.PhotoSizeSelectLarge) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = coverHeadline,
@@ -199,7 +193,7 @@ fun VisualLabImageAiPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "الذكاء الصوري السحابي (اختياري بموافقة)", icon = Icons.Default.Cloud) {
+        SectionCard(title = "الذكاء الصوري السحابي (اختياري بموافقة)", icon = AppIcons.Cloud) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),

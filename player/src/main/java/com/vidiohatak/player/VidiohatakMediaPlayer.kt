@@ -18,13 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -306,7 +300,7 @@ fun VidiohatakMediaPlayer(
                 },
                 modifier = Modifier.testTag("player_rewind_10")
             ) {
-                Icon(Icons.Default.Replay10, contentDescription = "ترجيع 10 ثوان")
+                Icon(PlayerIcons.Replay10, contentDescription = "ترجيع 10 ثوان")
             }
 
             FilledTonalIconButton(
@@ -318,7 +312,7 @@ fun VidiohatakMediaPlayer(
                 modifier = Modifier.testTag("player_play_pause")
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    imageVector = if (isPlaying) PlayerIcons.Pause else Icons.Default.PlayArrow,
                     contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل"
                 )
             }
@@ -331,7 +325,7 @@ fun VidiohatakMediaPlayer(
                 },
                 modifier = Modifier.testTag("player_forward_10")
             ) {
-                Icon(Icons.Default.Forward10, contentDescription = "تقديم 10 ثوان")
+                Icon(PlayerIcons.Forward10, contentDescription = "تقديم 10 ثوان")
             }
 
             IconButton(
@@ -342,7 +336,7 @@ fun VidiohatakMediaPlayer(
                 modifier = Modifier.testTag("player_mute")
             ) {
                 Icon(
-                    imageVector = if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    imageVector = if (isMuted) PlayerIcons.VolumeOff else PlayerIcons.VolumeUp,
                     contentDescription = if (isMuted) "إلغاء كتم الصوت" else "كتم الصوت"
                 )
             }
@@ -355,7 +349,7 @@ fun VidiohatakMediaPlayer(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Icon(Icons.Default.Speed, contentDescription = "سرعة التشغيل", tint = MaterialTheme.colorScheme.primary)
+            Icon(PlayerIcons.Speed, contentDescription = "سرعة التشغيل", tint = MaterialTheme.colorScheme.primary)
             listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f).forEach { rate ->
                 FilterChip(
                     selected = speed == rate,

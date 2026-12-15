@@ -202,7 +202,7 @@ class AudioSeparationViewModel(
         selectSourceUri(Uri.parse(uriStr))
     }
 
-    fun refreshInstalledModels() {
+    private fun refreshInstalledModels() {
         launchSafely {
             _deviceCapabilities.value = withContext(Dispatchers.IO) {
                 modelManager.inspectDeviceCapabilities()

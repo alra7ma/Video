@@ -12,15 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallSplit
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Merge
-import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -157,7 +153,7 @@ fun ClipBasicsAndMergePanel(
                             onClick = { onSplitClipAt(splitLocalMs.roundToLong()) },
                             modifier = Modifier.testTag("studio_split_clip_btn")
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.CallSplit, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("تقسيم")
                         }
@@ -180,7 +176,7 @@ fun ClipBasicsAndMergePanel(
                         onClick = { onDuplicateClip(clip.id) },
                         modifier = Modifier.testTag("studio_duplicate_clip_btn")
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تكرار")
                     }
@@ -212,7 +208,7 @@ fun ClipBasicsAndMergePanel(
                         onClick = { onOpenIntroOutroDialog(true) },
                         modifier = Modifier.testTag("studio_add_intro_btn")
                     ) {
-                        Icon(Icons.Default.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إضافة مقدمة")
                     }
@@ -220,7 +216,7 @@ fun ClipBasicsAndMergePanel(
                         onClick = { onOpenIntroOutroDialog(false) },
                         modifier = Modifier.testTag("studio_add_outro_btn")
                     ) {
-                        Icon(Icons.Default.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إضافة خاتمة")
                     }
@@ -229,7 +225,7 @@ fun ClipBasicsAndMergePanel(
                         enabled = totalClipCount >= 2,
                         modifier = Modifier.testTag("studio_merge_clips_btn")
                     ) {
-                        Icon(Icons.Default.Merge, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Merge, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("دمج المقاطع (${Formatters.wrapLtr(totalClipCount.toString())})")
                     }
@@ -319,7 +315,7 @@ fun MultiTrimAndSplitterPanel(
                         enabled = multiTrimRanges.isNotEmpty(),
                         modifier = Modifier.testTag("studio_export_multitrim_btn")
                     ) {
-                        Icon(Icons.Default.ContentCut, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.ContentCut, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تصدير الكل (${Formatters.wrapLtr(multiTrimRanges.size.toString())})")
                     }
@@ -420,7 +416,7 @@ fun MultiTrimAndSplitterPanel(
                     enabled = plannedPreview.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth().testTag("studio_export_split_btn")
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.CallSplit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("تقسيم وتصدير جميع المقاطع")
                 }

@@ -15,18 +15,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.WatchLater
-import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -148,14 +143,14 @@ fun LibraryGridMediaCard(
                     }
                     IconButton(onClick = onToggleWatchLater, modifier = Modifier.size(34.dp)) {
                         Icon(
-                            imageVector = if (item.metadata.watchLater) Icons.Filled.WatchLater else Icons.Outlined.WatchLater,
+                            imageVector = if (item.metadata.watchLater) AppIcons.WatchLater else AppIcons.WatchLaterOutlined,
                             contentDescription = "المشاهدة لاحقاً",
                             tint = if (item.metadata.watchLater) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                     IconButton(onClick = onOpenMetadata, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Tune, contentDescription = "تصنيف وتفاصيل", modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Tune, contentDescription = "تصنيف وتفاصيل", modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -214,7 +209,7 @@ fun LibraryListMediaCard(
                 }
                 IconButton(onClick = onToggleWatchLater) {
                     Icon(
-                        imageVector = if (item.metadata.watchLater) Icons.Filled.WatchLater else Icons.Outlined.WatchLater,
+                        imageVector = if (item.metadata.watchLater) AppIcons.WatchLater else AppIcons.WatchLaterOutlined,
                         contentDescription = "المشاهدة لاحقاً",
                         tint = if (item.metadata.watchLater) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -234,7 +229,7 @@ fun LibraryListMediaCard(
                         Text(if (item.metadata.lastPositionMs > 2_000L) "متابعة" else "تشغيل")
                     }
                     OutlinedButton(onClick = onAddToPlaylist) {
-                        Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("للقائمة")
                     }
@@ -245,7 +240,7 @@ fun LibraryListMediaCard(
                     }
                 }
                 OutlinedButton(onClick = onOpenMetadata) {
-                    Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("التصنيف")
                 }
@@ -281,7 +276,7 @@ fun FolderEntryCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onSelectFolder)
     ) {
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(AppIcons.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(folderName, fontWeight = FontWeight.Bold)
@@ -293,7 +288,7 @@ fun FolderEntryCard(
             }
             if (onUnlinkFolder != null) {
                 IconButton(onClick = onUnlinkFolder) {
-                    Icon(Icons.Default.FolderOff, contentDescription = "إلغاء الربط", tint = MaterialTheme.colorScheme.error)
+                    Icon(AppIcons.FolderOff, contentDescription = "إلغاء الربط", tint = MaterialTheme.colorScheme.error)
                 }
             }
         }

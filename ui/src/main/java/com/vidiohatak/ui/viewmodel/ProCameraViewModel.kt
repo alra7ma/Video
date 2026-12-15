@@ -457,7 +457,7 @@ class ProCameraViewModel(
         }
     }
 
-    fun stopCameraRecording() {
+    private fun stopCameraRecording() {
         countdownJob?.cancel()
         _timerCountdownSec.value = 0
         cameraController.stopRecording()
@@ -824,7 +824,7 @@ class ProCameraViewModel(
         refreshMultiCamPreviewFrame()
     }
 
-    fun refreshMultiCamPreviewFrame() {
+    private fun refreshMultiCamPreviewFrame() {
         val cfg = _multiCamConfig.value
         val playMs = _multiCamPreviewTimeMs.value
         if (cfg.angles.isEmpty()) {
@@ -1183,7 +1183,7 @@ class ProCameraViewModel(
         }
     }
 
-    fun refreshPrivacyLivePreview() {
+    private fun refreshPrivacyLivePreview() {
         val src = cachedPrivacySourceBitmap ?: run {
             _privacyPreviewBitmap.value = null
             return

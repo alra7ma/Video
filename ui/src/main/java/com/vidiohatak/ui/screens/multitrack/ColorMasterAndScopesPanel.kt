@@ -17,11 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.HdrOn
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -89,7 +86,7 @@ fun ColorMasterAndScopesPanel(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // 1. Live Video Scopes
-        SectionCard(title = "أجهزة القياس البصري (Video Scopes)", icon = Icons.Default.Analytics) {
+        SectionCard(title = "أجهزة القياس البصري (Video Scopes)", icon = AppIcons.Analytics) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -115,7 +112,7 @@ fun ColorMasterAndScopesPanel(
         }
 
         // 2. HDR & Tone Mapping
-        SectionCard(title = "دعم HDR والتحويل إلى SDR (Tone Mapping)", icon = Icons.Default.HdrOn) {
+        SectionCard(title = "دعم HDR والتحويل إلى SDR (Tone Mapping)", icon = AppIcons.HdrOn) {
             Text(
                 text = "المصدر: ${hdrStatus.sourceTransferLabel} • الشاشة: ${if (hdrStatus.displaySupportsHdr) "تدعم HDR" else "SDR"} • مشفّر الجهاز HEVC Main10: ${if (hdrStatus.deviceEncoderSupportsHdr10) "متاح" else "غير متاح"}",
                 style = MaterialTheme.typography.bodySmall
@@ -136,7 +133,7 @@ fun ColorMasterAndScopesPanel(
         }
 
         // 3. Basic & Tonal Controls
-        SectionCard(title = "التعريض والإضاءة وتوازن الأبيض والتشبع", icon = Icons.Default.Tune) {
+        SectionCard(title = "التعريض والإضاءة وتوازن الأبيض والتشبع", icon = AppIcons.Tune) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 OutlinedButton(onClick = onResetColorMaster) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -170,7 +167,7 @@ fun ColorMasterAndScopesPanel(
         }
 
         // 4. 3-Way Color Wheels (Shadows / Midtones / Highlights)
-        SectionCard(title = "عجلات الألوان الثلاثية (Color Wheels)", icon = Icons.Default.ColorLens) {
+        SectionCard(title = "عجلات الألوان الثلاثية (Color Wheels)", icon = AppIcons.ColorLens) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
@@ -194,7 +191,7 @@ fun ColorMasterAndScopesPanel(
         }
 
         // 5. RGB Curves
-        SectionCard(title = "منحنيات RGB (RGB Curves)", icon = Icons.Default.Tune) {
+        SectionCard(title = "منحنيات RGB (RGB Curves)", icon = AppIcons.Tune) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -255,7 +252,7 @@ fun ColorMasterAndScopesPanel(
         }
 
         // 6. Hue vs Saturation & Hue vs Hue
-        SectionCard(title = "Hue vs Saturation & Hue vs Hue", icon = Icons.Default.ColorLens) {
+        SectionCard(title = "Hue vs Saturation & Hue vs Hue", icon = AppIcons.ColorLens) {
             Text("Hue vs Saturation (تشبع كل درجة لونية):", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             hueBandLabels.forEachIndexed { idx, name ->
                 val v = colorMaster.hueVsSaturation.getOrElse(idx) { 0f }

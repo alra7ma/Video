@@ -13,18 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.AutoAwesome
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -78,14 +69,14 @@ fun AutomaticVideoCreatorPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "1. اختيار الوسائط وترتيبها", icon = Icons.Default.PhotoLibrary) {
+        SectionCard(title = "1. اختيار الوسائط وترتيبها", icon = AppIcons.PhotoLibrary) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onPickMedia,
                         modifier = Modifier.testTag("auto_creator_pick_media_btn")
                     ) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("إضافة صور / فيديو")
                     }
@@ -119,13 +110,13 @@ fun AutomaticVideoCreatorPanel(
                                         onClick = { viewModel.moveAutomaticMedia(idx, idx - 1) },
                                         enabled = idx > 0
                                     ) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى")
+                                        Icon(AppIcons.ArrowUpward, contentDescription = "تحريك لأعلى")
                                     }
                                     IconButton(
                                         onClick = { viewModel.moveAutomaticMedia(idx, idx + 1) },
                                         enabled = idx < config.mediaItems.lastIndex
                                     ) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل")
+                                        Icon(AppIcons.ArrowDownward, contentDescription = "تحريك لأسفل")
                                     }
                                     IconButton(onClick = { viewModel.removeAutomaticMedia(item.id) }) {
                                         Icon(Icons.Default.Delete, contentDescription = "حذف العنصر")
@@ -145,7 +136,7 @@ fun AutomaticVideoCreatorPanel(
             }
         }
 
-        SectionCard(title = "2. النمط والقالب (8 أنماط)", icon = Icons.Default.AutoAwesome) {
+        SectionCard(title = "2. النمط والقالب (8 أنماط)", icon = AppIcons.AutoAwesome) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -175,7 +166,7 @@ fun AutomaticVideoCreatorPanel(
             }
         }
 
-        SectionCard(title = "3. المدة والموسيقى والتعليق الصوتي", icon = Icons.Default.MusicNote) {
+        SectionCard(title = "3. المدة والموسيقى والتعليق الصوتي", icon = AppIcons.MusicNote) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val durRange = SliderSafety.safeSliderRange(10f, 180f)
                 val durVal = SliderSafety.safeSliderValue(config.targetTotalDurationSec.toFloat(), durRange)
@@ -190,7 +181,7 @@ fun AutomaticVideoCreatorPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilledTonalButton(onClick = onPickMusic) {
-                        Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.MusicNote, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(config.musicAsset?.title ?: "اختيار موسيقى")
                     }
@@ -199,7 +190,7 @@ fun AutomaticVideoCreatorPanel(
                     }
                     FilledTonalButton(onClick = onRequestMicVoiceover) {
                         Icon(
-                            if (isRecordingVoiceover) Icons.Default.Stop else Icons.Default.Mic,
+                            if (isRecordingVoiceover) AppIcons.Stop else AppIcons.Mic,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
@@ -237,7 +228,7 @@ fun AiVideoDirectorPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "المخرج الذكي (AI Video Director)", icon = Icons.Default.Movie) {
+        SectionCard(title = "المخرج الذكي (AI Video Director)", icon = AppIcons.Movie) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     "يقرأ المخرج الذكي وصفك ويستخدم حصراً الصور والفيديوهات والموسيقى التي تحددها، ثم يقترح خطة قابلة للتعديل قبل الموافقة والتصدير.",
@@ -267,7 +258,7 @@ fun AiVideoDirectorPanel(
                         .fillMaxWidth()
                         .testTag("ai_director_plan_button")
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("إنشاء خطة المخرج الذكي")
                 }
@@ -316,13 +307,13 @@ fun AiVideoDirectorPanel(
                                         onClick = { viewModel.moveDirectorScene(idx, idx - 1) },
                                         enabled = idx > 0
                                     ) {
-                                        Icon(Icons.Default.ArrowUpward, contentDescription = "أعلى")
+                                        Icon(AppIcons.ArrowUpward, contentDescription = "أعلى")
                                     }
                                     IconButton(
                                         onClick = { viewModel.moveDirectorScene(idx, idx + 1) },
                                         enabled = idx < plan.scenes.lastIndex
                                     ) {
-                                        Icon(Icons.Default.ArrowDownward, contentDescription = "أسفل")
+                                        Icon(AppIcons.ArrowDownward, contentDescription = "أسفل")
                                     }
                                 }
                                 OutlinedTextField(
@@ -382,7 +373,7 @@ fun AiVideoGenerationPanel(
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Cloud, contentDescription = null)
+                    Icon(AppIcons.Cloud, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text("إفصاح الشفافية والتكلفة والخصوصية", fontWeight = FontWeight.Bold)
                 }
@@ -402,7 +393,7 @@ fun AiVideoGenerationPanel(
             }
         }
 
-        SectionCard(title = "وحدات التوليد الذكي", icon = Icons.Default.AutoAwesome) {
+        SectionCard(title = "وحدات التوليد الذكي", icon = AppIcons.AutoAwesome) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AiGenModuleKind.entries.forEach { mod ->
@@ -481,7 +472,7 @@ fun AiVideoGenerationPanel(
         }
 
         if (scenes.isNotEmpty()) {
-            SectionCard(title = "المشاهد المولدة (${scenes.size})", icon = Icons.Default.Movie) {
+            SectionCard(title = "المشاهد المولدة (${scenes.size})", icon = AppIcons.Movie) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     scenes.forEach { sc ->
                         Surface(
@@ -527,7 +518,7 @@ fun AutoMontageAiPanel(
     viewModel: AiVideoCreatorViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "المونتاج التلقائي الذكي (Auto Montage AI)", icon = Icons.Default.AutoAwesome) {
+        SectionCard(title = "المونتاج التلقائي الذكي (Auto Montage AI)", icon = AppIcons.AutoAwesome) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     "يحلل حدة الصورة، اهتزاز الكاميرا، مناطق الصمت، تغير المشاهد، واللقطات المتكررة لإخراج أنظف مونتاج تلقائي مع إمكانية استعادة أي مقطع مستبعد.",
@@ -600,7 +591,7 @@ fun AutoMontageAiPanel(
                                     modifier = Modifier.testTag("montage_toggle_${seg.id}")
                                 ) {
                                     Icon(
-                                        if (seg.isIncluded) Icons.Default.Delete else Icons.Default.Restore,
+                                        if (seg.isIncluded) Icons.Default.Delete else AppIcons.Restore,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )

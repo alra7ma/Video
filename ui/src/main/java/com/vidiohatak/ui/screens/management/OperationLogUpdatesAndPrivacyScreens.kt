@@ -18,17 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.BugReport
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -89,7 +81,7 @@ fun EnhancedStatsScreen(
             SectionCard(
                 title = "الفترة الزمنية",
                 subtitle = "إحصاءات محلية حقيقية من قاعدة بيانات التطبيق وجهازك",
-                icon = Icons.Default.Analytics
+                icon = AppIcons.Analytics
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -108,7 +100,7 @@ fun EnhancedStatsScreen(
         }
 
         item {
-            SectionCard(title = "المكتبة والوسائط (${stats.period.labelAr})", icon = Icons.Default.Analytics) {
+            SectionCard(title = "المكتبة والوسائط (${stats.period.labelAr})", icon = AppIcons.Analytics) {
                 Text("الفيديوهات: ${Formatters.wrapLtr(stats.videosCount.toString())}")
                 Text("الملفات الصوتية: ${Formatters.wrapLtr(stats.audiosCount.toString())}")
                 Text("الصور: ${Formatters.wrapLtr(stats.imagesCount.toString())}")
@@ -118,7 +110,7 @@ fun EnhancedStatsScreen(
         }
 
         item {
-            SectionCard(title = "التنزيلات والمنصات", icon = Icons.Default.Analytics) {
+            SectionCard(title = "التنزيلات والمنصات", icon = AppIcons.Analytics) {
                 Text("التنزيلات الناجحة: ${Formatters.wrapLtr(stats.successfulDownloads.toString())}")
                 Text("التنزيلات الفاشلة: ${Formatters.wrapLtr(stats.failedDownloads.toString())}")
                 Text(
@@ -147,7 +139,7 @@ fun EnhancedStatsScreen(
         }
 
         item {
-            SectionCard(title = "المشروعات والمعالجة والضغط", icon = Icons.Default.Analytics) {
+            SectionCard(title = "المشروعات والمعالجة والضغط", icon = AppIcons.Analytics) {
                 Text("المشروعات: ${Formatters.wrapLtr(stats.projectsCount.toString())}")
                 Text("الوسائط المعالجة بنجاح: ${Formatters.wrapLtr(stats.processedVideosCount.toString())}")
                 Text("المساحة الموفّرة من الضغط والتنظيف: ${Formatters.formatBytes(stats.spaceSavedByCompressionBytes)}")
@@ -155,7 +147,7 @@ fun EnhancedStatsScreen(
         }
 
         item {
-            SectionCard(title = "مساحة الجهاز ومساحة التطبيق", icon = Icons.Default.Analytics) {
+            SectionCard(title = "مساحة الجهاز ومساحة التطبيق", icon = AppIcons.Analytics) {
                 Text("المساحة الإجمالية للجهاز: ${Formatters.formatBytes(stats.totalDeviceBytes)}")
                 Text("المساحة المستخدمة: ${Formatters.formatBytes(stats.usedDeviceBytes)}")
                 Text("المساحة المتاحة: ${Formatters.formatBytes(stats.freeDeviceBytes)}")
@@ -164,7 +156,7 @@ fun EnhancedStatsScreen(
         }
 
         item {
-            SectionCard(title = "قدرات ترميز العتاد (MediaCodec)", icon = Icons.Default.Analytics) {
+            SectionCard(title = "قدرات ترميز العتاد (MediaCodec)", icon = AppIcons.Analytics) {
                 Text("مفككات الفيديو: ${if (codecs.first.isEmpty()) "قياسية" else Formatters.wrapLtr(codecs.first.joinToString())}")
                 Spacer(Modifier.height(4.dp))
                 Text("مشغلات ترميز الفيديو: ${if (codecs.second.isEmpty()) "قياسية" else Formatters.wrapLtr(codecs.second.joinToString())}")
@@ -172,13 +164,13 @@ fun EnhancedStatsScreen(
         }
 
         item {
-            SectionCard(title = "السجل والتقارير", icon = Icons.Default.History) {
+            SectionCard(title = "السجل والتقارير", icon = AppIcons.History) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onOpenOperationLog,
                         modifier = Modifier.testTag("open_operation_log_button")
                     ) {
-                        Icon(Icons.Default.History, contentDescription = null)
+                        Icon(AppIcons.History, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("فتح سجل العمليات")
                     }
@@ -219,7 +211,7 @@ fun OperationLogScreen(
             SectionCard(
                 title = "تصدير تقرير تقني آمن",
                 subtitle = "يُنقّى التقرير تلقائياً من المسارات الشخصية والروابط الخاصة وبيانات الخزنة قبل التصدير أو المشاركة",
-                icon = Icons.Default.Description
+                icon = AppIcons.Description
             ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -229,7 +221,7 @@ fun OperationLogScreen(
                         onClick = { saveReportLauncher.launch("vidiohatak_technical_report_${System.currentTimeMillis()}.txt") },
                         modifier = Modifier.testTag("export_tech_report_saf_button")
                     ) {
-                        Icon(Icons.Default.Description, contentDescription = null)
+                        Icon(AppIcons.Description, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("حفظ تقرير عبر SAF")
                     }
@@ -245,7 +237,7 @@ fun OperationLogScreen(
                         onClick = viewModel::clearOperationLogs,
                         enabled = logs.isNotEmpty()
                     ) {
-                        Icon(Icons.Default.DeleteSweep, contentDescription = null)
+                        Icon(AppIcons.DeleteSweep, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("مسح السجل")
                     }
@@ -256,7 +248,7 @@ fun OperationLogScreen(
         if (logs.isEmpty()) {
             item {
                 EmptyStatePanel(
-                    icon = Icons.Default.History,
+                    icon = AppIcons.History,
                     title = "لا توجد عمليات مسجلة بعد",
                     message = "كل تحليل رابط أو تحرير فيديو أو إنشاء بروكسي أو نسخ احتياطي يُوثّق هنا تلقائياً."
                 )
@@ -266,7 +258,7 @@ fun OperationLogScreen(
                 SectionCard(
                     title = "${entry.operationType.labelAr} • ${entry.fileName}",
                     subtitle = "${entry.resultStatus.labelAr} • ${Formatters.formatRelativeArabic(entry.timestampMs)}",
-                    icon = if (entry.resultStatus == OperationResultStatus.SUCCESS) Icons.Default.CheckCircle else Icons.Default.BugReport
+                    icon = if (entry.resultStatus == OperationResultStatus.SUCCESS) Icons.Default.CheckCircle else AppIcons.BugReport
                 ) {
                     if (entry.settingsSummary.isNotBlank()) {
                         Text("الإعدادات: ${entry.settingsSummary}", style = MaterialTheme.typography.bodySmall)
@@ -313,7 +305,7 @@ fun AppUpdatesScreen(
             SectionCard(
                 title = "Vidiohatak ULTRA MAX – INFINITY",
                 subtitle = "الإصدار المثبت: ${Formatters.wrapLtr("${releaseNotes.versionName} (${releaseNotes.versionCode})")} • تاريخ البناء: ${Formatters.wrapLtr(releaseNotes.releaseDate)}",
-                icon = Icons.Default.SystemUpdate
+                icon = AppIcons.SystemUpdate
             ) {
                 Text("المعرّف الثابت للحزمة: ${Formatters.wrapLtr(viewModel.appIdLabel)}", style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(4.dp))
@@ -329,7 +321,7 @@ fun AppUpdatesScreen(
             SectionCard(
                 title = "فحص التحديثات اليدوي (HTTPS فقط)",
                 subtitle = "يتحقق التطبيق عند طلبك فقط عبر GitHub Releases أو مسار JSON رسمي دون تثبيت صامت",
-                icon = Icons.Default.SystemUpdate
+                icon = AppIcons.SystemUpdate
             ) {
                 OutlinedTextField(
                     value = feedUrl,
@@ -365,7 +357,7 @@ fun AppUpdatesScreen(
                             Text(result.releaseNotes, style = MaterialTheme.typography.bodySmall)
                             if (result.htmlUrl.startsWith("https://", ignoreCase = true)) {
                                 OutlinedButton(onClick = { viewModel.openUpdateUrlInBrowser(result.htmlUrl) }) {
-                                    Icon(Icons.Default.OpenInBrowser, contentDescription = null)
+                                    Icon(AppIcons.OpenInBrowser, contentDescription = null)
                                     Spacer(Modifier.width(6.dp))
                                     Text("فتح صفحة الإصدار الرسمية")
                                 }
@@ -387,7 +379,7 @@ fun AppUpdatesScreen(
         }
 
         item {
-            SectionCard(title = "الإصلاحات والمشكلات المعروفة", icon = Icons.Default.BugReport) {
+            SectionCard(title = "الإصلاحات والمشكلات المعروفة", icon = AppIcons.BugReport) {
                 Text("الإصلاحات:", fontWeight = FontWeight.SemiBold)
                 releaseNotes.bugFixes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 Spacer(Modifier.height(8.dp))
@@ -415,7 +407,7 @@ fun PrivacyPolicyScreen(
         item {
             SectionCard(
                 title = "1. البيانات التي تبقى محلياً على جهازك",
-                icon = Icons.Default.Security
+                icon = AppIcons.Security
             ) {
                 Text("• قاعدة بيانات Room: التنزيلات، سجل الروابط، صندوق الروابط الذكي، المشروعات وإصداراتها، الترجمات والتفريغ، الوسوم، سجل العمليات، والنسخ الاحتياطي.")
                 Text("• الخزنة الخاصة (Private Vault): مشفرة محلياً بمفاتيح Android Keystore AES-256-GCM ومحمية برمز PIN وبصمة النظام دون إرسال أي ملفات خارجياً.")
@@ -426,7 +418,7 @@ fun PrivacyPolicyScreen(
         item {
             SectionCard(
                 title = "2. التعامل مع الحافظة (Clipboard)",
-                icon = Icons.Default.PrivacyTip
+                icon = AppIcons.PrivacyTip
             ) {
                 Text("• الوضع الافتراضي هو الكشف مع طلب التأكيد داخل الواجهة فقط عند فتح التطبيق أو العودة إليه، دون أي خدمة مراقبة خفية في الخلفية.")
                 Text("• يمكنك تعطيل فحص الحافظة بالكامل من إعدادات التطبيق في أي وقت.")
@@ -436,7 +428,7 @@ fun PrivacyPolicyScreen(
         item {
             SectionCard(
                 title = "3. البيانات التي تغادر الجهاز فقط بموافقتك الصريحة",
-                icon = Icons.Default.PrivacyTip
+                icon = AppIcons.PrivacyTip
             ) {
                 Text("• المساعد الذكي وخدمات Gemini (Firebase AI Logic): لا تُرسل نصوص أو لقطات أو مقاطع صوت إلا عندما تضغط صراحة على زر التشغيل وتوافق على الإرسال السحابي.")
                 Text("• روابط التنزيل ومصادر التحديث اليدوي: يتم الاتصال فقط بالعنوان الذي تدخله أو تختاره عبر شبكة النظام.")
@@ -447,7 +439,7 @@ fun PrivacyPolicyScreen(
         item {
             SectionCard(
                 title = "4. الصلاحيات وأسبابها",
-                icon = Icons.Default.Security
+                icon = AppIcons.Security
             ) {
                 Text("• لا يطلب التطبيق أي صلاحية وصول شامل للتخزين؛ اختيار الملفات يتم عبر منتقي النظام SAF وAndroid Photo Picker.")
                 Text("• الكاميرا (CAMERA) والميكروفون (RECORD_AUDIO): فقط عند استخدام التصوير أو التعليق الصوتي أو مسجل الشاشة.")
@@ -458,7 +450,7 @@ fun PrivacyPolicyScreen(
         item {
             SectionCard(
                 title = "5. تقارير منقّاة وعدم التتبع",
-                icon = Icons.Default.Description
+                icon = AppIcons.Description
             ) {
                 Text("• لا يحتوي التطبيق على أي حزم إعلانات أو تتبع سلوكي أو تحليلات خارجية.")
                 Text("• عند تصدير تقرير تقني من سجل العمليات، تُحجب تلقائياً المسارات المحلية والروابط وأي أسماء ملفات خزنة.")

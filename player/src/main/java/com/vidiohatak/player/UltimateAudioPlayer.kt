@@ -18,21 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Equalizer
-import androidx.compose.material.icons.filled.Forward10
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.RepeatOne
-import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilledTonalIconButton
@@ -470,7 +456,7 @@ fun UltimateAudioPlayer(
                     } else {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Default.MusicNote,
+                                PlayerIcons.MusicNote,
                                 contentDescription = stringResource(R.string.player_audio_icon_cd),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(64.dp)
@@ -543,7 +529,7 @@ fun UltimateAudioPlayer(
                 modifier = Modifier.testTag("audio_shuffle_button")
             ) {
                 Icon(
-                    Icons.Default.Shuffle,
+                    PlayerIcons.Shuffle,
                     contentDescription = stringResource(R.string.player_shuffle_cd),
                     tint = if (shuffleEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -554,20 +540,20 @@ fun UltimateAudioPlayer(
                 },
                 modifier = Modifier.testTag("player_previous")
             ) {
-                Icon(Icons.Default.SkipPrevious, contentDescription = stringResource(R.string.player_prev_audio))
+                Icon(PlayerIcons.SkipPrevious, contentDescription = stringResource(R.string.player_prev_audio))
             }
             IconButton(
                 onClick = { exoPlayer?.let { it.seekTo((it.currentPosition - 10_000L).coerceAtLeast(0L)) } },
                 modifier = Modifier.testTag("player_rewind_10")
             ) {
-                Icon(Icons.Default.Replay10, contentDescription = stringResource(R.string.player_rewind_10))
+                Icon(PlayerIcons.Replay10, contentDescription = stringResource(R.string.player_rewind_10))
             }
             FilledTonalIconButton(
                 onClick = { exoPlayer?.let { if (it.isPlaying) it.pause() else it.play() } },
                 modifier = Modifier.size(56.dp).testTag("player_play_pause")
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    imageVector = if (isPlaying) PlayerIcons.Pause else Icons.Default.PlayArrow,
                     contentDescription = if (isPlaying) stringResource(R.string.player_pause) else stringResource(R.string.player_play)
                 )
             }
@@ -575,7 +561,7 @@ fun UltimateAudioPlayer(
                 onClick = { exoPlayer?.let { it.seekTo(it.currentPosition + 10_000L) } },
                 modifier = Modifier.testTag("player_forward_10")
             ) {
-                Icon(Icons.Default.Forward10, contentDescription = stringResource(R.string.player_forward_10))
+                Icon(PlayerIcons.Forward10, contentDescription = stringResource(R.string.player_forward_10))
             }
             IconButton(
                 onClick = {
@@ -584,7 +570,7 @@ fun UltimateAudioPlayer(
                 enabled = playlist.isNotEmpty(),
                 modifier = Modifier.testTag("player_next")
             ) {
-                Icon(Icons.Default.SkipNext, contentDescription = stringResource(R.string.player_next_audio))
+                Icon(PlayerIcons.SkipNext, contentDescription = stringResource(R.string.player_next_audio))
             }
             IconButton(
                 onClick = {
@@ -594,7 +580,7 @@ fun UltimateAudioPlayer(
                 modifier = Modifier.testTag("audio_repeat_button")
             ) {
                 Icon(
-                    imageVector = if (repeatMode == RepeatModeOption.ONE) Icons.Default.RepeatOne else Icons.Default.Repeat,
+                    imageVector = if (repeatMode == RepeatModeOption.ONE) PlayerIcons.RepeatOne else PlayerIcons.Repeat,
                     contentDescription = repeatMode.labelAr,
                     tint = if (repeatMode != RepeatModeOption.OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -604,13 +590,13 @@ fun UltimateAudioPlayer(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AssistChip(
                 onClick = { showEqDialog = true },
-                leadingIcon = { Icon(Icons.Default.Equalizer, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.Equalizer, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(stringResource(R.string.player_eq_chip, selectedEqPreset.labelAr)) },
                 modifier = Modifier.testTag("audio_equalizer_chip")
             )
             AssistChip(
                 onClick = { showSleepDialog = true },
-                leadingIcon = { Icon(Icons.Default.Bedtime, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.Bedtime, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = {
                     Text(
                         if (sleepTimerRemainingSec > 0) stringResource(R.string.player_sleep_chip_active)
@@ -621,7 +607,7 @@ fun UltimateAudioPlayer(
             )
             AssistChip(
                 onClick = { showQueueDialog = true },
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(PlayerIcons.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 label = { Text(stringResource(R.string.player_audio_queue_chip, playlist.size)) }
             )
         }
@@ -632,7 +618,7 @@ fun UltimateAudioPlayer(
                 exoPlayer?.volume = if (isMuted) 0f else volumeLevel
             }) {
                 Icon(
-                    if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                    if (isMuted) PlayerIcons.VolumeOff else PlayerIcons.VolumeUp,
                     contentDescription = stringResource(R.string.player_volume_cd)
                 )
             }

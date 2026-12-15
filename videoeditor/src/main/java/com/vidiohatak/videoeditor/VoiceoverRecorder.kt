@@ -21,7 +21,7 @@ class VoiceoverRecorder(
         if (recorder != null) {
             return AppResult.Error("يوجد تسجيل صوتي قيد التشغيل بالفعل.")
         }
-        val outFile = File(storageManager.exportsDir, "voiceover_${System.currentTimeMillis()}.m4a")
+        val outFile = storageManager.createExportFile("voiceover", "m4a")
         return try {
             val mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 MediaRecorder(context)

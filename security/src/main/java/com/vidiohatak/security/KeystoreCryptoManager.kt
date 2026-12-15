@@ -82,7 +82,7 @@ class KeystoreCryptoManager(
 
     fun hasActiveKey(): Boolean = runCatching { keyStore?.containsAlias(KEY_ALIAS) == true }.getOrDefault(false)
 
-    fun encryptBytes(plainBytes: ByteArray): ByteArray {
+    private fun encryptBytes(plainBytes: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
         val iv = cipher.iv
@@ -94,7 +94,7 @@ class KeystoreCryptoManager(
             .array()
     }
 
-    fun decryptBytes(packed: ByteArray): ByteArray {
+    private fun decryptBytes(packed: ByteArray): ByteArray {
         val buffer = ByteBuffer.wrap(packed)
         val ivLength = buffer.int
         require(ivLength in 12..32) { "Invalid IV length in encrypted payload" }

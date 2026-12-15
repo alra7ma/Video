@@ -14,13 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.FolderCopy
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.VideoFile
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -83,12 +77,12 @@ fun MediaThumbnailBox(
             )
         } else {
             val icon = when {
-                isProjectLinked && media.mediaType == MediaType.UNKNOWN -> Icons.Default.FolderCopy
-                media.mediaType == MediaType.VIDEO -> Icons.Default.VideoFile
-                media.mediaType == MediaType.AUDIO -> Icons.Default.AudioFile
-                media.mediaType == MediaType.IMAGE -> Icons.Default.Image
-                media.mediaType == MediaType.SUBTITLE -> Icons.Default.Subtitles
-                else -> Icons.Default.Description
+                isProjectLinked && media.mediaType == MediaType.UNKNOWN -> AppIcons.FolderCopy
+                media.mediaType == MediaType.VIDEO -> AppIcons.VideoFile
+                media.mediaType == MediaType.AUDIO -> AppIcons.AudioFile
+                media.mediaType == MediaType.IMAGE -> AppIcons.Image
+                media.mediaType == MediaType.SUBTITLE -> AppIcons.Subtitles
+                else -> AppIcons.Description
             }
             Icon(
                 imageVector = icon,

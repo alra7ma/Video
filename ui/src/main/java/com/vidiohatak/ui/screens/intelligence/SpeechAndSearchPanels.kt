@@ -13,15 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TextSnippet
-import androidx.compose.material.icons.filled.ClosedCaption
-import androidx.compose.material.icons.filled.ContentCut
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FindInPage
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -96,7 +91,7 @@ fun SpeechToTextPanel(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "تحويل الكلام إلى نص (Speech-to-Text)", icon = Icons.Default.GraphicEq) {
+        SectionCard(title = "تحويل الكلام إلى نص (Speech-to-Text)", icon = AppIcons.GraphicEq) {
             Text(
                 text = "يدعم العربية والإنجليزية واللغات المدعومة في Gemini مع كشف تلقائي وطوابع زمنية دقيقة.",
                 style = MaterialTheme.typography.bodySmall,
@@ -138,7 +133,7 @@ fun SpeechToTextPanel(
                     enabled = hasVideo && !isBusy,
                     modifier = Modifier.testTag("intel_transcribe_button")
                 ) {
-                    Icon(Icons.Default.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.GraphicEq, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("بدء التفريغ النصي")
                 }
@@ -147,7 +142,7 @@ fun SpeechToTextPanel(
                     enabled = segments.isNotEmpty() && !isBusy,
                     modifier = Modifier.testTag("intel_split_sentences_button")
                 ) {
-                    Icon(Icons.Default.ContentCut, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.ContentCut, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("تقسيم الجمل")
                 }
@@ -163,7 +158,7 @@ fun SpeechToTextPanel(
         }
 
         if (segments.isNotEmpty()) {
-            SectionCard(title = "مراجعة النص والتصدير (${segments.size})", icon = Icons.Default.ClosedCaption) {
+            SectionCard(title = "مراجعة النص والتصدير (${segments.size})", icon = AppIcons.ClosedCaption) {
                 OutlinedTextField(
                     value = transcriptSearchQuery,
                     onValueChange = onSearchQueryChange,
@@ -180,7 +175,7 @@ fun SpeechToTextPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FilledTonalButton(onClick = onExportTxt, modifier = Modifier.testTag("intel_export_txt_button")) {
-                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("تصدير TXT")
                     }
@@ -261,7 +256,7 @@ fun VideoContentSearchPanel(
     onJumpToMatch: (uri: String, title: String, timestampMs: Long) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "البحث الذكي داخل محتوى الفيديوهات", icon = Icons.Default.FindInPage) {
+        SectionCard(title = "البحث الذكي داخل محتوى الفيديوهات", icon = AppIcons.FindInPage) {
             Text(
                 text = "ابحث عن أي كلمة أو عبارة منطوقة أو ظاهرة على الشاشة (OCR) عبر ${indexedVideos.size} فيديو مفهرس (مثال: الصلاة، الدرس، API).",
                 style = MaterialTheme.typography.bodySmall,
@@ -374,7 +369,7 @@ fun OcrVideoSearchPanel(
     var frameCount by remember { mutableStateOf(10) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "استخراج النصوص الظاهرة على الشاشة (OCR)", icon = Icons.AutoMirrored.Filled.TextSnippet) {
+        SectionCard(title = "استخراج النصوص الظاهرة على الشاشة (OCR)", icon = AppIcons.TextSnippet) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
@@ -405,7 +400,7 @@ fun OcrVideoSearchPanel(
                 enabled = hasVideo && !isBusy,
                 modifier = Modifier.testTag("intel_extract_ocr_button")
             ) {
-                Icon(Icons.AutoMirrored.Filled.TextSnippet, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.TextSnippet, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("استخراج وفهرسة النصوص المرئية")
             }

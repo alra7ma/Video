@@ -30,11 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Image
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -152,7 +149,7 @@ fun VideoEnhancementLabScreen(
             },
             actions = {
                 IconButton(onClick = viewModel::toggleShowOriginal) {
-                    Icon(Icons.Default.Compare, contentDescription = "مقارنة بالأصل")
+                    Icon(AppIcons.Compare, contentDescription = "مقارنة بالأصل")
                 }
             }
         )
@@ -179,7 +176,7 @@ fun VideoEnhancementLabScreen(
                             onClick = { pickVideoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
                             modifier = Modifier.weight(1f).testTag("visual_lab_pick_video_btn")
                         ) {
-                            Icon(Icons.Default.VideoFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.VideoFile, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("اختر فيديو")
                         }
@@ -187,7 +184,7 @@ fun VideoEnhancementLabScreen(
                             onClick = { pickImageLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                             modifier = Modifier.weight(1f).testTag("visual_lab_pick_image_btn")
                         ) {
-                            Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("اختر صورة")
                         }
@@ -362,7 +359,7 @@ fun VideoEnhancementLabScreen(
                                 enabled = !isBusy && sourceUri != null,
                                 modifier = Modifier.fillMaxWidth().testTag("visual_lab_export_button")
                             ) {
-                                Icon(Icons.Default.Download, contentDescription = null)
+                                Icon(AppIcons.Download, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(if (sourceIsVideo) "تصدير الفيديو المحسّن (MP4)" else "حفظ الصورة المعالجة")
                             }

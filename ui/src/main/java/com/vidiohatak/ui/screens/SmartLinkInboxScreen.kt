@@ -21,20 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AddLink
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Inbox
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Queue
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -205,7 +194,7 @@ fun SmartLinkInboxScreen(
             SectionCard(
                 title = stringResource(R.string.inbox_import_title),
                 subtitle = stringResource(R.string.inbox_import_subtitle),
-                icon = Icons.Default.Inbox,
+                icon = AppIcons.Inbox,
                 headerAction = {
                     TextButton(
                         onClick = { showCapabilitiesDialog = true },
@@ -225,7 +214,7 @@ fun SmartLinkInboxScreen(
                         onClick = { showAddDialog = true },
                         modifier = Modifier.testTag("inbox_add_manual_button")
                     ) {
-                        Icon(Icons.Default.AddLink, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.AddLink, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.inbox_add_links_button))
                     }
@@ -233,7 +222,7 @@ fun SmartLinkInboxScreen(
                         onClick = { viewModel.checkClipboardExplicitly(analyzeImmediately = false) },
                         modifier = Modifier.testTag("inbox_clipboard_button")
                     ) {
-                        Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.inbox_clipboard_button))
                     }
@@ -274,7 +263,7 @@ fun SmartLinkInboxScreen(
                         if (isScanningQr) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(AppIcons.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(6.dp))
                         Text(
@@ -286,7 +275,7 @@ fun SmartLinkInboxScreen(
                         onClick = { importTxtLauncher.launch(arrayOf("text/plain", "text/*")) },
                         modifier = Modifier.testTag("inbox_import_txt_button")
                     ) {
-                        Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("استيراد TXT")
                     }
@@ -294,7 +283,7 @@ fun SmartLinkInboxScreen(
                         onClick = { importJsonTakeoutLauncher.launch(arrayOf("application/json", "text/csv", "text/comma-separated-values", "*/*")) },
                         modifier = Modifier.testTag("inbox_import_json_button")
                     ) {
-                        Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Takeout / JSON")
                     }
@@ -323,23 +312,29 @@ fun SmartLinkInboxScreen(
                         onClick = viewModel::deduplicateInbox,
                         modifier = Modifier.testTag("inbox_dedup_button")
                     ) {
-                        Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("إزالة المكرر")
                     }
                     OutlinedButton(
-                        onClick = { exportTxtLauncher.launch("vidiohatak_links_${System.currentTimeMillis()}.txt") },
+                        onClick = {
+                            val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+                            exportTxtLauncher.launch("vidiohatak_links_${stamp}.txt")
+                        },
                         enabled = filteredItems.isNotEmpty()
                     ) {
-                        Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تصدير TXT")
                     }
                     OutlinedButton(
-                        onClick = { exportJsonLauncher.launch("vidiohatak_links_${System.currentTimeMillis()}.json") },
+                        onClick = {
+                            val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+                            exportJsonLauncher.launch("vidiohatak_links_${stamp}.json")
+                        },
                         enabled = filteredItems.isNotEmpty()
                     ) {
-                        Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تصدير JSON")
                     }
@@ -353,7 +348,7 @@ fun SmartLinkInboxScreen(
         }
 
         item {
-            SectionCard(title = "البحث والتصفية", icon = Icons.Default.FilterList) {
+            SectionCard(title = "البحث والتصفية", icon = AppIcons.FilterList) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -410,7 +405,7 @@ fun SmartLinkInboxScreen(
         if (filteredItems.isEmpty()) {
             item {
                 EmptyStatePanel(
-                    icon = Icons.Default.Inbox,
+                    icon = AppIcons.Inbox,
                     title = stringResource(R.string.inbox_empty_title),
                     message = stringResource(R.string.inbox_empty_message)
                 )
@@ -422,7 +417,7 @@ fun SmartLinkInboxScreen(
                     subtitle = "${item.platform.labelAr} • ${item.contentType.labelAr} • ${item.source.labelAr}",
                     headerAction = {
                         IconButton(onClick = { viewModel.deleteInboxItem(item.id) }) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف من الصندوق")
+                            Icon(AppIcons.DeleteOutline, contentDescription = "حذف من الصندوق")
                         }
                     }
                 ) {
@@ -475,7 +470,7 @@ fun SmartLinkInboxScreen(
                         FilterChip(
                             selected = item.isQueued,
                             onClick = { viewModel.toggleInboxQueue(item) },
-                            leadingIcon = { Icon(Icons.Default.Queue, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                            leadingIcon = { Icon(AppIcons.Queue, contentDescription = null, modifier = Modifier.size(16.dp)) },
                             label = { Text(if (item.isQueued) "في الطابور" else "أضف للطابور") }
                         )
                         if (item.isDirectDownloadable) {
@@ -485,7 +480,7 @@ fun SmartLinkInboxScreen(
                                     viewModel.analyzeCurrentLink(openInspector = true)
                                 }
                             ) {
-                                Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("تنزيل")
                             }
@@ -497,7 +492,7 @@ fun SmartLinkInboxScreen(
                                     }
                                 }
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("فتح رسمياً")
                             }

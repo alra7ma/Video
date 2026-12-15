@@ -35,33 +35,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CleaningServices
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FolderCopy
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PhotoFilter
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -207,6 +186,7 @@ fun HomeScreen(
     val recentOutputs by viewModel.recentOutputs.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     var selectedOutputCategory by remember { mutableStateOf<OutputCategory?>(null) }
+    var showAllOutputs by remember { mutableStateOf(false) }
 
     val voiceLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -263,28 +243,28 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     QuickActionTile(
-                        icon = Icons.Default.Mic,
+                        icon = AppIcons.Mic,
                         label = "الأوامر الصوتية",
                         tag = "home_quick_voice",
                         onClick = { onOpenTool("voiceassistant") },
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionTile(
-                        icon = Icons.Default.FolderCopy,
+                        icon = AppIcons.FolderCopy,
                         label = "المشاريع",
                         tag = "home_quick_projects",
                         onClick = { onOpenTool("projects") },
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionTile(
-                        icon = Icons.Default.Download,
+                        icon = AppIcons.Download,
                         label = "تنزيل جماعي",
                         tag = "home_quick_batch",
                         onClick = { onOpenTool("batch") },
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionTile(
-                        icon = Icons.Default.AutoAwesome,
+                        icon = AppIcons.AutoAwesome,
                         label = "المساعد AI",
                         tag = "home_quick_ai",
                         onClick = { onOpenTool("ai") },
@@ -300,13 +280,13 @@ fun HomeScreen(
                         SectionCard(
                             title = "Smart Link Intelligence",
                             subtitle = "تحليل المنصات، فحص الأمان، والتنزيل المصرح به",
-                            icon = Icons.Default.Link,
+                            icon = AppIcons.Link,
                             headerAction = {
                                 TextButton(
                                     onClick = { onOpenTool("inbox") },
                                     modifier = Modifier.testTag("home_open_inbox_button")
                                 ) {
-                                    Icon(Icons.Default.Inbox, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.Inbox, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("الصندوق (${inboxItems.size})")
                                 }
@@ -346,7 +326,7 @@ fun HomeScreen(
                                             color = MaterialTheme.colorScheme.onPrimary
                                         )
                                     } else {
-                                        Icon(Icons.Default.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(AppIcons.Analytics, contentDescription = null, modifier = Modifier.size(18.dp))
                                     }
                                     Spacer(Modifier.width(6.dp))
                                     Text("تحليل")
@@ -357,7 +337,7 @@ fun HomeScreen(
                                     enabled = !isAnalyzing && linkInput.isNotBlank(),
                                     modifier = Modifier.testTag("inspect_link_button")
                                 ) {
-                                    Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("فحص مفصل")
                                 }
@@ -366,7 +346,7 @@ fun HomeScreen(
                                     onClick = { viewModel.pasteFromClipboardAndFill(analyzeImmediately = false) },
                                     modifier = Modifier.testTag("paste_link_button")
                                 ) {
-                                    Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("لصق")
                                 }
@@ -408,7 +388,7 @@ fun HomeScreen(
                                     },
                                     modifier = Modifier.testTag("voice_command_button")
                                 ) {
-                                    Icon(Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Icon(AppIcons.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("أمر صوتي")
                                 }
@@ -471,7 +451,7 @@ fun HomeScreen(
                                                     },
                                                     modifier = Modifier.testTag("start_download_button")
                                                 ) {
-                                                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                    Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                                     Spacer(Modifier.width(6.dp))
                                                     Text("اختيار الجودة والتنزيل")
                                                 }
@@ -499,7 +479,7 @@ fun HomeScreen(
                                                     },
                                                     modifier = Modifier.testTag("open_official_home_button")
                                                 ) {
-                                                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                    Icon(AppIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                                                     Spacer(Modifier.width(6.dp))
                                                     Text("فتح رسمياً")
                                                 }
@@ -524,7 +504,7 @@ fun HomeScreen(
                                                         onOpenTool("ai")
                                                     }
                                                 ) {
-                                                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                    Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                                                     Spacer(Modifier.width(6.dp))
                                                     Text("تحليل ذكي")
                                                 }
@@ -540,7 +520,7 @@ fun HomeScreen(
                         SectionCard(
                             title = "ذكاء الحافظة",
                             subtitle = "الوضع الحالي: ${preferences.clipboardMode.labelAr}",
-                            icon = Icons.Default.ContentPaste,
+                            icon = AppIcons.ContentPaste,
                             headerAction = {
                                 IconButton(
                                     onClick = { viewModel.checkClipboardExplicitly(analyzeImmediately = false) },
@@ -602,7 +582,7 @@ fun HomeScreen(
                         }
                         SectionCard(
                             title = "إحصاءات مختصرة",
-                            icon = Icons.Default.Analytics,
+                            icon = AppIcons.Analytics,
                             headerAction = {
                                 TextButton(onClick = { onOpenTool("stats") }) {
                                     Text("التفاصيل")
@@ -624,7 +604,7 @@ fun HomeScreen(
                     HomeCardId.STORAGE_SUMMARY -> item(key = cardId.name) {
                         SectionCard(
                             title = "مساحة التخزين",
-                            icon = Icons.Default.Storage,
+                            icon = AppIcons.Storage,
                             headerAction = {
                                 TextButton(
                                     onClick = { onOpenTool("smartstorage") },
@@ -683,7 +663,7 @@ fun HomeScreen(
                                             .fillMaxWidth()
                                             .testTag("clear_temp_cache_button")
                                     ) {
-                                        Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(AppIcons.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
                                         Text("تنظيف المؤقت (${Formatters.formatBytes(summary.appCacheBytes)})")
                                     }
@@ -700,14 +680,14 @@ fun HomeScreen(
                         }
                         SectionCard(
                             title = "التنزيلات الجارية",
-                            icon = Icons.Default.Download,
+                            icon = AppIcons.Download,
                             headerAction = {
                                 TextButton(onClick = onOpenDownloads) { Text("عرض الكل") }
                             }
                         ) {
                             if (activeList.isEmpty()) {
                                 EmptyStatePanel(
-                                    icon = Icons.Default.Download,
+                                    icon = AppIcons.Download,
                                     title = "لا توجد تنزيلات جارية",
                                     message = "حلّل رابطاً مباشراً لبدء التنزيل في الخلفية."
                                 )
@@ -750,7 +730,7 @@ fun HomeScreen(
                     HomeCardId.RECENT_LINKS -> item(key = cardId.name) {
                         SectionCard(
                             title = "الروابط الحديثة",
-                            icon = Icons.Default.History,
+                            icon = AppIcons.History,
                             headerAction = {
                                 if (recentLinks.isNotEmpty()) {
                                     TextButton(onClick = viewModel::clearRecentLinks) { Text("مسح") }
@@ -786,7 +766,7 @@ fun HomeScreen(
                                             )
                                         }
                                         IconButton(onClick = { viewModel.deleteRecentLink(link.id) }) {
-                                            Icon(Icons.Default.DeleteOutline, contentDescription = "حذف الرابط")
+                                            Icon(AppIcons.DeleteOutline, contentDescription = "حذف الرابط")
                                         }
                                     }
                                 }
@@ -796,18 +776,20 @@ fun HomeScreen(
 
                     HomeCardId.RECENT_VIDEOS -> item(key = cardId.name) {
                         val videos = libraryMedia.filter { it.mediaType == MediaType.VIDEO }.take(4)
-                        val filteredOutputs = remember(recentOutputs, selectedOutputCategory) {
-                            val base = if (selectedOutputCategory == null) {
+                        val categoryFilteredOutputs = remember(recentOutputs, selectedOutputCategory) {
+                            if (selectedOutputCategory == null) {
                                 recentOutputs
                             } else {
                                 recentOutputs.filter { it.category == selectedOutputCategory }
                             }
-                            base.take(6)
+                        }
+                        val filteredOutputs = remember(categoryFilteredOutputs, showAllOutputs) {
+                            if (showAllOutputs) categoryFilteredOutputs else categoryFilteredOutputs.take(6)
                         }
                         SectionCard(
                             title = if (recentOutputs.isNotEmpty()) "المخرجات والملفات المنظمة" else "آخر الفيديوهات",
                             subtitle = if (recentOutputs.isNotEmpty()) "مرتبة تلقائياً حسب النوع والمجلد" else null,
-                            icon = Icons.Default.FolderCopy,
+                            icon = AppIcons.FolderCopy,
                             headerAction = {
                                 TextButton(onClick = onOpenLibrary) { Text("المكتبة") }
                             }
@@ -838,7 +820,7 @@ fun HomeScreen(
                                     }
                                     if (filteredOutputs.isEmpty()) {
                                         EmptyStatePanel(
-                                            icon = Icons.Default.FolderCopy,
+                                            icon = AppIcons.FolderCopy,
                                             title = "لا توجد ملفات في هذا التصنيف",
                                             message = "اختر تصنيف «الكل» لعرض جميع المخرجات."
                                         )
@@ -847,10 +829,10 @@ fun HomeScreen(
                                             val isAudio = out.category == OutputCategory.AUDIO
                                             val isPlayable = out.category == OutputCategory.VIDEO || out.category == OutputCategory.AUDIO
                                             val itemIcon = when (out.category) {
-                                                OutputCategory.VIDEO -> Icons.Default.PlayCircle
-                                                OutputCategory.AUDIO -> Icons.Default.MusicNote
-                                                OutputCategory.IMAGE -> Icons.Default.Image
-                                                OutputCategory.DOCUMENT -> Icons.Default.Description
+                                                OutputCategory.VIDEO -> AppIcons.PlayCircle
+                                                OutputCategory.AUDIO -> AppIcons.MusicNote
+                                                OutputCategory.IMAGE -> AppIcons.Image
+                                                OutputCategory.DOCUMENT -> AppIcons.Description
                                             }
                                             Surface(
                                                 shape = RoundedCornerShape(14.dp),
@@ -888,12 +870,24 @@ fun HomeScreen(
                                                             fontWeight = FontWeight.Medium
                                                         )
                                                         Text(
-                                                            text = "${out.folderName} • ${out.category.labelAr} • ${Formatters.formatBytes(out.sizeBytes)}",
+                                                            text = "${out.folderName} • ${out.category.labelAr} • ${Formatters.formatBytes(out.sizeBytes)} • ${Formatters.formatRelativeArabic(out.lastModifiedMs)}",
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             maxLines = 1,
                                                             overflow = TextOverflow.Ellipsis
                                                         )
+                                                    }
+                                                    if (out.category != OutputCategory.DOCUMENT) {
+                                                        IconButton(
+                                                            onClick = { viewModel.publishOutputToGallery(out.file, out.category) }
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = AppIcons.SaveAlt,
+                                                                contentDescription = "حفظ في المعرض",
+                                                                tint = MaterialTheme.colorScheme.secondary,
+                                                                modifier = Modifier.size(19.dp)
+                                                            )
+                                                        }
                                                     }
                                                     IconButton(
                                                         onClick = {
@@ -931,7 +925,7 @@ fun HomeScreen(
                                                         onClick = { viewModel.deleteOrganizedOutput(out.file) }
                                                     ) {
                                                         Icon(
-                                                            imageVector = Icons.Default.DeleteOutline,
+                                                            imageVector = AppIcons.DeleteOutline,
                                                             contentDescription = "حذف",
                                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             modifier = Modifier.size(19.dp)
@@ -940,11 +934,22 @@ fun HomeScreen(
                                                 }
                                             }
                                         }
+                                        if (categoryFilteredOutputs.size > 6) {
+                                            TextButton(
+                                                onClick = { showAllOutputs = !showAllOutputs },
+                                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                                            ) {
+                                                Text(
+                                                    if (showAllOutputs) "عرض أحدث 6 فقط"
+                                                    else "عرض الكل (${categoryFilteredOutputs.size})"
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             } else if (videos.isEmpty()) {
                                 EmptyStatePanel(
-                                    icon = Icons.Default.FolderCopy,
+                                    icon = AppIcons.FolderCopy,
                                     title = "مساحة المخرجات جاهزة",
                                     message = "ستظهر هنا الملفات المصدرة والمحملة مرتبة تلقائياً."
                                 )
@@ -957,7 +962,7 @@ fun HomeScreen(
                                             .padding(vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(Icons.Default.PlayCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        Icon(AppIcons.PlayCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                         Spacer(Modifier.width(10.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
@@ -976,7 +981,7 @@ fun HomeScreen(
                     HomeCardId.TOOL_SHORTCUTS -> item(key = cardId.name) {
                         SectionCard(
                             title = "اختصارات الأدوات",
-                            icon = Icons.Default.AutoAwesome
+                            icon = AppIcons.AutoAwesome
                         ) {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -985,42 +990,42 @@ fun HomeScreen(
                                 AssistChip(
                                     onClick = { onOpenTool("inbox") },
                                     label = { Text("صندوق الروابط الذكي") },
-                                    leadingIcon = { Icon(Icons.Default.Inbox, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.Inbox, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("batch") },
                                     label = { Text("التنزيل الجماعي") },
-                                    leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.Download, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("video") },
                                     label = { Text("قص الفيديو") },
-                                    leadingIcon = { Icon(Icons.Default.ContentCut, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.ContentCut, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("audio") },
                                     label = { Text("استوديو الصوت") },
-                                    leadingIcon = { Icon(Icons.Default.GraphicEq, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.GraphicEq, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("photo") },
                                     label = { Text("استوديو الصور") },
-                                    leadingIcon = { Icon(Icons.Default.PhotoFilter, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.PhotoFilter, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("subtitle") },
                                     label = { Text("الترجمات") },
-                                    leadingIcon = { Icon(Icons.Default.Subtitles, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.Subtitles, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("ai") },
                                     label = { Text("التفكير العميق AI") },
-                                    leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.AutoAwesome, contentDescription = null) }
                                 )
                                 AssistChip(
                                     onClick = { onOpenTool("projects") },
                                     label = { Text("المشروعات") },
-                                    leadingIcon = { Icon(Icons.Default.FolderCopy, contentDescription = null) }
+                                    leadingIcon = { Icon(AppIcons.FolderCopy, contentDescription = null) }
                                 )
                             }
                         }

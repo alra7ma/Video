@@ -24,12 +24,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AudioFile
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedCard
@@ -331,7 +328,7 @@ fun WatermarkPanel(
                     FilledTonalButton(
                         onClick = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                     ) {
-                        Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (watermark.imageUri == null) "اختيار صورة شعار" else "تغيير صورة الشعار")
                     }
@@ -438,7 +435,7 @@ fun AudioMusicVoiceoverPanel(
                         onClick = { musicPicker.launch(arrayOf("audio/*")) },
                         modifier = Modifier.weight(1f).testTag("studio_pick_music_btn")
                     ) {
-                        Icon(Icons.Default.AudioFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.AudioFile, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(audio.musicTitle ?: "اختيار موسيقى")
                     }
@@ -486,7 +483,7 @@ fun AudioMusicVoiceoverPanel(
                         else ButtonDefaults.buttonColors(),
                         modifier = Modifier.weight(1f).testTag("studio_record_voiceover_btn")
                     ) {
-                        Icon(if (isRecordingVoiceover) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(if (isRecordingVoiceover) AppIcons.Stop else AppIcons.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (isRecordingVoiceover) "إيقاف وحفظ التسجيل" else "تسجيل صوتي")
                     }
@@ -494,7 +491,7 @@ fun AudioMusicVoiceoverPanel(
                         onClick = { voiceFilePicker.launch(arrayOf("audio/*")) },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.AudioFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.AudioFile, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("استيراد ملف")
                     }

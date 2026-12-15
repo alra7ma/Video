@@ -15,13 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.CellTower
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Wifi
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -58,7 +52,7 @@ fun DownloadSchedulerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.Schedule, contentDescription = null) },
+        icon = { Icon(AppIcons.Schedule, contentDescription = null) },
         title = { Text("مجدول وقواعد التنزيلات") },
         text = {
             Column(
@@ -73,7 +67,7 @@ fun DownloadSchedulerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.Wifi, contentDescription = null)
+                        Icon(AppIcons.Wifi, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text("Wi-Fi فقط", fontWeight = FontWeight.SemiBold)
@@ -98,7 +92,7 @@ fun DownloadSchedulerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.CellTower, contentDescription = null)
+                        Icon(AppIcons.CellTower, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text("السماح ببيانات الهاتف", fontWeight = FontWeight.SemiBold)
@@ -140,7 +134,7 @@ fun DownloadSchedulerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.BatteryChargingFull, contentDescription = null)
+                        Icon(AppIcons.BatteryChargingFull, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Column {
                             Text("تأجيل عند انخفاض البطارية", fontWeight = FontWeight.SemiBold)
@@ -215,7 +209,7 @@ fun DownloadErrorLogDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        icon = { Icon(AppIcons.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
         title = { Text("سجل أخطاء التنزيل (${logs.size})") },
         text = {
             if (logs.isEmpty()) {
@@ -262,7 +256,7 @@ fun DownloadErrorLogDialog(
         dismissButton = {
             if (logs.isNotEmpty()) {
                 TextButton(onClick = onClearLogs) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = null)
+                    Icon(AppIcons.DeleteSweep, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
                     Text("مسح السجل")
                 }
@@ -280,7 +274,7 @@ fun CellularConsentDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Default.CellTower, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        icon = { Icon(AppIcons.CellTower, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         title = { Text("تنبيه استهلاك بيانات الهاتف") },
         text = {
             Text(

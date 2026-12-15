@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.VideoLibrary
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -68,7 +65,7 @@ fun VideoToAudioPanel(viewModel: AudioStudioViewModel) {
                     onClick = { mediaPicker.launch(arrayOf("video/*", "audio/*")) },
                     modifier = Modifier.testTag("v2a_pick_sources_button")
                 ) {
-                    Icon(Icons.Default.VideoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.VideoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         if (spec.sourceUris.isEmpty()) "اختيار فيديو أو عدة ملفات"
@@ -208,7 +205,7 @@ fun VideoToAudioPanel(viewModel: AudioStudioViewModel) {
                     FilledTonalButton(onClick = {
                         coverPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) {
-                        Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (spec.metadata.coverArtUri == null) "تضمين صورة غلاف (M4A)" else "تم اختيار صورة الغلاف (تغيير)")
                     }
@@ -222,7 +219,7 @@ fun VideoToAudioPanel(viewModel: AudioStudioViewModel) {
                     .fillMaxWidth()
                     .testTag("v2a_extract_button")
             ) {
-                Icon(Icons.Default.DownloadDone, contentDescription = null)
+                Icon(AppIcons.DownloadDone, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     if (spec.sourceUris.size > 1) "استخراج ${spec.sourceUris.size} ملفات (${spec.format.extension.uppercase()})"

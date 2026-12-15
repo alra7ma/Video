@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CenterFocusStrong
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EditLocationAlt
 import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -65,7 +63,7 @@ fun VisualLabTrackingAndPrivacyPanel(viewModel: VisualLabViewModel) {
     var followMotion by remember { mutableStateOf(true) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "Smart Motion Tracking — التتبع الذكي للأهداف", icon = Icons.Default.CenterFocusStrong) {
+        SectionCard(title = "Smart Motion Tracking — التتبع الذكي للأهداف", icon = AppIcons.CenterFocusStrong) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "حدّد موضع المربع السماوي بالنقر على المعاينة بعد تفعيل «تحديد هدف التتبع»، واضبط أبعاده:",
@@ -75,7 +73,7 @@ fun VisualLabTrackingAndPrivacyPanel(viewModel: VisualLabViewModel) {
                     onClick = { viewModel.setCanvasTool(VisualLabCanvasTool.TRACK_BOX) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.EditLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.EditLocationAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("تفعيل النقر لتحديد موقع المربع على المعاينة")
                 }
@@ -165,7 +163,7 @@ fun VisualLabTrackingAndPrivacyPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "الخصوصية البصرية (الوجوه واللوحات والهواتف)", icon = Icons.Default.PrivacyTip) {
+        SectionCard(title = "الخصوصية البصرية (الوجوه واللوحات والهواتف)", icon = AppIcons.PrivacyTip) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     PrivacyRegionType.entries.forEach { pt ->

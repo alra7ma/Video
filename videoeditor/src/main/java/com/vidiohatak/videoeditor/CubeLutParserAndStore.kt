@@ -131,7 +131,7 @@ object CubeLutParserAndStore {
             val fallbackTitle = displayName?.substringBeforeLast('.')?.ifBlank { "Custom_LUT" } ?: "Custom_LUT"
             val parsed = parseCubeText(content, fallbackTitle)
             val safeName = fallbackTitle.replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_").take(36).ifBlank { "lut" }
-            val outFile = File(getLutsDirectory(storageManager), "${safeName}_${System.currentTimeMillis()}.cube")
+            val outFile = File(getLutsDirectory(storageManager), "${safeName}_${storageManager.createReadableStamp()}.cube")
             outFile.writeText(content)
             AppResult.Success(
                 LutPreset(
@@ -183,7 +183,7 @@ object CubeLutParserAndStore {
             }
 
             val safeName = cleanTitle.replace(Regex("[^a-zA-Z0-9_\\-\u0600-\u06FF]"), "_").take(36).ifBlank { "custom_lut" }
-            val outFile = File(getLutsDirectory(storageManager), "${safeName}_${System.currentTimeMillis()}.cube")
+            val outFile = File(getLutsDirectory(storageManager), "${safeName}_${storageManager.createReadableStamp()}.cube")
             outFile.writeText(sb.toString())
 
             AppResult.Success(

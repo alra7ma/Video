@@ -449,9 +449,6 @@ interface MediaCategoryDao {
     @Query("SELECT * FROM media_categories ORDER BY isDefault DESC, createdAtMs ASC")
     fun observeAll(): Flow<List<MediaCategoryEntity>>
 
-    @Query("SELECT COUNT(*) FROM media_categories")
-    suspend fun count(): Int
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: MediaCategoryEntity)
 

@@ -14,13 +14,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AutoAwesome
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QuestionAnswer
-import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -62,7 +58,7 @@ fun VideoSummarizerPanel(
     onJumpToMoment: (Long) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "تلخيص الفيديو الذكي", icon = Icons.Default.AutoAwesome) {
+        SectionCard(title = "تلخيص الفيديو الذكي", icon = AppIcons.AutoAwesome) {
             Text(
                 text = "ينشئ ملخصاً قصيراً ومفصلاً وأهم النقاط والفصول الزمنية والعناوين والكلمات المفتاحية بالاعتماد الحصري على التفريغ أو OCR.",
                 style = MaterialTheme.typography.bodySmall,
@@ -74,14 +70,14 @@ fun VideoSummarizerPanel(
                 enabled = hasContent && !isBusy,
                 modifier = Modifier.testTag("intel_summarize_button")
             ) {
-                Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("تلخيص الفيديو")
             }
         }
 
         if (summary != null) {
-            SectionCard(title = "الملخص القصير والمفصل", icon = Icons.Default.AutoAwesome) {
+            SectionCard(title = "الملخص القصير والمفصل", icon = AppIcons.AutoAwesome) {
                 Text("ملخص قصير:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(summary.shortSummary, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
@@ -150,7 +146,7 @@ fun AskAboutVideoPanel(
     var questionText by remember { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "اسأل عن هذا الفيديو", icon = Icons.Default.QuestionAnswer) {
+        SectionCard(title = "اسأل عن هذا الفيديو", icon = AppIcons.QuestionAnswer) {
             Text(
                 text = "تُستمد الإجابات حصراً من تفريغ الفيديو ونصوص الشاشة OCR مع الطوابع الزمنية الداعمة؛ عند غياب المعلومة لا يتم اختلاق أي حقائق.",
                 style = MaterialTheme.typography.bodySmall,
@@ -246,7 +242,7 @@ fun AutoSubtitleStudioPanel(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "الترجمة التلقائية وإنشاء ملفات SRT / WebVTT", icon = Icons.Default.Subtitles) {
+        SectionCard(title = "الترجمة التلقائية وإنشاء ملفات SRT / WebVTT", icon = AppIcons.Subtitles) {
             Text(
                 text = "توقيت تلقائي للجمل مع إمكانية تعديل النصوص والأزمنة، والترجمة الاختيارية، وتصدير SRT/VTT أو دمجها في نسخة MP4 جديدة عند طلبك فقط.",
                 style = MaterialTheme.typography.bodySmall,
@@ -269,7 +265,7 @@ fun AutoSubtitleStudioPanel(
                     enabled = segments.isNotEmpty() && !isBusy,
                     modifier = Modifier.testTag("intel_translate_subtitles_button")
                 ) {
-                    Icon(Icons.Default.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("ترجمة السطور تلقائياً")
                 }
@@ -295,7 +291,7 @@ fun AutoSubtitleStudioPanel(
                 enabled = hasVideo && segments.isNotEmpty() && !isBusy,
                 modifier = Modifier.testTag("intel_burn_subtitles_button")
             ) {
-                Icon(Icons.Default.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(AppIcons.MovieCreation, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("حرق/دمج الترجمة في فيديو MP4 جديد (بطلب صريح)")
             }

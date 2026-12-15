@@ -19,16 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Colorize
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Memory
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -84,7 +75,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "AI Visual Isolation — عزل الخلفية والعناصر", icon = Icons.Default.Layers) {
+        SectionCard(title = "AI Visual Isolation — عزل الخلفية والعناصر", icon = AppIcons.Layers) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     VisualIsolationMode.entries.forEach { mode ->
@@ -114,7 +105,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
                         onClick = { viewModel.setCanvasTool(VisualLabCanvasTool.EYEDROPPER_KEY) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Colorize, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.Colorize, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("التقاط لون الكروما مباشرة بالنقر على المعاينة")
                     }
@@ -152,7 +143,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "الخلفية البديلة والتمويه", icon = Icons.Default.Image) {
+        SectionCard(title = "الخلفية البديلة والتمويه", icon = AppIcons.Image) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     IsolationBackgroundMode.entries.forEach { bgMode ->
@@ -195,7 +186,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "تعديل القناع يدوياً (Manual Masking)", icon = Icons.Default.Brush) {
+        SectionCard(title = "تعديل القناع يدوياً (Manual Masking)", icon = AppIcons.Brush) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "اختر «فرشاة القناع (+ إبقاء)» أو «(- مسح)» من شريط الأدوات أسفل المعاينة، ثم انقر على المناطق التي تريد إضافتها أو إزالتها. اللمسات الحالية: ${iso.manualStrokes.size}",
@@ -217,7 +208,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
                         enabled = iso.manualStrokes.isNotEmpty(),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تراجع")
                     }
@@ -226,7 +217,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
                         enabled = iso.manualStrokes.isNotEmpty(),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("مسح القناع")
                     }
@@ -234,7 +225,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
             }
         }
 
-        SectionCard(title = "نماذج ONNX الاختيارية للعزل العصبي (محلياً)", icon = Icons.Default.Memory) {
+        SectionCard(title = "نماذج ONNX الاختيارية للعزل العصبي (محلياً)", icon = AppIcons.Memory) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "تنزيل النماذج اختياري ويتم بمبادرتك فقط. بعد التثبيت تعمل المعالجة على جهازك دون إنترنت.",
@@ -263,7 +254,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
                                 }
                             } else {
                                 FilledTonalButton(onClick = { viewModel.downloadVisionModel(spec) }, enabled = !isBusy) {
-                                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("تنزيل")
                                 }
@@ -275,7 +266,7 @@ fun VisualLabIsolationAndMaskPanel(viewModel: VisualLabViewModel) {
                     onClick = { importOnnxLauncher.launch(arrayOf("*/*")) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(AppIcons.FileOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("استيراد ملف نموذج .onnx من الجهاز")
                 }

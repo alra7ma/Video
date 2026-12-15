@@ -30,9 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Pause
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
@@ -241,7 +239,7 @@ fun AiVideoCreatorScreen(
                             onClick = { onOpenInMultiTrack(viewModel.buildCurrentProjectState()) },
                             modifier = Modifier.padding(end = 8.dp).testTag("ai_creator_open_multitrack")
                         ) {
-                            Icon(Icons.Default.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("تعديل متعدد المسارات")
                         }
@@ -344,7 +342,7 @@ fun AiVideoCreatorScreen(
                                             modifier = Modifier.testTag("ai_creator_preview_play_btn")
                                         ) {
                                             Icon(
-                                                if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                                if (isPlaying) AppIcons.Pause else Icons.Default.PlayArrow,
                                                 contentDescription = if (isPlaying) "إيقاف" else "معاينة"
                                             )
                                             Spacer(Modifier.width(4.dp))
@@ -355,7 +353,7 @@ fun AiVideoCreatorScreen(
                                             enabled = !isBusy,
                                             modifier = Modifier.testTag("ai_creator_export_mp4_btn")
                                         ) {
-                                            Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                            Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(4.dp))
                                             Text("تصدير MP4")
                                         }

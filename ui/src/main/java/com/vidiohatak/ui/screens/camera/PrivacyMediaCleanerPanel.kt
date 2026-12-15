@@ -24,16 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoFixHigh
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FaceRetouchingOff
-import androidx.compose.material.icons.filled.LocationOff
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.PrivacyTip
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -92,7 +86,7 @@ fun PrivacyMediaCleanerPanel(
     val selectedRegion = state.regions.firstOrNull { it.id == selectedRegionId } ?: state.regions.firstOrNull()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "منظف الخصوصية الذكي (EXIF + التمويه والتتبع)", icon = Icons.Default.PrivacyTip) {
+        SectionCard(title = "منظف الخصوصية الذكي (EXIF + التمويه والتتبع)", icon = AppIcons.PrivacyTip) {
             Text(
                 "تتم كل عمليات فحص EXIF والكشف عن الوجوه واللوحات وأرقام الهواتف والتمويه محلياً على الجهاز دون تعديل الملف الأصلي أو رفع أي بيانات.",
                 style = MaterialTheme.typography.bodySmall,
@@ -107,7 +101,7 @@ fun PrivacyMediaCleanerPanel(
                     },
                     modifier = Modifier.testTag("pick_privacy_media_button")
                 ) {
-                    Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                    Icon(AppIcons.PhotoLibrary, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
                     Text(if (state.mediaUri == null) "اختيار صورة أو فيديو" else "تغيير الملف")
                 }
@@ -176,7 +170,7 @@ fun PrivacyMediaCleanerPanel(
                         onClick = viewModel::detectPrivacyRegionsOnCurrentFrame,
                         modifier = Modifier.testTag("detect_privacy_regions_button")
                     ) {
-                        Icon(Icons.Default.FaceRetouchingOff, contentDescription = null)
+                        Icon(AppIcons.FaceRetouchingOff, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("رصد تلقائي (وجوه/لوحات/هواتف)")
                     }
@@ -200,7 +194,7 @@ fun PrivacyMediaCleanerPanel(
                         onClick = viewModel::trackPrivacyRegionsAcrossVideo,
                         modifier = Modifier.testTag("track_privacy_video_button")
                     ) {
-                        Icon(Icons.Default.AutoFixHigh, contentDescription = null)
+                        Icon(AppIcons.AutoFixHigh, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("تتبع المناطق عبر مشاهد الفيديو")
                     }
@@ -210,7 +204,7 @@ fun PrivacyMediaCleanerPanel(
 
         // EXIF Location & Metadata Cleaning Card (for Photos)
         if (state.mediaUri != null && !state.isVideo) {
-            SectionCard(title = "إزالة الموقع وبيانات EXIF الحساسة", icon = Icons.Default.LocationOff) {
+            SectionCard(title = "إزالة الموقع وبيانات EXIF الحساسة", icon = AppIcons.LocationOff) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -241,7 +235,7 @@ fun PrivacyMediaCleanerPanel(
 
         // Regions List & Selected Region Inspector
         if (state.regions.isNotEmpty()) {
-            SectionCard(title = "المناطق المحمية (${state.regions.size})", icon = Icons.Default.VisibilityOff) {
+            SectionCard(title = "المناطق المحمية (${state.regions.size})", icon = AppIcons.VisibilityOff) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     state.regions.forEachIndexed { idx, reg ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -320,14 +314,14 @@ fun PrivacyMediaCleanerPanel(
 
         // Export Clean Media Action + Verification Result
         if (state.mediaUri != null) {
-            SectionCard(title = "تصدير نسخة نظيفة وآمنة (دون تعديل الأصل)", icon = Icons.Default.Save) {
+            SectionCard(title = "تصدير نسخة نظيفة وآمنة (دون تعديل الأصل)", icon = AppIcons.Save) {
                 Button(
                     onClick = viewModel::exportCleanedPrivacyMedia,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("export_privacy_clean_button")
                 ) {
-                    Icon(Icons.Default.Save, contentDescription = null)
+                    Icon(AppIcons.Save, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(if (state.isVideo) "تصدير فيديو محمي الخصوصية MP4" else "تصدير صورة نظيفة بلا GPS/EXIF")
                 }

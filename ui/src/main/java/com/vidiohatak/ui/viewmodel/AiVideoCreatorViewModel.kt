@@ -488,7 +488,7 @@ class AiVideoCreatorViewModel(
                 is AppResult.Error -> _events.tryEmit(res.message)
                 is AppResult.Success -> {
                     val file = withContext(Dispatchers.IO) {
-                        val f = File(storageManager.exportsDir, "ai_scene_${scene.sceneNumber}_${System.currentTimeMillis()}.png")
+                        val f = storageManager.createExportFile("ai_scene_${scene.sceneNumber}", "png")
                         FileOutputStream(f).use { fos -> res.data.compress(Bitmap.CompressFormat.PNG, 95, fos) }
                         f
                     }
@@ -1055,7 +1055,7 @@ class AiVideoCreatorViewModel(
         }
     }
 
-    fun rebuildActivePreview() {
+    private fun rebuildActivePreview() {
         previewJob?.cancel()
         previewJob = viewModelScope.launch(exceptionHandler) {
             if (_activeSubStudio.value == AiCreatorSubStudio.THUMBNAIL_STUDIO) {

@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.PhotoLibrary
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -121,7 +119,7 @@ fun PhotoCollagePanel(viewModel: PhotoStudioViewModel) {
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         modifier = Modifier.testTag("pick_collage_photos_button")
                     ) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                        Icon(AppIcons.PhotoLibrary, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("اختيار صور (${selectedUris.size}/6)")
                     }
@@ -139,7 +137,7 @@ fun PhotoCollagePanel(viewModel: PhotoStudioViewModel) {
                         },
                         modifier = Modifier.testTag("export_collage_button")
                     ) {
-                        Icon(Icons.Default.DownloadDone, contentDescription = null)
+                        Icon(AppIcons.DownloadDone, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("حفظ الكولاج")
                     }
@@ -273,7 +271,7 @@ fun VideoCoverMakerPanel(
                         },
                         modifier = Modifier.testTag("export_video_cover_button")
                     ) {
-                        Icon(Icons.Default.DownloadDone, contentDescription = null)
+                        Icon(AppIcons.DownloadDone, contentDescription = null)
                         Spacer(Modifier.width(6.dp))
                         Text("حفظ الغلاف")
                     }

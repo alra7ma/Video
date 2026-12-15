@@ -21,12 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BookmarkAdd
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Subtitles
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -78,7 +73,7 @@ fun AiStudioScreen(
             SectionCard(
                 title = "استوديو التفكير العميق",
                 subtitle = if (deepThinking) "نموذج Gemini 4 Carbon • مستوى تفكير عالٍ (HIGH)" else "نموذج سريع للاستفسارات اليومية",
-                icon = Icons.Default.Psychology
+                icon = AppIcons.Psychology
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -151,7 +146,7 @@ fun AiStudioScreen(
         item {
             when (val state = aiState) {
                 AiUiState.Idle -> EmptyStatePanel(
-                    icon = Icons.Default.AutoAwesome,
+                    icon = AppIcons.AutoAwesome,
                     title = "جاهز لمساعدتك",
                     message = "اكتب وصف مشروعك أو استفسارك واضغط إرسال للحصول على استجابة مباشرة."
                 )
@@ -166,17 +161,17 @@ fun AiStudioScreen(
                         Text("يعمل النموذج الآن على تحليل طلبك...")
                     }
                 }
-                is AiUiState.Streaming -> SectionCard(title = "الاستجابة المباشرة...", icon = Icons.Default.AutoAwesome) {
+                is AiUiState.Streaming -> SectionCard(title = "الاستجابة المباشرة...", icon = AppIcons.AutoAwesome) {
                     Text(state.text, style = MaterialTheme.typography.bodyLarge)
                 }
                 is AiUiState.Success -> SectionCard(
                     title = if (state.usedDeepThinking) "نتيجة التفكير العميق" else "النتيجة",
-                    icon = Icons.Default.AutoAwesome,
+                    icon = AppIcons.AutoAwesome,
                     headerAction = {
                         FilledTonalButton(
                             onClick = { viewModel.saveAiResultAsProject("خطة AI: ${prompt.take(24)}", state.text) }
                         ) {
-                            Icon(Icons.Default.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(AppIcons.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
                             Text("حفظ كمشروع")
                         }
@@ -231,13 +226,13 @@ fun SubtitleStudioScreen(
         item { SubScreenHeader(title = "محرر الترجمات (SRT / VTT)", onBack = onBack) }
 
         item {
-            SectionCard(title = "استيراد أو لصق الترجمة", icon = Icons.Default.Subtitles) {
+            SectionCard(title = "استيراد أو لصق الترجمة", icon = AppIcons.Subtitles) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(
                         onClick = { openSubLauncher.launch(arrayOf("text/*", "application/x-subrip")) },
                         modifier = Modifier.testTag("import_subtitle_button")
                     ) {
-                        Icon(Icons.Default.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(AppIcons.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("استيراد ملف SRT/VTT")
                     }
@@ -268,7 +263,7 @@ fun SubtitleStudioScreen(
                     OutlinedButton(onClick = { viewModel.shiftSubtitles(-500L) }) { Text("-500ms") }
                     OutlinedButton(onClick = { viewModel.shiftSubtitles(500L) }) { Text("+500ms") }
                     Button(onClick = { viewModel.exportSubtitles(asVtt = false) }) {
-                        Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(AppIcons.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تصدير SRT")
                     }

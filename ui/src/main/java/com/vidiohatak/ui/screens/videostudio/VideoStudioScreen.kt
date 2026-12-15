@@ -30,22 +30,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.BrandingWatermark
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
+import com.vidiohatak.ui.icons.AppIcons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCut
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.MovieFilter
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -101,15 +89,15 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 enum class StudioToolTab(val labelAr: String, val icon: ImageVector) {
-    BASICS("القص والمقاطع", Icons.Default.ContentCut),
-    MULTI_SPLIT("التقسيم والمتعدد", Icons.AutoMirrored.Filled.CallSplit),
-    TRANSITIONS("الانتقالات", Icons.Default.MovieFilter),
-    SPEED("السرعة والعكس", Icons.Default.Speed),
-    TRANSFORM("الصورة والأبعاد", Icons.Default.AspectRatio),
-    EFFECTS("المؤثرات (16)", Icons.Default.AutoFixHigh),
-    TEXT("النصوص", Icons.Default.TextFields),
-    WATERMARK("العلامة المائية", Icons.AutoMirrored.Filled.BrandingWatermark),
-    AUDIO("الصوت والموسيقى", Icons.Default.GraphicEq)
+    BASICS("القص والمقاطع", AppIcons.ContentCut),
+    MULTI_SPLIT("التقسيم والمتعدد", AppIcons.CallSplit),
+    TRANSITIONS("الانتقالات", AppIcons.MovieFilter),
+    SPEED("السرعة والعكس", AppIcons.Speed),
+    TRANSFORM("الصورة والأبعاد", AppIcons.AspectRatio),
+    EFFECTS("المؤثرات (16)", AppIcons.AutoFixHigh),
+    TEXT("النصوص", AppIcons.TextFields),
+    WATERMARK("العلامة المائية", AppIcons.BrandingWatermark),
+    AUDIO("الصوت والموسيقى", AppIcons.GraphicEq)
 }
 
 @OptIn(UnstableApi::class)
@@ -272,14 +260,14 @@ fun VideoStudioScreen(
                     enabled = canUndo,
                     modifier = Modifier.testTag("studio_undo_btn")
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "تراجع")
+                    Icon(AppIcons.Undo, contentDescription = "تراجع")
                 }
                 IconButton(
                     onClick = viewModel::redo,
                     enabled = canRedo,
                     modifier = Modifier.testTag("studio_redo_btn")
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "إعادة")
+                    Icon(AppIcons.Redo, contentDescription = "إعادة")
                 }
                 Button(
                     onClick = { viewModel.exportFullProject(mergeOnly = false) },
@@ -287,7 +275,7 @@ fun VideoStudioScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.testTag("studio_export_btn")
                 ) {
-                    Icon(Icons.Default.DownloadDone, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(AppIcons.DownloadDone, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("تصدير")
                 }
@@ -444,7 +432,7 @@ fun VideoStudioScreen(
                             modifier = Modifier.testTag("studio_preview_play_btn")
                         ) {
                             Icon(
-                                imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                imageVector = if (isPlaying) AppIcons.Pause else Icons.Default.PlayArrow,
                                 contentDescription = if (isPlaying) "إيقاف مؤقت" else "معاينة",
                                 tint = Color.White
                             )
