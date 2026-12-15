@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Flip
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
@@ -245,7 +245,7 @@ fun TransformAndAspectPanel(
                     FilledTonalButton(onClick = {
                         onUpdateTransform { it.copy(rotationDegrees = (it.rotationDegrees + 90f) % 360f) }
                     }) {
-                        Icon(Icons.Default.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("تدوير ${Formatters.wrapLtr("${transform.rotationDegrees.roundToInt()}°")}")
                     }

@@ -70,7 +70,6 @@ import com.vidiohatak.videoeditor.VideoEnhancementLabExporter
 import com.vidiohatak.videoeditor.VideoMotionAndStabilizationAnalyzer
 import com.vidiohatak.videoeditor.VideoReverseAndFreezeProcessor
 import com.vidiohatak.videoeditor.VideoStudioEngine
-import com.vidiohatak.videoeditor.VideoTrimProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -133,7 +132,6 @@ class AppContainer(context: Context) {
     val mediaInspector = MediaInspector(appContext)
     val deviceCapabilityCenter = DeviceCapabilityCenter(appContext)
     val mediaIndexingEngine = MediaIndexingEngine(appContext, mediaLibraryRepository)
-    val videoTrimProcessor = VideoTrimProcessor(appContext, storageManager)
     val videoBatchCutProcessor = VideoBatchCutProcessor(appContext, storageManager)
     val videoReverseAndFreezeProcessor = VideoReverseAndFreezeProcessor(appContext, storageManager)
     val videoStudioEngine = VideoStudioEngine(appContext, storageManager)

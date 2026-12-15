@@ -28,30 +28,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.roundToInt
 
-data class PhotoEditConfig(
-    val rotationDegrees: Float = 0f,
-    val brightness: Float = 0f,
-    val contrast: Float = 1.0f,
-    val saturation: Float = 1.0f,
-    val grayscale: Boolean = false
-)
-
 class PhotoProcessor(
     private val context: Context,
     private val storageManager: StorageWorkspaceManager
 ) {
     suspend fun loadPreviewBitmap(uri: Uri, maxDim: Int = 1080): Bitmap? = withContext(Dispatchers.IO) {
         decodeSampledBitmap(uri, maxDim)
-    }
-
-    fun applyPreviewTransform(source: Bitmap, config: PhotoEditConfig): Bitmap {
-        val studioCfg = PhotoStudioEditConfig(
-            rotationDegrees = config.rotationDegrees,
-            brightness = config.brightness,
-            contrast = config.contrast,
-            saturation = if (config.grayscale) 0f else config.saturation
-        )
-        return applyStudioTransform(source, studioCfg, isPreview = true)
     }
 
     fun applyStudioTransform(
@@ -285,21 +267,6 @@ class PhotoProcessor(
         layout.draw(canvas)
         canvas.restore()
     }
-
-    suspend fun exportProcessedPhoto(
-        sourceUri: Uri,
-        config: PhotoEditConfig,
-        outputPrefix: String = "photo_edit"
-    ): AppResult<File> = exportStudioPhoto(
-        sourceUri = sourceUri,
-        config = PhotoStudioEditConfig(
-            rotationDegrees = config.rotationDegrees,
-            brightness = config.brightness,
-            contrast = config.contrast,
-            saturation = if (config.grayscale) 0f else config.saturation
-        ),
-        outputPrefix = outputPrefix
-    )
 
     suspend fun exportStudioPhoto(
         sourceUri: Uri,

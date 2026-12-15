@@ -191,14 +191,6 @@ class DownloadController(
         }
     }
 
-    suspend fun enqueueDownload(analysis: LinkAnalysisResult): DownloadTask {
-        return when (val outcome = enqueueDownloadOutcome(analysis)) {
-            is EnqueueOutcome.Enqueued -> outcome.task
-            is EnqueueOutcome.DuplicateSkipped -> outcome.existingTask
-            is EnqueueOutcome.Rejected -> throw IllegalStateException(outcome.reason)
-        }
-    }
-
     suspend fun enqueueSmartDownload(
         analysis: SmartMediaAnalysis,
         selectedQuality: MediaQualityOption,

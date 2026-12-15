@@ -142,10 +142,6 @@ class VideoStudioViewModel(
         syncMultiTrimDefaultsForClip(clipId)
     }
 
-    fun updateProjectName(name: String) {
-        commitChange(recordHistory = false) { it.copy(projectName = name) }
-    }
-
     fun undo() {
         historyStack.undo()?.let { restored ->
             _project.value = restored

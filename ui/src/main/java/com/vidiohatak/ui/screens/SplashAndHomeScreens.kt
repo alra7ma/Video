@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -102,13 +103,13 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
-    val scale = remember { Animatable(0.8f) }
+    val scale = remember { Animatable(0.86f) }
     val alpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        scale.animateTo(1.0f, animationSpec = tween(550, easing = FastOutSlowInEasing))
-        alpha.animateTo(1f, animationSpec = tween(450))
-        delay(650L)
+        scale.animateTo(1.0f, animationSpec = tween(360, easing = FastOutSlowInEasing))
+        alpha.animateTo(1f, animationSpec = tween(260))
+        delay(280L)
         onFinished()
     }
 
@@ -265,6 +266,14 @@ fun HomeScreen(
                                 onValueChange = viewModel::updateLinkInput,
                                 placeholder = { Text("https://youtube.com/... أو رابط فيديو مباشر") },
                                 singleLine = true,
+                                shape = RoundedCornerShape(16.dp),
+                                trailingIcon = {
+                                    if (linkInput.isNotBlank()) {
+                                        IconButton(onClick = { viewModel.updateLinkInput("") }) {
+                                            Icon(Icons.Default.Close, contentDescription = "مسح الرابط")
+                                        }
+                                    }
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("home_link_input")
@@ -553,10 +562,10 @@ fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                StatPill("مكتملة", completedCount.toString(), Modifier.weight(1f))
-                                StatPill("جارية", activeCount.toString(), Modifier.weight(1f))
-                                StatPill("مكتبتي", libraryMedia.size.toString(), Modifier.weight(1f))
-                                StatPill("مشروعات", projects.size.toString(), Modifier.weight(1f))
+                                StatPill("مكتملة", completedCount.toString(), Modifier.weight(1f), onClick = onOpenDownloads)
+                                StatPill("جارية", activeCount.toString(), Modifier.weight(1f), onClick = onOpenDownloads)
+                                StatPill("مكتبتي", libraryMedia.size.toString(), Modifier.weight(1f), onClick = onOpenLibrary)
+                                StatPill("مشروعات", projects.size.toString(), Modifier.weight(1f), onClick = { onOpenTool("projects") })
                             }
                         }
                     }
@@ -803,11 +812,18 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StatPill(label: String, value: String, modifier: Modifier = Modifier) {
+private fun StatPill(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
         modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         Column(
             modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
@@ -822,7 +838,9 @@ private fun StatPill(label: String, value: String, modifier: Modifier = Modifier
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

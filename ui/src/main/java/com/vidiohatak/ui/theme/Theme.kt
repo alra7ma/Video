@@ -43,12 +43,12 @@ val TajawalFontFamily = FontFamily(
 )
 
 val VidiohatakTypography = Typography(
-    displayLarge = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp),
-    headlineMedium = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp),
-    titleLarge = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 28.sp),
-    titleMedium = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp),
+    displayLarge = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 42.sp, letterSpacing = (-0.25).sp),
+    headlineMedium = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 31.sp),
+    titleLarge = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 23.sp),
     bodyLarge = TextStyle(fontFamily = TajawalFontFamily, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 23.sp),
-    bodyMedium = TextStyle(fontFamily = TajawalFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodyMedium = TextStyle(fontFamily = TajawalFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp),
     bodySmall = TextStyle(fontFamily = TajawalFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 18.sp),
     labelLarge = TextStyle(fontFamily = CairoFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
     labelMedium = TextStyle(fontFamily = TajawalFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp)
@@ -74,13 +74,17 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 secondaryContainer = Color(0xFF3E2C06),
                 onSecondaryContainer = Color(0xFFFFE4A3),
                 tertiary = Color(0xFF38BDF8),
-                background = Color(0xFF0A101B),
+                background = Color(0xFF090F1A),
                 onBackground = Color(0xFFEAF2FA),
-                surface = Color(0xFF0F172A),
+                surface = Color(0xFF10192D),
                 onSurface = Color(0xFFEAF2FA),
-                surfaceVariant = Color(0xFF17233A),
+                surfaceVariant = Color(0xFF17243D),
                 onSurfaceVariant = Color(0xFFB3C3DC),
-                outline = Color(0xFF2B3E5E),
+                surfaceContainerLow = Color(0xFF0D1526),
+                surfaceContainer = Color(0xFF131E34),
+                surfaceContainerHigh = Color(0xFF1A2844),
+                outline = Color(0xFF2E4366),
+                outlineVariant = Color(0xFF20304C),
                 error = Color(0xFFFF6B6B)
             )
         } else {
@@ -93,13 +97,17 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 onSecondary = Color.White,
                 secondaryContainer = Color(0xFFFEF0C7),
                 onSecondaryContainer = Color(0xFF3F2000),
-                background = Color(0xFFF4F8FC),
+                background = Color(0xFFF3F7FC),
                 onBackground = Color(0xFF0F172A),
                 surface = Color(0xFFFFFFFF),
                 onSurface = Color(0xFF0F172A),
-                surfaceVariant = Color(0xFFE6EEF8),
+                surfaceVariant = Color(0xFFE5EEF8),
                 onSurfaceVariant = Color(0xFF3E5068),
-                outline = Color(0xFFBDCCE0)
+                surfaceContainerLow = Color(0xFFF8FBFF),
+                surfaceContainer = Color(0xFFEEF4FB),
+                surfaceContainerHigh = Color(0xFFE3ECF7),
+                outline = Color(0xFFBDCCE0),
+                outlineVariant = Color(0xFFD8E3F0)
             )
         }
 
@@ -111,21 +119,38 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 onPrimaryContainer = Color(0xFFA7F3D0),
                 secondary = Color(0xFFF59E0B),
                 onSecondary = Color(0xFF2D1900),
-                background = Color(0xFF081411),
+                secondaryContainer = Color(0xFF3D2905),
+                onSecondaryContainer = Color(0xFFFDE68A),
+                background = Color(0xFF071310),
+                onBackground = Color(0xFFE9F7F2),
                 surface = Color(0xFF0E1F1A),
                 surfaceVariant = Color(0xFF162F28),
                 onSurface = Color(0xFFE9F7F2),
-                onSurfaceVariant = Color(0xFFA8C9BE)
+                onSurfaceVariant = Color(0xFFA8C9BE),
+                surfaceContainerLow = Color(0xFF0B1915),
+                surfaceContainer = Color(0xFF112620),
+                surfaceContainerHigh = Color(0xFF18342B),
+                outline = Color(0xFF294E43),
+                outlineVariant = Color(0xFF1D3A31)
             )
         } else {
             lightColorScheme(
                 primary = Color(0xFF059669),
                 onPrimary = Color.White,
                 primaryContainer = Color(0xFFD1FAE5),
+                onPrimaryContainer = Color(0xFF022C1E),
                 secondary = Color(0xFFD97706),
-                background = Color(0xFFF3FAF7),
+                onSecondary = Color.White,
+                secondaryContainer = Color(0xFFFEF3C7),
+                onSecondaryContainer = Color(0xFF3A1E00),
+                background = Color(0xFFF2FAF7),
+                onBackground = Color(0xFF0B1F19),
                 surface = Color.White,
-                surfaceVariant = Color(0xFFE1F2EC)
+                onSurface = Color(0xFF0B1F19),
+                surfaceVariant = Color(0xFFE0F2EB),
+                onSurfaceVariant = Color(0xFF38594F),
+                outline = Color(0xFFB5D8CC),
+                outlineVariant = Color(0xFFD5EBE3)
             )
         }
 
@@ -136,21 +161,36 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 primaryContainer = Color(0xFF472905),
                 onPrimaryContainer = Color(0xFFFDE68A),
                 secondary = Color(0xFFFB7185),
-                background = Color(0xFF15100D),
+                onSecondary = Color(0xFF330610),
+                secondaryContainer = Color(0xFF4A1320),
+                onSecondaryContainer = Color(0xFFFFD6DD),
+                background = Color(0xFF140F0C),
+                onBackground = Color(0xFFFAF3EE),
                 surface = Color(0xFF1E1713),
                 surfaceVariant = Color(0xFF2E221B),
                 onSurface = Color(0xFFFAF3EE),
-                onSurfaceVariant = Color(0xFFD5BFB2)
+                onSurfaceVariant = Color(0xFFD5BFB2),
+                outline = Color(0xFF4F3B30),
+                outlineVariant = Color(0xFF392B23)
             )
         } else {
             lightColorScheme(
                 primary = Color(0xFFB45309),
                 onPrimary = Color.White,
                 primaryContainer = Color(0xFFFEF3C7),
+                onPrimaryContainer = Color(0xFF381A00),
                 secondary = Color(0xFFE11D48),
+                onSecondary = Color.White,
+                secondaryContainer = Color(0xFFFFE4E6),
+                onSecondaryContainer = Color(0xFF4C0519),
                 background = Color(0xFFFCF8F4),
+                onBackground = Color(0xFF241812),
                 surface = Color.White,
-                surfaceVariant = Color(0xFFF5EAE0)
+                onSurface = Color(0xFF241812),
+                surfaceVariant = Color(0xFFF5EAE0),
+                onSurfaceVariant = Color(0xFF664E3F),
+                outline = Color(0xFFDFC8B6),
+                outlineVariant = Color(0xFFEEE0D4)
             )
         }
 
@@ -161,21 +201,36 @@ private fun paletteColorScheme(paletteId: ColorPaletteId, isDark: Boolean): Colo
                 primaryContainer = Color(0xFF4B1222),
                 onPrimaryContainer = Color(0xFFFFCCD6),
                 secondary = Color(0xFFA78BFA),
+                onSecondary = Color(0xFF1F0B47),
+                secondaryContainer = Color(0xFF351B6B),
+                onSecondaryContainer = Color(0xFFE9DDFF),
                 background = Color(0xFF140D13),
+                onBackground = Color(0xFFFAEFF6),
                 surface = Color(0xFF1F131D),
                 surfaceVariant = Color(0xFF2F1E2C),
                 onSurface = Color(0xFFFAEFF6),
-                onSurfaceVariant = Color(0xFFD3B9C9)
+                onSurfaceVariant = Color(0xFFD3B9C9),
+                outline = Color(0xFF52344B),
+                outlineVariant = Color(0xFF3B2436)
             )
         } else {
             lightColorScheme(
                 primary = Color(0xFFBE123C),
                 onPrimary = Color.White,
                 primaryContainer = Color(0xFFFFE4E6),
+                onPrimaryContainer = Color(0xFF4C0519),
                 secondary = Color(0xFF7C3AED),
+                onSecondary = Color.White,
+                secondaryContainer = Color(0xFFEDE9FE),
+                onSecondaryContainer = Color(0xFF2E1065),
                 background = Color(0xFFFDF6F8),
+                onBackground = Color(0xFF24121B),
                 surface = Color.White,
-                surfaceVariant = Color(0xFFF6E6EB)
+                onSurface = Color(0xFF24121B),
+                surfaceVariant = Color(0xFFF6E6EB),
+                onSurfaceVariant = Color(0xFF6B4856),
+                outline = Color(0xFFE3C2CD),
+                outlineVariant = Color(0xFFF0DCE3)
             )
         }
 

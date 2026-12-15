@@ -59,13 +59,6 @@ class NetworkMonitor(context: Context) {
         return !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
 
-    fun isUnmeteredConnected(): Boolean {
-        val active = connectivityManager.activeNetwork ?: return false
-        val caps = connectivityManager.getNetworkCapabilities(active) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-    }
-
     val isOnline: Flow<Boolean> = callbackFlow {
         trySend(isCurrentlyConnected())
         val callback = object : ConnectivityManager.NetworkCallback() {

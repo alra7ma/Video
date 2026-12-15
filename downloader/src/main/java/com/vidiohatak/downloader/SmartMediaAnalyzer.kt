@@ -9,7 +9,6 @@ import com.vidiohatak.domain.MediaAudioOption
 import com.vidiohatak.domain.MediaQualityOption
 import com.vidiohatak.domain.MediaType
 import com.vidiohatak.domain.SmartMediaAnalysis
-import com.vidiohatak.linkresolver.LinkInspectorEngine
 import com.vidiohatak.linkresolver.LinkSecurityValidator
 import com.vidiohatak.linkresolver.RealLinkResolver
 import kotlinx.coroutines.CancellationException
@@ -68,14 +67,6 @@ class SmartMediaAnalyzer(
 ) {
     suspend fun analyze(rawUrl: String): SmartMediaAnalysis = withContext(Dispatchers.IO) {
         val report = linkResolver.inspectUrl(rawUrl)
-        analyzeFromInspection(report)
-    }
-
-    suspend fun analyzeWithCustomInspector(
-        rawUrl: String,
-        inspectorEngine: LinkInspectorEngine
-    ): SmartMediaAnalysis = withContext(Dispatchers.IO) {
-        val report = inspectorEngine.inspect(rawUrl)
         analyzeFromInspection(report)
     }
 

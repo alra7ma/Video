@@ -109,21 +109,20 @@ private fun loadThumbnailBitmap(context: Context, media: MediaItem): Bitmap? {
         if (fast != null) return fast
     }
 
-    val path = media.filePath
-    val localFileExists = !path.isNullOrBlank() && File(path).exists()
+    val existingLocalPath = media.filePath?.takeIf { it.isNotBlank() && File(it).exists() }
 
     return when (media.mediaType) {
         MediaType.IMAGE -> runCatching {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            if (localFileExists && path != null) {
-                BitmapFactory.decodeFile(path, bounds)
+            if (existingLocalPath != null) {
+                BitmapFactory.decodeFile(existingLocalPath, bounds)
             } else {
                 context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             }
             val sample = calculateSampleSize(bounds.outWidth, bounds.outHeight, 280, 280)
             val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-            if (localFileExists && path != null) {
-                BitmapFactory.decodeFile(path, opts)
+            if (existingLocalPath != null) {
+                BitmapFactory.decodeFile(existingLocalPath, opts)
             } else {
                 context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
             }
@@ -132,8 +131,8 @@ private fun loadThumbnailBitmap(context: Context, media: MediaItem): Bitmap? {
         MediaType.VIDEO -> {
             val retriever = MediaMetadataRetriever()
             try {
-                if (localFileExists && path != null) {
-                    retriever.setDataSource(path)
+                if (existingLocalPath != null) {
+                    retriever.setDataSource(existingLocalPath)
                 } else {
                     retriever.setDataSource(context, uri)
                 }
@@ -150,8 +149,8 @@ private fun loadThumbnailBitmap(context: Context, media: MediaItem): Bitmap? {
         MediaType.AUDIO -> {
             val retriever = MediaMetadataRetriever()
             try {
-                if (localFileExists && path != null) {
-                    retriever.setDataSource(path)
+                if (existingLocalPath != null) {
+                    retriever.setDataSource(existingLocalPath)
                 } else {
                     retriever.setDataSource(context, uri)
                 }

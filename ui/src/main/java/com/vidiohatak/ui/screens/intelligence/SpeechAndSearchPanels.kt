@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TextSnippet
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Edit
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TextSnippet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -375,7 +375,7 @@ fun OcrVideoSearchPanel(
     var frameCount by remember { mutableStateOf(10) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionCard(title = "استخراج النصوص الظاهرة على الشاشة (OCR)", icon = Icons.Default.TextSnippet) {
+        SectionCard(title = "استخراج النصوص الظاهرة على الشاشة (OCR)", icon = Icons.AutoMirrored.Filled.TextSnippet) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
@@ -406,7 +406,7 @@ fun OcrVideoSearchPanel(
                 enabled = hasVideo && !isBusy,
                 modifier = Modifier.testTag("intel_extract_ocr_button")
             ) {
-                Icon(Icons.Default.TextSnippet, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Filled.TextSnippet, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("استخراج وفهرسة النصوص المرئية")
             }

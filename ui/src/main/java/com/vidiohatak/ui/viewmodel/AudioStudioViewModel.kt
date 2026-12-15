@@ -428,8 +428,6 @@ class AudioStudioViewModel(
         previewPlayer.playStereoPcm(target.samplesStereo, target.sampleRate)
     }
 
-    fun stopPreview() = previewPlayer.stop()
-
     fun exportEditedAudio(useMastered: Boolean = false, prefix: String = "audio_edited") {
         val target = if (useMastered) cachedMasteredPcm else cachedProcessedPcm
         if (target == null || target.samplesStereo.isEmpty()) {

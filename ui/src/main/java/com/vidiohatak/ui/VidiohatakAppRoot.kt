@@ -1,12 +1,19 @@
 package com.vidiohatak.ui
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -27,6 +34,7 @@ import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +48,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -100,6 +109,7 @@ import com.vidiohatak.ui.screens.videostudio.VideoStudioScreen
 import com.vidiohatak.ui.screens.visuallab.VideoEnhancementLabScreen
 import com.vidiohatak.ui.theme.VidiohatakTheme
 import com.vidiohatak.domain.AssistantActionType
+import com.vidiohatak.domain.DownloadStatus
 import com.vidiohatak.domain.MediaType
 import com.vidiohatak.ui.screens.management.AppUpdatesScreen
 import com.vidiohatak.ui.screens.management.CapabilityCenterScreen
@@ -323,6 +333,7 @@ fun VidiohatakAppRoot(
     val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
     val notifications by mainViewModel.notifications.collectAsStateWithLifecycle()
     val inboxItems by mainViewModel.inboxItems.collectAsStateWithLifecycle()
+    val downloads by mainViewModel.downloads.collectAsStateWithLifecycle()
     val showInspector by mainViewModel.showInspectorSheet.collectAsStateWithLifecycle()
     val activeReport by mainViewModel.activeInspectionReport.collectAsStateWithLifecycle()
     val isAnalyzingLink by mainViewModel.isAnalyzingLink.collectAsStateWithLifecycle()
@@ -333,6 +344,9 @@ fun VidiohatakAppRoot(
 
     val unreadCount = remember(notifications) { notifications.count { !it.isRead } }
     val inboxPendingCount = remember(inboxItems) { inboxItems.count { it.isQueued } }
+    val activeDownloadsCount = remember(downloads) {
+        downloads.count { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED }
+    }
 
     var showSplash by rememberSaveable { mutableStateOf(incomingSharedPayload == null && incomingShortcutAction == null) }
     var currentTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
@@ -545,75 +559,86 @@ fun VidiohatakAppRoot(
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 topBar = {
                     if (subRoute == SubRoute.None) {
-                        TopAppBar(
-                            title = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    VidiohatakLogoMark(size = 32.dp)
-                                    Spacer(Modifier.width(10.dp))
-                                    Text(
-                                        text = stringResource(R.string.ui_app_title),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            },
-                            actions = {
-                                IconButton(
-                                    onClick = { pushSubRoute(SubRoute.VoiceAssistant) },
-                                    modifier = Modifier.testTag("topbar_voice_button")
-                                ) {
-                                    Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.cd_voice_assistant))
-                                }
-                                IconButton(
-                                    onClick = { pushSubRoute(SubRoute.SmartLinkInbox) },
-                                    modifier = Modifier.testTag("topbar_inbox_button")
-                                ) {
-                                    BadgedBox(
-                                        badge = {
-                                            if (inboxPendingCount > 0) {
-                                                Badge { Text(inboxPendingCount.toString()) }
-                                            }
-                                        }
-                                    ) {
-                                        Icon(Icons.Default.Inbox, contentDescription = stringResource(R.string.cd_smart_inbox))
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            TopAppBar(
+                                title = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        VidiohatakLogoMark(size = 30.dp)
+                                        Spacer(Modifier.width(10.dp))
+                                        Text(
+                                            text = stringResource(R.string.ui_app_title),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
-                                }
-                                IconButton(
-                                    onClick = { pushSubRoute(SubRoute.Projects) },
-                                    modifier = Modifier.testTag("topbar_projects_button")
-                                ) {
-                                    Icon(Icons.Default.FolderCopy, contentDescription = stringResource(R.string.cd_projects))
-                                }
-                                IconButton(
-                                    onClick = { pushSubRoute(SubRoute.Notifications) },
-                                    modifier = Modifier.testTag("topbar_notifications_button")
-                                ) {
-                                    BadgedBox(
-                                        badge = {
-                                            if (unreadCount > 0) {
-                                                Badge { Text(unreadCount.toString()) }
-                                            }
-                                        }
+                                },
+                                actions = {
+                                    IconButton(
+                                        onClick = { pushSubRoute(SubRoute.VoiceAssistant) },
+                                        modifier = Modifier.testTag("topbar_voice_button")
                                     ) {
-                                        Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.cd_notifications))
+                                        Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.cd_voice_assistant))
                                     }
-                                }
-                                IconButton(
-                                    onClick = { pushSubRoute(SubRoute.Settings) },
-                                    modifier = Modifier.testTag("topbar_settings_button")
-                                ) {
-                                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings))
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.background
+                                    IconButton(
+                                        onClick = { pushSubRoute(SubRoute.SmartLinkInbox) },
+                                        modifier = Modifier.testTag("topbar_inbox_button")
+                                    ) {
+                                        BadgedBox(
+                                            badge = {
+                                                if (inboxPendingCount > 0) {
+                                                    Badge { Text(inboxPendingCount.toString()) }
+                                                }
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.Inbox, contentDescription = stringResource(R.string.cd_smart_inbox))
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = { pushSubRoute(SubRoute.Projects) },
+                                        modifier = Modifier.testTag("topbar_projects_button")
+                                    ) {
+                                        Icon(Icons.Default.FolderCopy, contentDescription = stringResource(R.string.cd_projects))
+                                    }
+                                    IconButton(
+                                        onClick = { pushSubRoute(SubRoute.Notifications) },
+                                        modifier = Modifier.testTag("topbar_notifications_button")
+                                    ) {
+                                        BadgedBox(
+                                            badge = {
+                                                if (unreadCount > 0) {
+                                                    Badge { Text(unreadCount.toString()) }
+                                                }
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.cd_notifications))
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = { pushSubRoute(SubRoute.Settings) },
+                                        modifier = Modifier.testTag("topbar_settings_button")
+                                    ) {
+                                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings))
+                                    }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.background
+                                )
                             )
-                        )
+                            HorizontalDivider(
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                            )
+                        }
                     }
                 },
                 bottomBar = {
                     if (subRoute == SubRoute.None && !useNavigationRail) {
-                        NavigationBar {
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 2.dp
+                        ) {
                             MainTab.entries.forEach { tab ->
                                 val selected = currentTab == tab
                                 val tabLabel = stringResource(tab.labelRes)
@@ -621,12 +646,27 @@ fun VidiohatakAppRoot(
                                     selected = selected,
                                     onClick = { currentTab = tab },
                                     icon = {
-                                        Icon(
-                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                            contentDescription = tabLabel
+                                        BadgedBox(
+                                            badge = {
+                                                if (tab == MainTab.DOWNLOADS && activeDownloadsCount > 0) {
+                                                    Badge { Text(activeDownloadsCount.toString()) }
+                                                }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                contentDescription = tabLabel
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Text(
+                                            text = tabLabel,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     },
-                                    label = { Text(tabLabel) },
                                     modifier = Modifier.testTag(tab.tag)
                                 )
                             }
@@ -640,7 +680,7 @@ fun VidiohatakAppRoot(
                         .padding(innerPadding)
                 ) {
                     if (subRoute == SubRoute.None && useNavigationRail) {
-                        NavigationRail {
+                        NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
                             MainTab.entries.forEach { tab ->
                                 val selected = currentTab == tab
                                 val tabLabel = stringResource(tab.labelRes)
@@ -648,21 +688,43 @@ fun VidiohatakAppRoot(
                                     selected = selected,
                                     onClick = { currentTab = tab },
                                     icon = {
-                                        Icon(
-                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                            contentDescription = tabLabel
+                                        BadgedBox(
+                                            badge = {
+                                                if (tab == MainTab.DOWNLOADS && activeDownloadsCount > 0) {
+                                                    Badge { Text(activeDownloadsCount.toString()) }
+                                                }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                contentDescription = tabLabel
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Text(
+                                            text = tabLabel,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     },
-                                    label = { Text(tabLabel) },
                                     modifier = Modifier.testTag(tab.tag)
                                 )
                             }
                         }
                     }
 
-                    Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                        when (val route = subRoute) {
-                            SubRoute.None -> when (currentTab) {
+                    AnimatedContent(
+                        targetState = subRoute to currentTab,
+                        transitionSpec = {
+                            fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(130))
+                        },
+                        label = "vidiohatak_root_nav",
+                        modifier = Modifier.weight(1f).fillMaxSize()
+                    ) { (route, activeTab) ->
+                        when (route) {
+                            SubRoute.None -> when (activeTab) {
                                 MainTab.HOME -> HomeScreen(
                                     viewModel = mainViewModel,
                                     preferences = preferences,

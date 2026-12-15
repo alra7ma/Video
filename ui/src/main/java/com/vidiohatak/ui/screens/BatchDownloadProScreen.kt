@@ -23,13 +23,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
@@ -129,7 +129,7 @@ fun BatchDownloadProScreen(
                 SectionCard(
                     title = "إدخال واستخراج الروابط",
                     subtitle = "لصق متعدد، استيراد TXT / JSON، استخراج الروابط وإزالة التكرار تلقائياً",
-                    icon = Icons.Default.PlaylistAdd
+                    icon = Icons.AutoMirrored.Filled.PlaylistAdd
                 ) {
                     OutlinedTextField(
                         value = rawPasteInput,
@@ -296,7 +296,7 @@ fun BatchDownloadProScreen(
             if (entries.isEmpty()) {
                 item {
                     EmptyStatePanel(
-                        icon = Icons.Default.PlaylistAdd,
+                        icon = Icons.AutoMirrored.Filled.PlaylistAdd,
                         title = "قائمة التنزيل الجماعي فارغة",
                         message = "الصق عدة روابط أو استورد ملف TXT / JSON لبدء الفحص الجماعي وتطبيق الجودة المختارة."
                     )

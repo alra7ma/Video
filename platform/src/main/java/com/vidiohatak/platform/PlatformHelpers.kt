@@ -1,6 +1,5 @@
 package com.vidiohatak.platform
 
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -72,17 +71,9 @@ class ClipboardHelper(private val context: Context) {
     }.getOrElse {
         ClipboardState(hasText = false, rawText = "", detectedUrl = null, detectedUrls = emptyList())
     }
-
-    fun copyText(label: String, text: String) {
-        runCatching {
-            clipboardManager.setPrimaryClip(ClipData.newPlainText(label, text))
-        }
-    }
 }
 
 object ShareIntentParser {
-    fun extractSharedUrl(intent: Intent?): String? = extractSharedPayload(intent)?.primaryUrl
-
     fun extractSharedPayload(intent: Intent?): SharedLinkPayload? {
         if (intent == null) return null
         val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.takeIf { it.isNotBlank() }

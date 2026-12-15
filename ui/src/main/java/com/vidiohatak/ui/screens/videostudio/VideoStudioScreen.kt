@@ -30,13 +30,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.BrandingWatermark
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.BrandingWatermark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.DownloadDone
@@ -108,7 +108,7 @@ enum class StudioToolTab(val labelAr: String, val icon: ImageVector) {
     TRANSFORM("الصورة والأبعاد", Icons.Default.AspectRatio),
     EFFECTS("المؤثرات (16)", Icons.Default.AutoFixHigh),
     TEXT("النصوص", Icons.Default.TextFields),
-    WATERMARK("العلامة المائية", Icons.Default.BrandingWatermark),
+    WATERMARK("العلامة المائية", Icons.AutoMirrored.Filled.BrandingWatermark),
     AUDIO("الصوت والموسيقى", Icons.Default.GraphicEq)
 }
 

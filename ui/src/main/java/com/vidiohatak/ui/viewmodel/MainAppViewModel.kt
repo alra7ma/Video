@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vidiohatak.ai.AiStreamEvent
 import com.vidiohatak.ai.VidiohatakAiService
-import com.vidiohatak.audioeditor.AudioProcessor
 import com.vidiohatak.automation.AutomationManager
 import com.vidiohatak.backup.BackupManager
 import com.vidiohatak.core.AppLogger
@@ -61,8 +60,6 @@ import com.vidiohatak.linkresolver.SmartLinkImportParser
 import com.vidiohatak.media.MediaInspector
 import com.vidiohatak.network.NetworkMonitor
 import com.vidiohatak.notifications.AppNotificationManager
-import com.vidiohatak.photostudio.PhotoEditConfig
-import com.vidiohatak.photostudio.PhotoProcessor
 import com.vidiohatak.platform.ClipboardHelper
 import com.vidiohatak.platform.ClipboardState
 import com.vidiohatak.platform.MediaStoreScanner
@@ -76,7 +73,6 @@ import com.vidiohatak.projects.ProjectManager
 import com.vidiohatak.security.KeystoreCryptoManager
 import com.vidiohatak.storage.StorageWorkspaceManager
 import com.vidiohatak.subtitle.SubtitleProcessor
-import com.vidiohatak.videoeditor.VideoTrimProcessor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
@@ -120,9 +116,6 @@ class MainAppViewModel(
     private val storageManager: StorageWorkspaceManager,
     private val networkMonitor: NetworkMonitor,
     private val mediaInspector: MediaInspector,
-    private val videoTrimProcessor: VideoTrimProcessor,
-    private val audioProcessor: AudioProcessor,
-    private val photoProcessor: PhotoProcessor,
     private val subtitleProcessor: SubtitleProcessor,
     private val aiService: VidiohatakAiService,
     private val projectManager: ProjectManager,
@@ -228,9 +221,6 @@ class MainAppViewModel(
     private val _selectedInspection = MutableStateFlow<Pair<String, MediaInspectionReport>?>(null)
     val selectedInspection: StateFlow<Pair<String, MediaInspectionReport>?> = _selectedInspection.asStateFlow()
 
-    private val _isBusyStudio = MutableStateFlow(false)
-    val isBusyStudio: StateFlow<Boolean> = _isBusyStudio.asStateFlow()
-
     private val _subtitleCues = MutableStateFlow<List<SubtitleCue>>(emptyList())
     val subtitleCues: StateFlow<List<SubtitleCue>> = _subtitleCues.asStateFlow()
 
@@ -250,7 +240,6 @@ class MainAppViewModel(
         _isAnalyzingMedia.value = false
         _isBatchBusy.value = false
         _isProcessingQueue.value = false
-        _isBusyStudio.value = false
         emitMessage(throwable.localizedMessage ?: "تعذر تنفيذ المهمة بسبب خطأ غير متوقع.")
     }
 
@@ -521,23 +510,6 @@ class MainAppViewModel(
             }
         } finally {
             _isAnalyzingLink.value = false
-        }
-    }
-
-    fun startDownloadFromAnalysis(result: LinkAnalysisResult) {
-        runWithCellularConsent("بدء تنزيل «${result.title}»") {
-            when (val outcome = downloadController.enqueueDownloadOutcome(result)) {
-                is EnqueueOutcome.Enqueued -> {
-                    smartLinkInboxRepository.updateDownloadStatus(result.resolvedUrl, DownloadStatus.QUEUED)
-                    emitMessage("تمت إضافة «${result.title}» إلى قائمة التنزيلات.")
-                }
-                is EnqueueOutcome.DuplicateSkipped -> {
-                    emitMessage("هذا الرابط موجود بالفعل في قائمة التنزيلات (${outcome.existingTask.status.name}).")
-                }
-                is EnqueueOutcome.Rejected -> {
-                    emitMessage(outcome.reason)
-                }
-            }
         }
     }
 
@@ -960,111 +932,6 @@ class MainAppViewModel(
 
     fun clearInspection() {
         _selectedInspection.value = null
-    }
-
-    fun trimVideo(sourceUri: Uri, startMs: Long, endMs: Long, projectName: String) {
-        if (_isBusyStudio.value) return
-        launchSafely {
-            _isBusyStudio.value = true
-            try {
-                when (val res = videoTrimProcessor.trimVideo(sourceUri, startMs, endMs)) {
-                    is AppResult.Success -> {
-                        projectManager.createProject(
-                            name = projectName.ifBlank { "قص فيديو" },
-                            type = ProjectType.VIDEO,
-                            sourceUri = sourceUri.toString(),
-                            outputUri = Uri.fromFile(res.data).toString(),
-                            notes = "قص من ${Formatters.formatDurationMs(startMs)} إلى ${Formatters.formatDurationMs(endMs)}"
-                        )
-                        operationLogManager?.recordOperation(
-                            operationType = OperationLogType.VIDEO_EDIT,
-                            fileName = res.data.name,
-                            settingsSummary = "قص سريع ${Formatters.formatDurationMs(startMs)}..${Formatters.formatDurationMs(endMs)}",
-                            resultStatus = OperationResultStatus.SUCCESS
-                        )
-                        notificationManager.postNotification("اكتمل قص الفيديو", res.data.name, AppNotificationManager.CHANNEL_STUDIO, "الاستوديو")
-                        refreshEnvironment(autoCheckClipboard = false)
-                        emitMessage("تم حفظ الفيديو الجديد: ${res.data.name}")
-                    }
-                    is AppResult.Error -> {
-                        operationLogManager?.recordOperation(
-                            operationType = OperationLogType.VIDEO_EDIT,
-                            fileName = projectName.ifBlank { "فيديو" },
-                            settingsSummary = "قص سريع",
-                            resultStatus = OperationResultStatus.FAILED,
-                            errorMessage = res.message
-                        )
-                        emitMessage(res.message)
-                    }
-                }
-            } finally {
-                _isBusyStudio.value = false
-            }
-        }
-    }
-
-    fun extractOrTrimAudio(sourceUri: Uri, startMs: Long, endMs: Long?, projectName: String) {
-        if (_isBusyStudio.value) return
-        launchSafely {
-            _isBusyStudio.value = true
-            try {
-                when (val res = audioProcessor.extractOrTrimAudio(sourceUri, startMs, endMs)) {
-                    is AppResult.Success -> {
-                        projectManager.createProject(
-                            name = projectName.ifBlank { "استخراج صوت" },
-                            type = ProjectType.AUDIO,
-                            sourceUri = sourceUri.toString(),
-                            outputUri = Uri.fromFile(res.data).toString(),
-                            notes = "ملف صوتي M4A غير مدمّر للأصل"
-                        )
-                        operationLogManager?.recordOperation(
-                            operationType = OperationLogType.AUDIO_EDIT,
-                            fileName = res.data.name,
-                            settingsSummary = "استخراج/قص صوت M4A",
-                            resultStatus = OperationResultStatus.SUCCESS
-                        )
-                        notificationManager.postNotification("اكتملت معالجة الصوت", res.data.name, AppNotificationManager.CHANNEL_STUDIO, "الصوت")
-                        refreshEnvironment(autoCheckClipboard = false)
-                        emitMessage("تم حفظ الملف الصوتي: ${res.data.name}")
-                    }
-                    is AppResult.Error -> emitMessage(res.message)
-                }
-            } finally {
-                _isBusyStudio.value = false
-            }
-        }
-    }
-
-    fun exportPhoto(sourceUri: Uri, config: PhotoEditConfig, projectName: String) {
-        if (_isBusyStudio.value) return
-        launchSafely {
-            _isBusyStudio.value = true
-            try {
-                when (val res = photoProcessor.exportProcessedPhoto(sourceUri, config)) {
-                    is AppResult.Success -> {
-                        projectManager.createProject(
-                            name = projectName.ifBlank { "تعديل صورة" },
-                            type = ProjectType.PHOTO,
-                            sourceUri = sourceUri.toString(),
-                            outputUri = Uri.fromFile(res.data).toString(),
-                            notes = "تدوير ${config.rotationDegrees}° | تشبع ${"%.1f".format(config.saturation)}"
-                        )
-                        operationLogManager?.recordOperation(
-                            operationType = OperationLogType.PHOTO_EDIT,
-                            fileName = res.data.name,
-                            settingsSummary = "تعديل صورة (${config.rotationDegrees}°)",
-                            resultStatus = OperationResultStatus.SUCCESS
-                        )
-                        notificationManager.postNotification("تم حفظ الصورة", res.data.name, AppNotificationManager.CHANNEL_STUDIO, "الصور")
-                        refreshEnvironment(autoCheckClipboard = false)
-                        emitMessage("تم حفظ الصورة الجديدة: ${res.data.name}")
-                    }
-                    is AppResult.Error -> emitMessage(res.message)
-                }
-            } finally {
-                _isBusyStudio.value = false
-            }
-        }
     }
 
     fun loadSubtitleText(rawText: String) {

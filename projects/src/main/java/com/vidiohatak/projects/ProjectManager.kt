@@ -33,9 +33,5 @@ class ProjectManager(
         return project
     }
 
-    suspend fun updateProject(project: StudioProject) {
-        repository.upsertProject(project.copy(updatedAtMs = System.currentTimeMillis()))
-    }
-
     suspend fun deleteProject(id: String) = repository.deleteProject(id)
 }

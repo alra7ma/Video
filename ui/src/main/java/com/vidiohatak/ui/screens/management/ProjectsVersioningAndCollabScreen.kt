@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Comment
-import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
@@ -232,7 +232,7 @@ fun EnhancedProjectsScreen(
                                 OutlinedButton(onClick = {
                                     viewModel.compareProjectVersions(versions.last(), versions.first())
                                 }) {
-                                    Icon(Icons.Default.CompareArrows, contentDescription = null)
+                                    Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null)
                                     Spacer(Modifier.width(6.dp))
                                     Text("مقارنة أول نسخة بآخر نسخة")
                                 }
@@ -300,7 +300,7 @@ fun EnhancedProjectsScreen(
                                 )
                                 if (commentBody.isNotBlank()) commentBody = ""
                             }) {
-                                Icon(Icons.Default.Comment, contentDescription = null)
+                                Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
                                 Text("إضافة تعليق")
                             }

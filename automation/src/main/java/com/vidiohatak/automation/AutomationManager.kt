@@ -152,10 +152,6 @@ class AutomationManager(
         }
     }
 
-    suspend fun isRuleEnabled(ruleId: String): Boolean {
-        return repository.rules.first().firstOrNull { it.id == ruleId }?.enabled == true
-    }
-
     suspend fun setRuleEnabled(ruleId: String, enabled: Boolean) {
         repository.toggleRule(ruleId, enabled)
         if (ruleId == "rule_temp_cleanup") {

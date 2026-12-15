@@ -83,14 +83,6 @@ class ShareAndCastHelper(private val context: Context) {
         }
     }
 
-    fun buildCastToExternalPlayerIntent(uriString: String, mimeType: String): Intent {
-        val viewIntent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.parse(uriString), mimeType.ifBlank { "video/*" })
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        return Intent.createChooser(viewIntent, "البث أو التشغيل عبر جهاز خارجي").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-
     fun scanExternalSafTreeForMedia(treeUri: Uri): List<UsbImportedItem> = runCatching {
         val root = DocumentFile.fromTreeUri(context, treeUri) ?: return@runCatching emptyList()
         if (!root.exists() || !root.isDirectory) return@runCatching emptyList()

@@ -2,8 +2,9 @@ package com.vidiohatak.ui.screens
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,37 +24,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.VideoFile
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -61,6 +55,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -201,7 +196,7 @@ fun DownloadsScreen(
                                 onClick = onOpenBatchDownload,
                                 modifier = Modifier.testTag("downloads_open_batch_button")
                             ) {
-                                Icon(Icons.Default.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("تنزيل جماعي")
                             }
@@ -369,9 +364,11 @@ private fun DownloadCenterTaskCard(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit
 ) {
-    ElevatedCard(
+    OutlinedCard(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.animateContentSize()
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -532,15 +529,19 @@ private fun DownloadCenterTaskCard(
                     }
                 }
                 if (task.status == DownloadStatus.COMPLETED && task.destinationPath != null) {
-                    Button(onClick = onPlay) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("تشغيل")
-                    }
-                    OutlinedButton(onClick = onExportSaf) {
-                        Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("حفظ في ملفاتي")
+                    StatusTagChip(text = "المخرج: ${task.fileName}")
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(onClick = onPlay) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("تشغيل")
+                        }
+                        OutlinedButton(onClick = onExportSaf) {
+                            Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("حفظ في ملفاتي")
+                        }
                     }
                 }
                 if (task.status == DownloadStatus.QUEUED || task.status == DownloadStatus.PAUSED) {
@@ -559,170 +560,4 @@ private fun DownloadCenterTaskCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun LibraryScreen(
-    viewModel: MainAppViewModel,
-    onPlayMedia: (uri: String, title: String, isAudio: Boolean) -> Unit,
-    onEditInStudio: (tool: String, uri: String) -> Unit
-) {
-    val items by viewModel.libraryMedia.collectAsStateWithLifecycle()
-    val inspection by viewModel.selectedInspection.collectAsStateWithLifecycle()
-    var selectedType by remember { mutableStateOf<MediaType?>(null) }
 
-    val photoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            viewModel.inspectMedia("ملف مختار", uri)
-        }
-    }
-
-    val safDocumentPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) {
-            viewModel.inspectMedia("ملف من الجهاز", uri)
-        }
-    }
-
-    val filtered = remember(items, selectedType) {
-        if (selectedType == null) items else items.filter { it.mediaType == selectedType }
-    }
-
-    inspection?.let { (title, report) ->
-        AlertDialog(
-            onDismissRequest = viewModel::clearInspection,
-            title = { Text("تقرير الترميز والوسائط: $title") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("المدة: ${Formatters.formatDurationMs(report.durationMs)}")
-                    Text("الأبعاد: ${Formatters.wrapLtr("${report.width}x${report.height}")}")
-                    Text("معدل البت: ${Formatters.wrapLtr("${report.bitrateBps / 1000} kbps")}")
-                    report.frameRate?.let { Text("الإطارات: ${Formatters.wrapLtr("${it.toInt()} fps")}") }
-                    report.videoMime?.let { Text("مسار الفيديو: ${Formatters.wrapLtr(it)}") }
-                    report.audioMime?.let { Text("مسار الصوت: ${Formatters.wrapLtr(it)}") }
-                    if (report.hardwareVideoDecoders.isNotEmpty()) {
-                        Text("مفككات العتاد: ${Formatters.wrapLtr(report.hardwareVideoDecoders.take(2).joinToString())}")
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = viewModel::clearInspection) { Text("إغلاق") }
-            }
-        )
-    }
-
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyColumn(
-            modifier = Modifier
-                .widthIn(max = 720.dp)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilledTonalButton(
-                        onClick = {
-                            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
-                        },
-                        modifier = Modifier.testTag("library_photo_picker_button")
-                    ) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("فحص من المعرض")
-                    }
-                    OutlinedButton(
-                        onClick = { safDocumentPicker.launch(arrayOf("video/*", "audio/*", "image/*")) },
-                        modifier = Modifier.testTag("library_saf_picker_button")
-                    ) {
-                        Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("فتح ملف SAF")
-                    }
-                    IconButton(onClick = viewModel::refreshEnvironment) {
-                        Icon(Icons.Default.Refresh, contentDescription = "تحديث المكتبة")
-                    }
-                }
-            }
-
-            item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = selectedType == null, onClick = { selectedType = null }, label = { Text("الكل") })
-                    FilterChip(selected = selectedType == MediaType.VIDEO, onClick = { selectedType = MediaType.VIDEO }, label = { Text("فيديو") })
-                    FilterChip(selected = selectedType == MediaType.AUDIO, onClick = { selectedType = MediaType.AUDIO }, label = { Text("صوت") })
-                    FilterChip(selected = selectedType == MediaType.IMAGE, onClick = { selectedType = MediaType.IMAGE }, label = { Text("صور") })
-                }
-            }
-
-            if (filtered.isEmpty()) {
-                item {
-                    EmptyStatePanel(
-                        icon = Icons.Default.FileOpen,
-                        title = "لا توجد ملفات في هذا التصنيف",
-                        message = "نزّل ملفات أو اختر ملفات من جهازك عبر منتقي النظام أو SAF."
-                    )
-                }
-            } else {
-                items(filtered, key = { it.id }) { media ->
-                    ElevatedCard(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                val icon = when (media.mediaType) {
-                                    MediaType.VIDEO -> Icons.Default.VideoFile
-                                    MediaType.AUDIO -> Icons.Default.AudioFile
-                                    MediaType.IMAGE -> Icons.Default.Image
-                                    else -> Icons.Default.FileOpen
-                                }
-                                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(media.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        text = "${Formatters.formatBytes(media.sizeBytes)} ${if (media.durationMs > 0) "• ${Formatters.formatDurationMs(media.durationMs)}" else ""}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (media.mediaType == MediaType.VIDEO || media.mediaType == MediaType.AUDIO) {
-                                    Button(onClick = { onPlayMedia(media.uriString, media.title, media.mediaType == MediaType.AUDIO) }) {
-                                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("تشغيل")
-                                    }
-                                    OutlinedButton(onClick = { viewModel.inspectMedia(media.title, Uri.parse(media.uriString)) }) {
-                                        Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("فحص")
-                                    }
-                                }
-                                when (media.mediaType) {
-                                    MediaType.VIDEO -> FilledTonalButton(onClick = { onEditInStudio("video", media.uriString) }) {
-                                        Text("قص في الاستوديو")
-                                    }
-                                    MediaType.AUDIO -> FilledTonalButton(onClick = { onEditInStudio("audio", media.uriString) }) {
-                                        Text("قص صوتي")
-                                    }
-                                    MediaType.IMAGE -> FilledTonalButton(onClick = { onEditInStudio("photo", media.uriString) }) {
-                                        Text("تعديل الصورة")
-                                    }
-                                    else -> {}
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}

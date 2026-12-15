@@ -469,14 +469,6 @@ class LibraryAndPlayerViewModel(
         }
     }
 
-    fun getSavedPositionMs(uriString: String): Long {
-        return metadataRecords.value.firstOrNull { it.uriString == uriString }?.lastPositionMs ?: 0L
-    }
-
-    fun getBookmarksForUri(uriString: String): List<MediaBookmark> {
-        return bookmarks.value.filter { it.mediaUri == uriString }.sortedBy { it.positionMs }
-    }
-
     fun addBookmark(uriString: String, label: String, positionMs: Long) {
         viewModelScope.launch {
             mediaLibraryRepository.addBookmark(
@@ -521,13 +513,6 @@ class LibraryAndPlayerViewModel(
             }
             mediaLibraryRepository.upsertPlaylist(pl.copy(itemUris = pl.itemUris + uriString))
             emitEvent("أُضيف الملف إلى قائمة \"${pl.name}\".")
-        }
-    }
-
-    fun removeUriFromPlaylist(playlistId: String, uriString: String) {
-        viewModelScope.launch {
-            val pl = playlists.value.firstOrNull { it.id == playlistId } ?: return@launch
-            mediaLibraryRepository.upsertPlaylist(pl.copy(itemUris = pl.itemUris.filterNot { it == uriString }))
         }
     }
 
