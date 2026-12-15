@@ -105,9 +105,6 @@ class ProCameraViewModel(
     private val _cameraSettings = MutableStateFlow(ProCameraSettings())
     val cameraSettings: StateFlow<ProCameraSettings> = _cameraSettings.asStateFlow()
 
-    private val _isCameraBound = MutableStateFlow(false)
-    val isCameraBound: StateFlow<Boolean> = _isCameraBound.asStateFlow()
-
     private val _isCameraRecording = MutableStateFlow(false)
     val isCameraRecording: StateFlow<Boolean> = _isCameraRecording.asStateFlow()
 
@@ -230,7 +227,6 @@ class ProCameraViewModel(
     ) {
         _hasCameraHardware.value = CameraCapabilitiesProbe.hasCameraHardware(appContext)
         if (!_hasCameraHardware.value) {
-            _isCameraBound.value = false
             return
         }
         val targetSettings = settingsOverride ?: _cameraSettings.value
@@ -252,17 +248,12 @@ class ProCameraViewModel(
                         bindVideoCapture = true,
                         bindImageCapture = true
                     )
-                    when (res) {
-                        is AppResult.Success -> _isCameraBound.value = true
-                        is AppResult.Error -> {
-                            _isCameraBound.value = false
-                            _events.tryEmit(res.message)
-                        }
+                    if (res is AppResult.Error) {
+                        _events.tryEmit(res.message)
                     }
                 }
             },
             onError = { err ->
-                _isCameraBound.value = false
                 _events.tryEmit("تعذر تشغيل مزود الكاميرا: ${err.localizedMessage ?: "غير مدعوم"}")
             }
         )
@@ -1318,7 +1309,6 @@ class ProCameraViewModel(
 
     fun unbindCameraOnScreenExit() {
         cameraController.unbindPreviewIfIdle()
-        _isCameraBound.value = false
     }
 
     override fun onCleared() {

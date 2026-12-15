@@ -1,5 +1,6 @@
 package com.vidiohatak.ui.screens.management
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,21 +14,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.SdStorage
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,11 +52,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vidiohatak.core.Formatters
 import com.vidiohatak.domain.RecoveryIssueType
+import com.vidiohatak.domain.StorageFileCategory
 import com.vidiohatak.domain.StudioProject
 import com.vidiohatak.ui.components.EmptyStatePanel
 import com.vidiohatak.ui.components.SectionCard
 import com.vidiohatak.ui.screens.SubScreenHeader
 import com.vidiohatak.ui.viewmodel.ManagementEcosystemViewModel
+import java.io.File
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -58,6 +66,7 @@ fun SmartStorageScreen(
     viewModel: ManagementEcosystemViewModel,
     onOpenDuplicates: () -> Unit,
     onOpenVideoCompressor: () -> Unit,
+    onOpenPlayer: (uri: String, title: String, isAudio: Boolean) -> Unit,
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
@@ -233,15 +242,70 @@ fun SmartStorageScreen(
                 }
             } else {
                 items(displayed, key = { it.path }) { entry ->
+                    val isPlayable = entry.category == StorageFileCategory.VIDEO || entry.category == StorageFileCategory.AUDIO
+                    val mime = when (entry.category) {
+                        StorageFileCategory.VIDEO -> "video/*"
+                        StorageFileCategory.AUDIO -> "audio/*"
+                        StorageFileCategory.IMAGE -> "image/*"
+                        StorageFileCategory.SUBTITLE -> "text/*"
+                        else -> "*/*"
+                    }
                     SectionCard(
                         title = entry.name,
                         subtitle = "${entry.category.labelAr} • ${entry.locationLabel} • ${Formatters.formatBytes(entry.sizeBytes)}"
                     ) {
-                        Text(
-                            Formatters.formatRelativeArabic(entry.lastModifiedMs),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = Formatters.formatRelativeArabic(entry.lastModifiedMs),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                if (isPlayable) {
+                                    IconButton(
+                                        onClick = {
+                                            onOpenPlayer(
+                                                Uri.fromFile(File(entry.path)).toString(),
+                                                entry.name,
+                                                entry.category == StorageFileCategory.AUDIO
+                                            )
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Default.PlayArrow,
+                                            contentDescription = "تشغيل",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                IconButton(
+                                    onClick = { viewModel.shareFileViaSystem(File(entry.path), mime) }
+                                ) {
+                                    Icon(
+                                        Icons.Default.Share,
+                                        contentDescription = "مشاركة",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { viewModel.deleteStorageEntry(entry.path) }
+                                ) {
+                                    Icon(
+                                        Icons.Default.DeleteOutline,
+                                        contentDescription = "حذف",
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

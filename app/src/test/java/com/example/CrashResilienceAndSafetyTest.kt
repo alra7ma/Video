@@ -211,7 +211,6 @@ class CrashResilienceAndSafetyTest {
         ) {}
         override suspend fun updatePriority(id: String, priority: DownloadPriority) {}
         override suspend fun updateQueueOrder(id: String, queueOrder: Int) {}
-        override suspend fun markCompleted(id: String, destinationPath: String, totalBytes: Long) {}
         override suspend fun markCompletedWithIntegrity(
             id: String,
             destinationPath: String,

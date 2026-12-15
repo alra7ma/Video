@@ -316,6 +316,50 @@ class ManagementEcosystemViewModel(
         }
     }
 
+    fun deleteStorageEntry(path: String) {
+        viewModelScope.launch {
+            val target = File(path)
+            val freed = withContext(Dispatchers.IO) {
+                runCatching {
+                    val canonicalTarget = target.canonicalPath
+                    val allowedRoots = listOf(
+                        storageManager.downloadsDir,
+                        storageManager.exportsDir,
+                        storageManager.subtitlesDir,
+                        storageManager.backupsDir,
+                        storageManager.tempDir,
+                        appContext.cacheDir
+                    ).map { it.canonicalPath }
+                    val isInsideWorkspace = allowedRoots.any { root ->
+                        canonicalTarget.startsWith(root + File.separator)
+                    }
+                    val isVaultProtected = canonicalTarget.contains("${File.separator}private_vault${File.separator}")
+                    if (!isInsideWorkspace || isVaultProtected || !target.isFile) {
+                        -1L
+                    } else {
+                        val size = target.length()
+                        if (target.delete()) size else -2L
+                    }
+                }.getOrDefault(-2L)
+            }
+            when {
+                freed >= 0L -> {
+                    operationLogManager?.recordOperation(
+                        operationType = OperationLogType.STORAGE_CLEANUP,
+                        fileName = target.name,
+                        settingsSummary = "حذف يدوي من مدير التخزين الذكي",
+                        resultStatus = OperationResultStatus.SUCCESS,
+                        bytesSaved = freed
+                    )
+                    _events.tryEmit("تم حذف «${target.name}» وتحرير ${Formatters.formatBytes(freed)}")
+                    refreshStorageAudit()
+                }
+                freed == -1L -> _events.tryEmit("لا يمكن حذف ملف خارج مجلدات التطبيق الآمنة")
+                else -> _events.tryEmit("تعذر حذف الملف المحدد")
+            }
+        }
+    }
+
     fun updateMinFreeThresholdMb(mb: Int) {
         viewModelScope.launch {
             val coerced = mb.coerceIn(50, 4096)

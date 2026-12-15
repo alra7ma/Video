@@ -56,7 +56,6 @@ interface DownloadRepository {
     suspend fun updateQueueOrder(id: String, queueOrder: Int)
     suspend fun markFailed(id: String, message: String)
     suspend fun markCancelled(id: String)
-    suspend fun markCompleted(id: String, destinationPath: String, totalBytes: Long)
     suspend fun markCompletedWithIntegrity(
         id: String,
         destinationPath: String,

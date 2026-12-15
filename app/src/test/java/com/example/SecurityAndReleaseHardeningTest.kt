@@ -354,10 +354,6 @@ class SecurityAndReleaseHardeningTest {
             }
         }
 
-        override suspend fun markCompleted(id: String, destinationPath: String, totalBytes: Long) {
-            markCompletedWithIntegrity(id, destinationPath, totalBytes, null, false)
-        }
-
         override suspend fun markCompletedWithIntegrity(
             id: String,
             destinationPath: String,

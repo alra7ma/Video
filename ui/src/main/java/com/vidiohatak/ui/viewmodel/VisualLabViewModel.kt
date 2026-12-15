@@ -140,7 +140,6 @@ class VisualLabViewModel(
     val installedVisionModels: StateFlow<List<InstalledVisionModel>> = _installedVisionModels.asStateFlow()
 
     private val _selectedVisionModelId = MutableStateFlow<String?>(null)
-    val selectedVisionModelId: StateFlow<String?> = _selectedVisionModelId.asStateFlow()
 
     private var onnxMaskTriple: Triple<FloatArray, Int, Int>? = null
     private var customBgBitmap: Bitmap? = null

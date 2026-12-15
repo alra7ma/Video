@@ -416,7 +416,11 @@ fun PersonalMediaLibraryScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Text(col, fontWeight = FontWeight.Bold)
                                     Text("${collectionCounts[col]} ملف", color = MaterialTheme.colorScheme.primary)
                                 }

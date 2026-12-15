@@ -143,18 +143,6 @@ class RoomDownloadRepository(
         dao.markCancelled(id, System.currentTimeMillis())
     }
 
-    override suspend fun markCompleted(id: String, destinationPath: String, totalBytes: Long) {
-        dao.markCompletedWithIntegrity(
-            id = id,
-            status = DownloadStatus.COMPLETED.name,
-            path = destinationPath,
-            total = totalBytes,
-            checksum = null,
-            verified = true,
-            updatedAt = System.currentTimeMillis()
-        )
-    }
-
     override suspend fun markCompletedWithIntegrity(
         id: String,
         destinationPath: String,

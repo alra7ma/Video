@@ -121,7 +121,6 @@ class AudioStudioViewModel(
     // ---- 5. Text-to-Speech State ----
     val ttsReady: StateFlow<Boolean> = ttsSynthesizer.isReady
     val ttsVoices: StateFlow<List<TtsVoiceInfo>> = ttsSynthesizer.availableVoices
-    val hasArabicTts: StateFlow<Boolean> = ttsSynthesizer.hasArabicVoice
     val ttsStatusNote: StateFlow<String> = ttsSynthesizer.statusNote
 
     // ---- Shared Preview & Busy State ----

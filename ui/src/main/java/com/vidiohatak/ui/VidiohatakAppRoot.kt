@@ -939,6 +939,9 @@ fun VidiohatakAppRoot(
                                 viewModel = managementViewModel,
                                 onOpenDuplicates = { pushSubRoute(SubRoute.Duplicates) },
                                 onOpenVideoCompressor = { pushSubRoute(SubRoute.VideoEditor()) },
+                                onOpenPlayer = { uri, title, isAudio ->
+                                    pushSubRoute(SubRoute.Player(uri, title, isAudio))
+                                },
                                 onBack = { popSubRoute() }
                             )
                             SubRoute.PrivateVault -> PrivateVaultScreen(

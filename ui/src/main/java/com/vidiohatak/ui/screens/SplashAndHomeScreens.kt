@@ -627,12 +627,10 @@ fun HomeScreen(
                             icon = Icons.Default.Storage,
                             headerAction = {
                                 TextButton(
-                                    onClick = viewModel::clearTempCache,
-                                    modifier = Modifier.testTag("clear_temp_cache_button")
+                                    onClick = { onOpenTool("smartstorage") },
+                                    modifier = Modifier.testTag("home_open_smart_storage_button")
                                 ) {
-                                    Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("تنظيف المؤقت")
+                                    Text("إدارة التخزين")
                                 }
                             }
                         ) {
@@ -647,17 +645,49 @@ fun HomeScreen(
                                         .height(8.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                 )
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(10.dp))
                                 Text(
                                     text = "المتاح على الجهاز: ${Formatters.formatBytes(summary.freeDeviceBytes)} من أصل ${Formatters.formatBytes(summary.totalDeviceBytes)}",
-                                    style = MaterialTheme.typography.bodyMedium
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium
                                 )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = "التنزيلات: ${Formatters.formatBytes(summary.appDownloadsBytes)} • التصدير: ${Formatters.formatBytes(summary.appExportsBytes)} • المؤقت: ${Formatters.formatBytes(summary.appCacheBytes)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Spacer(Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    StatPill(
+                                        label = "التنزيلات",
+                                        value = Formatters.formatBytes(summary.appDownloadsBytes),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = onOpenDownloads
+                                    )
+                                    StatPill(
+                                        label = "المخرجات",
+                                        value = Formatters.formatBytes(summary.appExportsBytes),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { onOpenTool("smartstorage") }
+                                    )
+                                    StatPill(
+                                        label = "المؤقت",
+                                        value = Formatters.formatBytes(summary.appCacheBytes),
+                                        modifier = Modifier.weight(1f),
+                                        onClick = viewModel::clearTempCache
+                                    )
+                                }
+                                if (summary.appCacheBytes > 0L) {
+                                    Spacer(Modifier.height(8.dp))
+                                    OutlinedButton(
+                                        onClick = viewModel::clearTempCache,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("clear_temp_cache_button")
+                                    ) {
+                                        Icon(Icons.Default.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("تنظيف المؤقت (${Formatters.formatBytes(summary.appCacheBytes)})")
+                                    }
+                                }
                             }
                         }
                     }
