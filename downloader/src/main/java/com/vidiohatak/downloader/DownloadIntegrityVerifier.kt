@@ -1,8 +1,8 @@
 package com.vidiohatak.downloader
 
+import com.vidiohatak.core.HashUtils
 import java.io.File
 import java.io.FileInputStream
-import java.security.MessageDigest
 
 data class IntegrityCheckResult(
     val isValid: Boolean,
@@ -79,18 +79,7 @@ object DownloadIntegrityVerifier {
     }
 
     fun computeSha256(file: File): String? {
-        return runCatching {
-            val digest = MessageDigest.getInstance("SHA-256")
-            val buf = ByteArray(16 * 1024)
-            FileInputStream(file).use { input ->
-                while (true) {
-                    val read = input.read(buf)
-                    if (read <= 0) break
-                    digest.update(buf, 0, read)
-                }
-            }
-            digest.digest().joinToString("") { "%02x".format(it) }
-        }.getOrNull()
+        return runCatching { HashUtils.computeSha256(file) }.getOrNull()
     }
 
     private fun looksLikeHtmlDocument(header: ByteArray, len: Int): Boolean {

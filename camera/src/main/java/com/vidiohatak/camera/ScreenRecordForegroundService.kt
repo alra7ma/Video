@@ -18,6 +18,7 @@ class ScreenRecordForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                onForegroundReady = null
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 isRunning = false
@@ -38,7 +39,9 @@ class ScreenRecordForegroundService : Service() {
                     startForeground(NOTIFICATION_ID, notification)
                 }
                 isRunning = true
-                onForegroundReady?.invoke()
+                val readyCallback = onForegroundReady
+                onForegroundReady = null
+                readyCallback?.invoke()
             }
         }
         return START_NOT_STICKY

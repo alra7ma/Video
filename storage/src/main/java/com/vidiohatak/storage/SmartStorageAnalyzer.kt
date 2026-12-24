@@ -2,6 +2,7 @@ package com.vidiohatak.storage
 
 import android.content.Context
 import com.vidiohatak.core.Formatters
+import com.vidiohatak.core.HashUtils
 import com.vidiohatak.domain.SmartStorageAudit
 import com.vidiohatak.domain.StorageCleanupSuggestion
 import com.vidiohatak.domain.StorageFileCategory
@@ -145,18 +146,7 @@ class SmartStorageAnalyzer(
         return dupFiles to dupSavings
     }
 
-    private fun sha256OfFile(file: File): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        val buf = ByteArray(16 * 1024)
-        file.inputStream().use { input ->
-            while (true) {
-                val read = input.read(buf)
-                if (read <= 0) break
-                digest.update(buf, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+    private fun sha256OfFile(file: File): String = HashUtils.computeSha256(file)
 
     suspend fun cleanTempOnly(): Long = storageManager.clearTempCache()
 

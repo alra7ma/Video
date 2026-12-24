@@ -18,9 +18,9 @@ import com.vidiohatak.domain.MediaType
 import com.vidiohatak.domain.StudioProject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.vidiohatak.core.HashUtils
 import java.io.File
 import java.io.FileInputStream
-import java.security.MessageDigest
 
 class MediaIndexingEngine(
     private val context: Context,
@@ -240,25 +240,16 @@ class MediaIndexingEngine(
 
     private fun computeSha256ForUri(uri: Uri, filePath: String?): String? {
         return runCatching {
-            val digest = MessageDigest.getInstance("SHA-256")
-            val buf = ByteArray(16 * 1024)
             val stream = if (!filePath.isNullOrBlank() && File(filePath).exists()) {
                 FileInputStream(File(filePath))
             } else {
                 context.contentResolver.openInputStream(uri)
             } ?: return null
 
+            // Cap at 16 MB for fast UI responsiveness on huge 4K videos
             stream.use { input ->
-                var totalRead = 0L
-                val maxHashBytes = 16L * 1024L * 1024L // Cap at 16 MB for fast UI responsiveness on huge 4K videos
-                while (totalRead < maxHashBytes) {
-                    val read = input.read(buf)
-                    if (read <= 0) break
-                    digest.update(buf, 0, read)
-                    totalRead += read
-                }
+                HashUtils.computeSha256(input, maxBytes = 16L * 1024L * 1024L)
             }
-            digest.digest().joinToString("") { "%02x".format(it) }
         }.getOrNull()
     }
 

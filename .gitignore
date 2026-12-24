@@ -19,4 +19,5 @@ debug.keystore
 *.jks
 *.keystore
 ci-signing/
+.ci-cache/
 .android-preview/

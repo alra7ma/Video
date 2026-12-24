@@ -4,12 +4,33 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 */5 * *'
 
 permissions:
   contents: write
 
 jobs:
+  keep-keystore-cache:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Refresh debug keystore cache TTL
+        uses: actions/cache/restore@v5
+        with:
+          path: .ci-cache/debug.keystore
+          key: vidiohatak-debug-keystore-v1
+
+      - name: Refresh release keystore cache TTL
+        uses: actions/cache/restore@v5
+        with:
+          path: ci-signing/
+          key: videohatak-upload-keystore-v2
+
   build-apk:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
 
     steps:
@@ -45,7 +66,7 @@ jobs:
           if [[ -f "app/google-services.json" ]]; then
             echo "Using repository app/google-services.json."
           elif [[ -n "$GOOGLE_SERVICES_JSON_BASE64" ]]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 --decode > app/google-services.json
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 -d > app/google-services.json
             echo "Decoded app/google-services.json from GOOGLE_SERVICES_JSON_BASE64 secret."
           elif [[ -n "$GOOGLE_SERVICES_JSON" ]]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
@@ -68,7 +89,7 @@ jobs:
             app/build/test-results/testDebugUnitTest/
           retention-days: 30
 
-      - name: Determine signing mode
+      - name: Determine release signing mode
         id: signing_mode
         shell: bash
         env:
@@ -88,12 +109,10 @@ jobs:
       - name: Restore persistent upload keystore (for zero-config in-place updates)
         id: restore_keystore
         if: steps.signing_mode.outputs.use_cache == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ci-signing/
           key: videohatak-upload-keystore-v2
-          restore-keys: |
-            videohatak-upload-keystore-
 
       - name: Prepare consistent Release signing keystore
         id: prepare_release_keystore
@@ -114,7 +133,7 @@ jobs:
               echo "::error::KEYSTORE_BASE64 is set, so STORE_PASSWORD and KEY_PASSWORD secrets must also be set."
               exit 1
             fi
-            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_FILE"
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KEYSTORE_FILE"
             if [[ ! -s "$KEYSTORE_FILE" ]]; then
               echo "::error::Decoded KEYSTORE_BASE64 is empty or invalid."
               exit 1
@@ -155,29 +174,92 @@ jobs:
 
       - name: Save upload keystore immediately to cache
         if: steps.signing_mode.outputs.use_cache == 'true' && (steps.restore_keystore.outputs.cache-hit != 'true' || steps.prepare_release_keystore.outputs.generated_new == 'true')
-        uses: actions/cache/save@v4
-        continue-on-error: true
+        uses: actions/cache/save@v5
         with:
           path: ci-signing/
           key: videohatak-upload-keystore-v2
 
-      - name: Prepare debug keystore
+      - name: Check debug keystore sources
+        id: debug_ks_sources
         shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [[ ! -s "${GITHUB_WORKSPACE}/debug.keystore" ]]; then
-            if [[ -s "${GITHUB_WORKSPACE}/debug.keystore.base64" ]]; then
-              tr -d '[:space:]' < "${GITHUB_WORKSPACE}/debug.keystore.base64" | base64 --decode > "${GITHUB_WORKSPACE}/debug.keystore"
-            else
-              keytool -genkeypair -noprompt \
-                -keystore "${GITHUB_WORKSPACE}/debug.keystore" \
-                -alias androiddebugkey \
-                -keyalg RSA -keysize 2048 -validity 10000 \
-                -storepass android \
-                -keypass android \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
+          if [[ -n "${DEBUG_KEYSTORE_BASE64:-}" ]]; then
+            echo "has_secret=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_secret=false" >> "$GITHUB_OUTPUT"
           fi
-          keytool -list -keystore "${GITHUB_WORKSPACE}/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          if [[ -s "debug.keystore.base64" ]]; then
+            echo "has_file=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_file=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore debug keystore cache
+        id: restore_debug_keystore
+        if: steps.debug_ks_sources.outputs.has_secret != 'true' && steps.debug_ks_sources.outputs.has_file != 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: .ci-cache/debug.keystore
+          key: vidiohatak-debug-keystore-v1
+
+      - name: Prepare debug keystore
+        id: prepare_debug_keystore
+        shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          SAVE_CACHE="false"
+          WORKSPACE_KS="${GITHUB_WORKSPACE}/debug.keystore"
+          CACHE_KS="${GITHUB_WORKSPACE}/.ci-cache/debug.keystore"
+
+          if [[ -n "${DEBUG_KEYSTORE_BASE64:-}" ]]; then
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$WORKSPACE_KS"
+            if [[ ! -s "$WORKSPACE_KS" ]]; then
+              echo "::error::Decoded DEBUG_KEYSTORE_BASE64 is empty or invalid."
+              exit 1
+            fi
+            echo "Using debug.keystore decoded from DEBUG_KEYSTORE_BASE64 secret."
+          elif [[ -s "${GITHUB_WORKSPACE}/debug.keystore.base64" ]]; then
+            tr -d '[:space:]' < "${GITHUB_WORKSPACE}/debug.keystore.base64" | base64 -d > "$WORKSPACE_KS"
+            if [[ ! -s "$WORKSPACE_KS" ]]; then
+              echo "::error::Decoded debug.keystore.base64 is empty or invalid."
+              exit 1
+            fi
+            echo "Using debug.keystore decoded from repository debug.keystore.base64."
+          elif [[ -s "$CACHE_KS" ]]; then
+            cp "$CACHE_KS" "$WORKSPACE_KS"
+            echo "Reusing debug.keystore restored from GitHub Actions cache."
+          else
+            mkdir -p "${GITHUB_WORKSPACE}/.ci-cache"
+            chmod 700 "${GITHUB_WORKSPACE}/.ci-cache"
+            rm -f "$CACHE_KS" "$WORKSPACE_KS"
+            keytool -genkeypair -noprompt \
+              -storetype PKCS12 \
+              -keystore "$CACHE_KS" \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android \
+              -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+            cp "$CACHE_KS" "$WORKSPACE_KS"
+            SAVE_CACHE="true"
+            echo "Generated persistent debug.keystore once for caching."
+          fi
+
+          # Strict validation separated from human-readable fingerprint output to avoid pipefail false failures.
+          keytool -list -keystore "$WORKSPACE_KS" -storepass android -alias androiddebugkey >/dev/null
+          keytool -list -v -keystore "$WORKSPACE_KS" -storepass android -alias androiddebugkey | grep -E 'Alias name:|SHA256:' || true
+
+          echo "save_cache=${SAVE_CACHE}" >> "$GITHUB_OUTPUT"
+
+      - name: Save debug keystore immediately to cache
+        if: steps.prepare_debug_keystore.outputs.save_cache == 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .ci-cache/debug.keystore
+          key: vidiohatak-debug-keystore-v1
 
       - name: Build Signed Release and Debug APKs
         shell: bash
@@ -213,7 +295,7 @@ jobs:
           {
             echo "## Videohatak Build #${{ github.run_number }} (versionCode: ${BUILD_NUMBER})"
             echo "- Recommended APK for in-place updates: \`Videohatak-v1.0.${{ github.run_number }}-release.apk\`"
-            echo "- Always update Release -> Release (do not mix Debug and Release APKs on the same device)."
+            echo "- Always update Release -> Release or Debug -> Debug (do not mix Debug and Release APKs on the same device)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Debug and Release APK artifacts
@@ -228,7 +310,6 @@ jobs:
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
-        continue-on-error: true
         with:
           tag_name: v1.0.${{ github.run_number }}.${{ github.run_attempt }}
           name: Videohatak ULTRA MAX v1.0.${{ github.run_number }}
