@@ -35,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -44,7 +44,7 @@ jobs:
           java-version: '21'
 
       - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.3.1'
 
@@ -72,7 +72,7 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
             echo "Wrote app/google-services.json from GOOGLE_SERVICES_JSON secret."
           else
-            echo "::warning::app/google-services.json is not present in repository or GitHub secrets. Add GOOGLE_SERVICES_JSON_BASE64 secret to enable Firebase AI Logic in GitHub CI APKs."
+            echo "Info: app/google-services.json is not present in repository or GitHub secrets. Add GOOGLE_SERVICES_JSON_BASE64 secret to enable Firebase AI Logic in GitHub CI APKs."
           fi
 
       - name: Run Unit and Robolectric Tests
@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload Test Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Videohatak-Test-Reports-${{ github.run_number }}
           path: |
@@ -103,7 +103,7 @@ jobs:
             exit 1
           else
             echo "use_cache=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::KEYSTORE_BASE64 is unset; using cached persistent CI upload keystore (ci-signing) for Release APK signing. Set KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets for Play Store distribution."
+            echo "Info: KEYSTORE_BASE64 is unset; using cached persistent CI upload keystore (ci-signing) for Release APK signing. Set KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets for Play Store distribution."
           fi
 
       - name: Restore persistent upload keystore (for zero-config in-place updates)
@@ -267,7 +267,7 @@ jobs:
 
       - name: Upload Build Error Logs on Failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Videohatak-Build-Failure-Reports-${{ github.run_number }}
           path: |
@@ -299,7 +299,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Debug and Release APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Videohatak-APKs-v1.0.${{ github.run_number }}
           path: |
@@ -309,7 +309,7 @@ jobs:
           retention-days: 90
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.${{ github.run_number }}.${{ github.run_attempt }}
           name: Videohatak ULTRA MAX v1.0.${{ github.run_number }}

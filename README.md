@@ -3,6 +3,7 @@
 تطبيق Android مبني بـ Kotlin وJetpack Compose ومقسّم إلى وحدات Gradle متخصصة.
 
 - القواعد الدائمة: [AGENTS.md](AGENTS.md)
+- خريطة الوحدات ودليل التحديث: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - سجل التغييرات: [CHANGELOG.md](CHANGELOG.md)
 
 ## آلية توقيع ملفات APK في GitHub Actions

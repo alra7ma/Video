@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import androidx.core.content.IntentCompat
 import com.vidiohatak.ai.AssistantCommandRouter
 import com.vidiohatak.automation.AutomationManager
 import com.vidiohatak.automation.WorkflowRecipeEngine
@@ -385,12 +386,12 @@ class ManagementEcosystemTest {
         val sampleFile = File(exportsTestDir, "share_sample.txt").apply { writeText("hello") }
         val sampleFile2 = File(exportsTestDir, "share_sample_2.txt").apply { writeText("world") }
         val shareIntent = shareHelper.buildShareFileIntent(sampleFile, "text/plain")
-        val target = shareIntent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+        val target = IntentCompat.getParcelableExtra(shareIntent, Intent.EXTRA_INTENT, Intent::class.java)
         assertNotNull(target)
         assertTrue((target?.flags ?: 0) and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
 
         val multiIntent = shareHelper.buildShareMultipleIntent(listOf(sampleFile, sampleFile2))
-        val multiTarget = multiIntent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+        val multiTarget = IntentCompat.getParcelableExtra(multiIntent, Intent.EXTRA_INTENT, Intent::class.java)
         assertEquals(Intent.ACTION_SEND_MULTIPLE, multiTarget?.action)
         assertTrue((multiTarget?.flags ?: 0) and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
 
@@ -398,7 +399,7 @@ class ManagementEcosystemTest {
             LocalPlaylist(id = "pl_test", name = "مختارات الاختبار", isAudioOnly = true, itemUris = listOf("content://media/1")),
             app.cacheDir
         )
-        val playlistTarget = playlistShare.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+        val playlistTarget = IntentCompat.getParcelableExtra(playlistShare, Intent.EXTRA_INTENT, Intent::class.java)
         assertEquals("audio/x-mpegurl", playlistTarget?.type)
         assertTrue((playlistTarget?.flags ?: 0) and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
     }

@@ -9,10 +9,13 @@ private const val TAG = "AppCheckInit"
 
 fun configureAppCheck(context: Context, intent: Intent?) {
     try {
-        if (FirebaseApp.getApps(context).isEmpty()) {
-            FirebaseApp.initializeApp(context)
+        val firebaseApp = FirebaseApp.getApps(context).firstOrNull()
+            ?: FirebaseApp.initializeApp(context)
+        if (firebaseApp == null) {
+            AppLogger.w(TAG, "FirebaseApp is not configured (google-services.json missing); skipping App Check setup.")
+            return
         }
-        AppCheckVariantInstaller.install(context, intent, FirebaseApp.getInstance().persistenceKey)
+        AppCheckVariantInstaller.install(context, intent, firebaseApp.persistenceKey)
     } catch (e: Exception) {
         AppLogger.e(TAG, "Failed to initialize Firebase App Check", e)
     }
