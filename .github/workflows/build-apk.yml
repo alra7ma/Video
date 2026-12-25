@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload Test Reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Videohatak-Test-Reports-${{ github.run_number }}
           path: |
@@ -267,7 +267,7 @@ jobs:
 
       - name: Upload Build Error Logs on Failure
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Videohatak-Build-Failure-Reports-${{ github.run_number }}
           path: |
@@ -299,7 +299,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Debug and Release APK artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: Videohatak-APKs-v1.0.${{ github.run_number }}
           path: |
