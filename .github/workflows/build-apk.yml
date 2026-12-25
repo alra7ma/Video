@@ -18,13 +18,13 @@ jobs:
       contents: read
     steps:
       - name: Refresh debug keystore cache TTL
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .ci-cache/debug.keystore
           key: vidiohatak-debug-keystore-v1
 
       - name: Refresh release keystore cache TTL
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ci-signing/
           key: videohatak-upload-keystore-v2
@@ -109,7 +109,7 @@ jobs:
       - name: Restore persistent upload keystore (for zero-config in-place updates)
         id: restore_keystore
         if: steps.signing_mode.outputs.use_cache == 'true'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ci-signing/
           key: videohatak-upload-keystore-v2
@@ -174,7 +174,7 @@ jobs:
 
       - name: Save upload keystore immediately to cache
         if: steps.signing_mode.outputs.use_cache == 'true' && (steps.restore_keystore.outputs.cache-hit != 'true' || steps.prepare_release_keystore.outputs.generated_new == 'true')
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: ci-signing/
           key: videohatak-upload-keystore-v2
@@ -199,7 +199,7 @@ jobs:
       - name: Restore debug keystore cache
         id: restore_debug_keystore
         if: steps.debug_ks_sources.outputs.has_secret != 'true' && steps.debug_ks_sources.outputs.has_file != 'true'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .ci-cache/debug.keystore
           key: vidiohatak-debug-keystore-v1
@@ -256,7 +256,7 @@ jobs:
 
       - name: Save debug keystore immediately to cache
         if: steps.prepare_debug_keystore.outputs.save_cache == 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: .ci-cache/debug.keystore
           key: vidiohatak-debug-keystore-v1
